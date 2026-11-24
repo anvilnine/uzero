@@ -9,7 +9,7 @@ A `vX.Y.Z` tag on `main` builds the zips, publishes a GitHub release and submits
 
 Each store runs as its own job, so one failure does not stop the others. A store with no keys is skipped with a warning.
 
-Safari is not part of this. It ships through Xcode and App Store Connect.
+Safari ships through Xcode and App Store Connect. Before archiving, set the same build number on the iOS and macOS app and extension targets. Use a number higher than the last macOS upload, even for a new marketing version. The Safari build script syncs the marketing version from package.json and keeps the build number from Xcode.
 
 ## Store keys
 

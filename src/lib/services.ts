@@ -24,12 +24,14 @@ export interface Service extends ServiceInfo {
   caveat?: string;
 }
 
-const DOCS_NEVER = ['/[^/]+/create(?:[/?#]|$)', '/[^/]+/d/[^/]+/export'];
+// Each alternative can stand alone as a WebKit content-rule filter.
+const atBoundary = (...paths: string[]) => paths.flatMap(path => [path + '[/?#]', path + '$']);
+const DOCS_NEVER = [...atBoundary('/[^/]+/create'), '/[^/]+/d/[^/]+/export'];
 
 export const SERVICES: readonly Service[] = [
   // Workspace
   { id: 'gmail', name: 'Gmail', home: 'https://mail.google.com/mail/', hosts: ['mail.google.com'], prefix: '', style: 'path', uAt: '/mail', queryElsewhere: true },
-  { id: 'drive', name: 'Drive', home: 'https://drive.google.com/drive/', hosts: ['drive.google.com'], prefix: '', style: 'path', uAt: '/drive', queryElsewhere: true, never: ['/uc(?:[/?#]|$)'] },
+  { id: 'drive', name: 'Drive', home: 'https://drive.google.com/drive/', hosts: ['drive.google.com'], prefix: '', style: 'path', uAt: '/drive', queryElsewhere: true, never: atBoundary('/uc') },
   { id: 'docs', name: 'Docs', home: 'https://docs.google.com/document/', hosts: ['docs.google.com'], prefix: '/document', style: 'path', uAt: '/document', never: DOCS_NEVER },
   { id: 'sheets', name: 'Sheets', home: 'https://docs.google.com/spreadsheets/', hosts: ['docs.google.com'], prefix: '/spreadsheets', style: 'path', uAt: '/spreadsheets', never: DOCS_NEVER },
   { id: 'slides', name: 'Slides', home: 'https://docs.google.com/presentation/', hosts: ['docs.google.com'], prefix: '/presentation', style: 'path', uAt: '/presentation', never: DOCS_NEVER },
@@ -47,7 +49,7 @@ export const SERVICES: readonly Service[] = [
   { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app', hosts: ['gemini.google.com'], prefix: '', style: 'query' },
   { id: 'notebooklm', name: 'NotebookLM', home: 'https://notebooklm.google.com/', hosts: ['notebooklm.google.com'], prefix: '', style: 'query' },
   // Media
-  { id: 'youtube', name: 'YouTube', home: 'https://www.youtube.com/', hosts: ['www.youtube.com', 'm.youtube.com'], prefix: '', style: 'query', never: ['/(?:logout|signin|redirect)(?:[/?#]|$)'], caveat: 'Brand channels are picked inside YouTube, not by account number.' },
+  { id: 'youtube', name: 'YouTube', home: 'https://www.youtube.com/', hosts: ['www.youtube.com', 'm.youtube.com'], prefix: '', style: 'query', never: atBoundary('/logout', '/signin', '/redirect'), caveat: 'Brand channels are picked inside YouTube, not by account number.' },
   { id: 'youtube-studio', name: 'YouTube Studio', home: 'https://studio.youtube.com/', hosts: ['studio.youtube.com'], prefix: '', style: 'query', caveat: 'Brand channels are picked inside YouTube, not by account number.' },
   // www.google.com is here only for Maps: Uzero routes and switches nothing else on it (not Search).
   { id: 'maps', name: 'Maps', home: 'https://www.google.com/maps', hosts: ['www.google.com'], prefix: '/maps', style: 'query', caveat: 'Only saved places and history depend on the account.' },
@@ -81,7 +83,7 @@ export const NEVER_HOST_SUFFIXES: readonly string[] = [
 /** Sign-in, sign-out and OAuth paths on any service host. */
 export const GLOBAL_NEVER_PATHS: readonly string[] = [
   // Any path segment, e.g. /logout and /mail/logout.
-  '/(?:[^?#]*/)?(?:ServiceLogin|ServiceLogout|signin|signout|logout|AccountChooser|AddSession)(?:[/?#]|$)',
+  ...atBoundary(...['ServiceLogin', 'ServiceLogout', 'signin', 'signout', 'logout', 'AccountChooser', 'AddSession'].map(p => '/([^?#]*/)?' + p)),
   '/o/oauth2/',
   '/accounts/',
 ];

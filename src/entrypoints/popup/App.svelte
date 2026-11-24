@@ -611,6 +611,16 @@
     padding-bottom: 8px;
     background: var(--surface-container);
   }
+  :global(html.safari-popover) {
+    width: 360px;
+  }
+  :global(.safari-popover) .popup {
+    max-height: 560px;
+  }
+  :global(.safari-sheet body), :global(.safari-sheet) .popup {
+    width: 100%;
+    max-width: none;
+  }
   .sheet-open {
     min-height: 500px;
   }
