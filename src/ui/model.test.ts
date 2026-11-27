@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PREFS, type Account, type AppState } from '../lib/types';
-import { cleanLabel, lineup, readCache, writeCache } from './model';
+import { cleanLabel, lineup, readCache, writeCache, COLOR_NAMES, LABEL_COLORS } from './model';
 
 const acct = (email: string, index: number, o: Partial<Account> = {}): Account => ({
   email, name: '', photo: '', index, signedOut: index < 0, ...o,
@@ -83,5 +83,12 @@ describe('paint cache', () => {
     writeCache(state);
     writeCache({ ...state, accounts: [] });
     expect(store.size).toBe(0);
+  });
+});
+
+describe('COLOR_NAMES', () => {
+  it('names every label color in the current language', () => {
+    expect(COLOR_NAMES.teal).toBe('Teal');
+    expect(LABEL_COLORS.every((c) => COLOR_NAMES[c].length > 0)).toBe(true);
   });
 });

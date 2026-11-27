@@ -2,7 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { getApi, type Api } from '../../lib/api';
-  import { SAFARI_PRIVATE_LIMITATION, safariPinFeedback } from '../../lib/safariPin';
+  import { safariPinFeedback, safariPrivateLimitation } from '../../lib/safariPin';
   import { pinEmail } from '../../lib/accounts';
   import { inProgress, reorderQueue } from '../../lib/wizard';
   import type { AppState, LabelColor, ServiceInfo } from '../../lib/types';
@@ -21,7 +21,17 @@
     writeCache,
     type Row,
   } from '../../ui/model';
-  import { closeView, errorText, openOptions, openSidePanel, reducedMotion } from '../../ui/nav';
+  import {
+    closeView,
+    errorText,
+    messageText,
+    openOptions,
+    openSidePanel,
+    pinErrorText,
+    reducedMotion,
+    statusText,
+  } from '../../ui/nav';
+  import { formatNumber, t } from '../../lib/i18n';
 
   // ---- State ---------------------------------------------------------------
   let api: Api | null = null;
@@ -55,7 +65,7 @@
     tab?.serviceId ? (services.find((s) => s.id === tab!.serviceId)?.name ?? 'Google') : null,
   );
   const canSwitch = $derived(!!tab?.serviceId);
-  const statusError = $derived(app?.status.kind === 'error' ? app.status.message : null);
+  const statusError = $derived(statusText(app?.status));
   const pinAttention = $derived(import.meta.env.BROWSER === 'safari' && (!pinVerified || app?.pinError !== null)
     ? safariPinFeedback(app?.prefs.pinEnabled ?? false, app?.pinError, pinVerified) : null);
   const activeCount = $derived(rows.filter((r) => !r.inactive).length);
@@ -83,7 +93,7 @@
 
   onMount(() => {
     let unsub = () => {};
-    void loadStats().then((s) => (pinCount = pinLine(s, navigator.language)));
+    void loadStats().then((s) => (pinCount = pinLine(s)));
     if (typeof browser !== 'undefined' && browser.windows) {
       browser.windows.getCurrent().then((w) => (windowId = w.id), () => {});
     }
@@ -147,8 +157,10 @@
     void save({ order });
   }
 
-  function describe(r: Row) {
-    return r.meta.label ? `${r.meta.label} (${r.email})` : r.email;
+  /** Screen reader line after a move. A labeled account names its label and email. */
+  function movedText(r: Row) {
+    const params = { email: r.email, position: r.slot, total: rows.length };
+    return r.meta.label ? t('popup.movedLabeled', { ...params, label: r.meta.label }) : t('popup.moved', params);
   }
 
   async function moveBy(email: string, delta: -1 | 1) {
@@ -165,28 +177,28 @@
       items?.[to]?.focus();
     }
     const r = rows.find((x) => x.email === email);
-    if (r) announce = `${describe(r)} moved to ${r.slot} of ${rows.length}.`;
+    if (r) announce = movedText(r);
   }
 
   async function switchTo(r: Row) {
     if (suppressClick) return;
     if (!api) return;
     if (r.inactive) {
-      say('This account is signed out.');
+      say(t('popup.accountSignedOut'));
       return;
     }
     if (!canSwitch) {
-      say('Open a Google page first, then pick an account.');
+      say(t('popup.openGoogleFirst'));
       return;
     }
     if (tab?.email === r.email) {
-      say(`This tab is already ${r.email}.`);
+      say(t('popup.alreadyThisTab', { email: r.email }));
       return;
     }
     try {
       const res = await api.send({ type: 'switchActiveTab', email: r.email });
       if (res.ok) closeView();
-      else say(res.reason ?? 'This page can’t switch accounts.');
+      else say(res.reason ? messageText(res.reason) : t('popup.cantSwitch'));
     } catch (e) {
       say(errorText(e));
     }
@@ -196,7 +208,7 @@
     const saved = await save({ pinEnabled: on });
     announce = import.meta.env.BROWSER === 'safari'
       ? safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, saved === true && pinVerified)
-      : on ? 'Pin is on.' : 'Pin is off.';
+      : on ? t('popup.pinIsOn') : t('popup.pinIsOff');
   }
 
   async function makeItReal() {
@@ -220,7 +232,7 @@
     try {
       await api.send({ type: 'wizardCancel' });
       app = { ...app, wizard: null };
-      announce = 'Reorder cancelled.';
+      announce = t('popup.reorderCancelled');
     } catch (e) {
       say(errorText(e));
     }
@@ -349,7 +361,7 @@
       }
       setOrder(order);
       const r = rows.find((x) => x.email === email);
-      if (r) announce = `${describe(r)} moved to ${r.slot} of ${rows.length}.`;
+      if (r) announce = movedText(r);
       // The click that follows this pointerup belongs to the drag.
       setTimeout(() => (suppressClick = false), 0);
     }
@@ -374,8 +386,8 @@
         type="button"
         class="icon-btn"
         class:spin={busy}
-        aria-label="Refresh accounts"
-        title="Refresh accounts"
+        aria-label={t('popup.refresh')}
+        title={t('popup.refresh')}
         onclick={refresh}
         disabled={busy}
       >
@@ -384,8 +396,8 @@
       <button
         type="button"
         class="icon-btn"
-        aria-label="Settings"
-        title="Settings"
+        aria-label={t('popup.settings')}
+        title={t('popup.settings')}
         onclick={() => openOptions()}
       >
         <Icon name="settings" size={20} />
@@ -394,22 +406,22 @@
   </header>
 
   {#if import.meta.env.BROWSER === 'safari'}
-    <aside class="safari-note" aria-label="Safari limitation">
-      <p>{SAFARI_PRIVATE_LIMITATION}</p>
-      {#if app?.pinError}<p role="status">{app.pinError}</p>{/if}
+    <aside class="safari-note" aria-label={t('popup.safariNote')}>
+      <p>{safariPrivateLimitation()}</p>
+      {#if app?.pinError}<p role="status">{pinErrorText(app.pinError, app.pinErrorParams)}</p>{/if}
     </aside>
   {/if}
 
   {#if fatal && !app}
     <div class="state">
-      <h2>Couldn’t load your accounts</h2>
+      <h2>{t('popup.loadFailed')}</h2>
       <p>{fatal}</p>
       <button type="button" class="btn btn-filled" onclick={refresh} disabled={busy}>
-        Try again
+        {t('popup.tryAgain')}
       </button>
     </div>
   {:else if !app || (rows.length === 0 && busy)}
-    <div class="card list skeleton-list" aria-busy="true" aria-label="Loading accounts">
+    <div class="card list skeleton-list" aria-busy="true" aria-label={t('popup.loading')}>
       {#each [0, 1, 2] as i (i)}
         <div class="row skeleton">
           <span class="bone av"></span>
@@ -419,30 +431,30 @@
     </div>
   {:else if rows.length === 0}
     <div class="state">
-      <h2>No Google accounts found</h2>
-      <p>Sign in to Google, then open Uzero again.</p>
+      <h2>{t('popup.noAccounts')}</h2>
+      <p>{t('popup.noAccountsHint')}</p>
       <a class="btn btn-filled" href="https://accounts.google.com/" target="_blank" rel="noreferrer">
-        Sign in to Google
+        {t('popup.signIn')}
       </a>
     </div>
   {:else}
     <section class="card pin">
       <div class="pin-text">
-        <span class="pin-title" id="pin-title">Pin default account</span>
+        <span class="pin-title" id="pin-title">{t('popup.pinTitle')}</span>
         <span class="pin-desc" id="pin-desc">
           {#if pinAttention}
             {pinAttention}
           {:else if app.prefs.pinEnabled && first}
-            Links without an account open as {first.meta.label ?? first.name}.
+            {t('popup.pinOnDesc', { name: first.meta.label ?? first.name })}
             {#if pinCount}<span class="pin-count">{pinCount}</span>{/if}
           {:else}
-            Google picks the account for links.
+            {t('popup.pinOffDesc')}
           {/if}
         </span>
       </div>
       <Toggle
         checked={app.prefs.pinEnabled}
-        label="Pin default account"
+        label={t('popup.pinTitle')}
         describedby="pin-desc"
         onchange={togglePin}
       />
@@ -450,21 +462,21 @@
 
     {#if statusError}
       <div class="banner" role="status">
-        <span>Couldn’t refresh. {statusError}</span>
-        <button type="button" class="btn btn-text" onclick={refresh} disabled={busy}>Retry</button>
+        <span>{t('popup.refreshFailed', { error: statusError })}</span>
+        <button type="button" class="btn btn-text" onclick={refresh} disabled={busy}>{t('popup.retry')}</button>
       </div>
     {/if}
 
     <p class="caption" id="row-hint">
       {#if canSwitch}
-        Choose an account to reopen this {tabService} tab.
+        {t('popup.captionSwitch', { service: tabService ?? 'Google' })}
       {:else}
-        Open a Google page to switch its account here.
+        {t('popup.captionNoTab')}
       {/if}
     </p>
 
     <div class="scroller" bind:this={scroller}>
-      <ol class="card list" bind:this={listEl} aria-label="Your account order">
+      <ol class="card list" bind:this={listEl} aria-label={t('popup.listLabel')}>
         {#each rows as r (r.email)}
           <li
             class="row-wrap"
@@ -484,10 +496,10 @@
                 onkeydown={(e) => onRowKey(e, r)}
               >
                 <span class="slot" aria-hidden="true">
-                  <span class="num">{r.slot}</span>
+                  <span class="num">{formatNumber(r.slot)}</span>
                   <span class="grip"><Icon name="grip" size={16} /></span>
                 </span>
-                <span class="sr-only">Number {r.slot}.</span>
+                <span class="sr-only">{t('popup.rowNumber', { number: r.slot })}</span>
                 <span class="av">
                   <Avatar
                     name={r.name}
@@ -497,8 +509,8 @@
                     dim={r.inactive}
                   />
                   {#if tab?.email === r.email}
-                    <span class="here-dot" title="Open in this tab"></span>
-                    <span class="sr-only">Open in this tab.</span>
+                    <span class="here-dot" title={t('popup.hereTitle')}></span>
+                    <span class="sr-only">{t('popup.hereSr')}</span>
                   {/if}
                 </span>
                 <span class="text">
@@ -507,15 +519,15 @@
                     {#if r.meta.label}
                       <span class="label"><span class="dot tone-{toneOf(r)}"></span>{r.meta.label}</span>
                     {/if}
-                    {#if first?.email === r.email}<span class="default">Default</span>{/if}
+                    {#if first?.email === r.email}<span class="default">{t('popup.default')}</span>{/if}
                   </span>
                   <span class="line2">
                     <span class="email">{r.email}</span>
                     {#if r.inactive}
-                      <span class="extra">· Signed out</span>
+                      <span class="extra">· {t('popup.signedOut')}</span>
                     {:else if r.account && r.account.index !== r.slot - 1}
-                      <span class="extra" title="Google lists this account as /u/{r.account.index}"
-                        >· Google: {r.account.index + 1}</span
+                      <span class="extra" title={t('popup.googleIndexTitle', { index: String(r.account.index) })}
+                        >· {t('popup.googlePosition', { position: r.account.index + 1 })}</span
                       >
                     {/if}
                   </span>
@@ -524,7 +536,7 @@
               <button
                 type="button"
                 class="icon-btn row-menu"
-                aria-label="Options for {r.email}"
+                aria-label={t('popup.rowOptions', { email: r.email })}
                 aria-haspopup="dialog"
                 onclick={() => (sheetFor = r.email)}
               >
@@ -535,7 +547,7 @@
         {/each}
       </ol>
       {#if rows.length > 1}
-        <p class="keys" id="row-keys">Drag to reorder, or press Alt + ↑ ↓</p>
+        <p class="keys" id="row-keys">{t('popup.keys')}</p>
       {/if}
     </div>
 
@@ -543,21 +555,25 @@
       {#if reorder}
         <p>
           {#if reorder.expired}
-            Reorder paused.{app.prefs.pinEnabled ? (pinAttention ? ' Pin needs attention.' : ' Pin is back on.') : ''}
+            {app.prefs.pinEnabled
+              ? pinAttention
+                ? t('popup.reorderPausedPinAttention')
+                : t('popup.reorderPausedPinBack')
+              : t('popup.reorderPaused')}
           {:else}
-            Reorder in progress.
+            {t('popup.reorderInProgress')}
           {/if}
         </p>
         <div class="foot-actions">
-          <button type="button" class="btn btn-text" onclick={cancelReorder}>Cancel</button>
-          <button type="button" class="btn btn-tonal" onclick={makeItReal}>Resume</button>
+          <button type="button" class="btn btn-text" onclick={cancelReorder}>{t('popup.cancel')}</button>
+          <button type="button" class="btn btn-tonal" onclick={makeItReal}>{t('popup.resume')}</button>
         </div>
       {:else}
         <p>
           {#if inSync}
-            Google already uses this order.
+            {t('popup.inSync')}
           {:else}
-            Google’s order differs.
+            {t('popup.outOfSync')}
           {/if}
         </p>
         <button
@@ -568,7 +584,7 @@
           onclick={makeItReal}
           disabled={activeCount === 0}
         >
-          Reorder in Google…
+          {t('popup.reorder')}
         </button>
       {/if}
     </footer>

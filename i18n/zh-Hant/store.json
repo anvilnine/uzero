@@ -1,0 +1,12 @@
+{
+  "store.web.summary": "選擇你的預設 Google 帳戶。用正確的帳戶開啟 Gmail、雲端硬碟和日曆連結，或真正重新排序 /u/0、/u/1。",
+  "store.web.description": "連結總是用錯 Google 帳戶開啟嗎？Uzero 讓你自由決定已登入的 Google 帳戶順序。\n\nGoogle 會依照登入順序替帳戶編號。今天 /u/0 是工作帳戶，明天可能就變成個人帳戶。從 Slack、電子郵件和書籤點開的連結，總是直接用第一個帳戶開啟。Uzero 能解決這個問題。\n\n主要功能\n• 你的順序：拖曳帳戶排成你想要的順序，並為每個帳戶設定標籤和顏色。\n• 釘選預設帳戶：從 Google 以外的地方（聊天軟體、書籤、網址列）點開的 Google 連結，都會以你指定的帳戶開啟。你也可以依服務分別指定，例如讓日曆一律用工作帳戶開啟。\n• 切換此分頁：按一下或使用 Alt+1 到 Alt+4，就能將目前的 Gmail、雲端硬碟、文件或日曆分頁切換到其他帳戶。\n• 真正重新排序：側邊面板中的引導會先幫你登出，再一步步帶你重新登入各個帳戶，讓 Google 的 /u/0、/u/1 編號與你的順序一致。\n\n為什麼真正重新排序需要先登出\nGoogle 會在登入時決定編號，想改變編號只能照新的順序重新登入。Uzero 會顯示每個步驟與要登入的電子郵件地址，並提供「複製」按鈕方便搭配密碼管理工具使用。所有密碼都由你直接在 Google 官方頁面輸入。\n\n隱私優先設計\n• 僅在你的瀏覽器中執行。沒有伺服器、不用註冊、沒有分析、沒有廣告，也沒有追蹤。\n• 絕不讀取、填入或儲存你的密碼。\n• 只與 Google 連線，且只在執行你的操作時進行。\n• 絕不在無痕視窗中執行。\n\n鍵盤快速鍵\nAlt+1 到 Alt+4 可將目前分頁切換至你順序中的第 1 到第 4 個帳戶。{shortcutsHelp}\n\n免費且開源（GPL-3.0）。\n\nUzero 與 Google 無關，也未獲得 Google 認可。",
+  "store.web.shortcutsChrome": "你可以在 chrome://extensions/shortcuts 更改快速鍵。",
+  "store.web.shortcutsEdge": "你可以在 edge://extensions/shortcuts 更改快速鍵。",
+  "store.web.shortcutsFirefox": "你可以在 about:addons 中更改快速鍵（點選齒輪圖示，選擇「管理擴充套件快速鍵」）。",
+  "store.appStore.subtitle": "自訂你的 Google 帳戶順序",
+  "store.appStore.keywords": "gmail,帳戶,切換,預設,順序,排序,safari,延伸功能,生產力,多帳戶,釘選,工作效率",
+  "store.appStore.description": "Google 連結總是用錯帳戶開啟嗎？Uzero 讓你自由決定已登入的 Google 帳戶順序。\n\n你的順序\n拖曳帳戶就能調整位置，還可以幫每個帳戶加上標籤和顏色，一眼就能分辨。\n\n用正確的帳戶開啟連結\n釘選你的預設帳戶來開啟 Google 連結，或為 Gmail、雲端硬碟和日曆等各項服務分別指定帳戶。\n\n切換此分頁\n將目前瀏覽的 Google 頁面切換至另一個已登入的帳戶。\n\n在 Google 重新排序\n跟著引導先登出，再逐一重新登入各個帳戶，讓 Google 的 /u/0 和 /u/1 編號與你的順序一致。每個步驟都會顯示要使用的電子郵件地址和「複製」按鈕。\n\n重新排序會將你在 Safari 中登入的所有 Google 帳戶一併登出。請先儲存目前的工作，並準備好密碼和兩步驟驗證。所有密碼都由你直接在 Google 官方頁面輸入，Uzero 絕不會自動輸入或儲存密碼。\n\nUzero 是開源軟體。你的帳戶清單、標籤和設定只會儲存在你的裝置上。沒有廣告、沒有分析，也沒有追蹤。\n\n請在 Safari 的「延伸功能」設定中啟用 Uzero，並允許存取支援的 Google 網站。重新整理帳戶清單時，請保持任一 Google 頁面開啟。\n\n不支援 Safari 的「私密瀏覽」。請將 Uzero 的「在『私密瀏覽』中允許」選項保持關閉。如果開啟此權限，Safari 可能會在 Uzero 偵測到變更並暫停「釘選」前，先在私密瀏覽中套用已儲存的「釘選」重新導向規則。\n\nUzero 與 Google 無關，也未獲得 Google 認可。Google 和 Gmail 為 Google LLC 的商標。",
+  "store.aiNotice": "此商店介紹與 Uzero 的翻譯皆由 Google Gemini 模型以 AI 生成。",
+  "store.releaseNotes": "Uzero 現在新增支援 14 種語言。你可以在「設定」中選擇語言，或跟隨瀏覽器設定。這些翻譯由 Google Gemini 模型以 AI 生成，你也可以透過「設定」中的連結回報翻譯錯誤。"
+}

@@ -5,7 +5,7 @@
 //          | in-progress (popup: a reorder is running)
 //   tab  = none (active tab is not a Google page)
 import type { Api } from './api';
-import type { Account, AppState, Prefs, Request, ServiceInfo, WizardState } from './types';
+import { KeyedError, type Account, type AppState, type Prefs, type Request, type ServiceInfo, type WizardState } from './types';
 import { reorderQueue } from './wizard';
 
 type Listener = (s: AppState) => void;
@@ -94,7 +94,7 @@ let state: AppState = {
   prefs: scenario === 'empty' ? { ...clone(PREFS), order: [], meta: {} } : clone(PREFS),
   status:
     scenario === 'error'
-      ? { kind: 'error', message: 'Google did not answer. Check your connection.', at: Date.now() }
+      ? { kind: 'error', message: 'errors.googleAnswered', params: { status: '503' }, at: Date.now() }
       : { kind: 'ok', at: Date.now() },
   wizard: null,
 };
@@ -242,7 +242,7 @@ async function handle(req: Request): Promise<unknown> {
       return clone(state.prefs);
     }
     case 'switchActiveTab':
-      return tabNone ? { ok: false, reason: 'This tab is not a Google page.' } : { ok: true };
+      return tabNone ? { ok: false, reason: 'errors.notGooglePage' } : { ok: true };
     case 'openService':
       return { ok: true };
     case 'listServices':
@@ -260,7 +260,7 @@ async function handle(req: Request): Promise<unknown> {
     }
     case 'wizardQueue': {
       const w = state.wizard;
-      if (!w) throw new Error('No reorder in progress.');
+      if (!w) throw new KeyedError('errors.noReorder');
       if (w.phase !== 'confirm') return clone(w);
       const known = new Set(state.accounts.map((a) => a.email));
       const added = req.queue.filter((e) => !known.has(e));
@@ -269,7 +269,7 @@ async function handle(req: Request): Promise<unknown> {
       return next;
     }
     case 'wizardBegin': {
-      if (!state.wizard) throw new Error('No reorder in progress.');
+      if (!state.wizard) throw new KeyedError('errors.noReorder');
       const w: WizardState = { ...state.wizard, phase: 'signing-out', tabId: 7 };
       setWizard(w);
       if (timer) clearTimeout(timer);
@@ -278,7 +278,7 @@ async function handle(req: Request): Promise<unknown> {
     }
     case 'wizardSkip': {
       const w = state.wizard;
-      if (!w) throw new Error('No reorder in progress.');
+      if (!w) throw new KeyedError('errors.noReorder');
       if (timer) clearTimeout(timer);
       const current = w.current + 1;
       const next: WizardState =
@@ -291,7 +291,7 @@ async function handle(req: Request): Promise<unknown> {
     }
     case 'wizardRetry': {
       const w = state.wizard;
-      if (!w) throw new Error('No reorder in progress.');
+      if (!w) throw new KeyedError('errors.noReorder');
       const next: WizardState = { ...w, phase: 'signing-in', error: undefined, errorKind: undefined, tabId: 7 };
       setWizard(next);
       if (timer) clearTimeout(timer);
@@ -300,7 +300,7 @@ async function handle(req: Request): Promise<unknown> {
     }
     case 'wizardContinue': {
       const w = state.wizard;
-      if (!w) throw new Error('No reorder in progress.');
+      if (!w) throw new KeyedError('errors.noReorder');
       if (w.phase !== 'signing-out') return clone(w);
       // Pretend Chrome sync kept the first account signed in.
       const kept = signedInOrder().slice(0, 1).map((a) => a.email);
@@ -312,7 +312,7 @@ async function handle(req: Request): Promise<unknown> {
       return next;
     }
     case 'wizardReopen': {
-      if (!state.wizard) throw new Error('No reorder in progress.');
+      if (!state.wizard) throw new KeyedError('errors.noReorder');
       const next: WizardState = { ...state.wizard, tabId: 7 };
       setWizard(next);
       return next;

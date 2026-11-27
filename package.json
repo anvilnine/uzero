@@ -25,7 +25,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "zip:edge": "wxt zip -b edge",
-    "release": "scripts/release.sh"
+    "release": "scripts/release.sh",
+    "i18n": "node scripts/i18n.mjs generate",
+    "i18n:check": "node scripts/i18n.mjs check"
   },
   "devDependencies": {
     "@tsconfig/svelte": "^5.0.8",

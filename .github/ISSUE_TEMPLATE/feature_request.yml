@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement or new capability
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Anvil Nine tools stay small on purpose. Requests that fit the "self-hostable, small surface area" philosophy land best.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can't you do today, or what's painful?
+      placeholder: I can't rotate access tokens without restarting the server.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How you'd like it to work. CLI flags, API shape, config — sketches welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, other tools that do this.
+  - type: dropdown
+    id: willing
+    attributes:
+      label: Would you contribute this?
+      options:
+        - Yes, with guidance
+        - Maybe
+        - No, just requesting

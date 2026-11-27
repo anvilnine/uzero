@@ -4,6 +4,7 @@ import type { AccountMeta, Prefs } from '../lib/types';
 import { MAX_ACCOUNTS, normalizeEmail } from '../lib/accounts';
 import { SERVICE_IDS } from '../lib/services';
 import { isLabelColor, sanitizeLabel } from '../lib/labels';
+import { t } from '../lib/i18n';
 
 export const FILE_KIND = 'uzero-prefs';
 /** Backups made before the rename to Uzero. */
@@ -13,23 +14,24 @@ export function exportPrefs(prefs: Prefs): string {
   return JSON.stringify({ kind: FILE_KIND, version: 1, prefs }, null, 2);
 }
 
+/** `error` is translated, ready to show. */
 export type ImportResult = { ok: true; prefs: Prefs; skipped: number } | { ok: false; error: string };
 
 /** Parse and sanitize a prefs file. Unknown or invalid entries are dropped, never trusted. */
 export function parsePrefs(text: string): ImportResult {
-  if (text.length > 200_000) return { ok: false, error: 'That file is too large to be a Uzero backup.' };
+  if (text.length > 200_000) return { ok: false, error: t('backup.tooLarge') };
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'That file isn’t valid JSON.' };
+    return { ok: false, error: t('backup.notJson') };
   }
   const root = raw as { kind?: unknown; prefs?: unknown };
   const p = (root && typeof root === 'object' && LEGACY_KINDS.has(root.kind) ? root.prefs : raw) as
     | Record<string, unknown>
     | null;
   if (!p || typeof p !== 'object' || !Array.isArray(p.order)) {
-    return { ok: false, error: 'That file isn’t a Uzero backup.' };
+    return { ok: false, error: t('backup.notBackup') };
   }
 
   let skipped = 0;

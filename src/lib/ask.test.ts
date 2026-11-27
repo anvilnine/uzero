@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ASK_MAX_DISMISSALS,
   ASK_SNOOZE_MS,
+  defaultShareText,
+  reviewLabel,
   EMPTY_ASK,
   detectStore,
   dismiss,
@@ -63,5 +65,14 @@ describe('detectStore', () => {
 describe('shareLinks', () => {
   it('links to uzero.app on every network', () => {
     for (const l of shareLinks()) expect(decodeURIComponent(l.href)).toContain('https://uzero.app/');
+  });
+});
+
+describe('text', () => {
+  it('uses the English share text and whole-sentence review labels in tests', () => {
+    expect(defaultShareText()).toBe('Uzero puts my Google accounts in my order. No more opening links in the wrong account.');
+    expect(reviewLabel('chrome')).toBe('Review on the Chrome Web Store');
+    expect(reviewLabel('edge')).toBe('Review on the Edge Add-ons');
+    expect(reviewLabel('firefox')).toBe('Review on the Firefox Add-ons');
   });
 });

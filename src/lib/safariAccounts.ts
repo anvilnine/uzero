@@ -4,13 +4,13 @@
 // Never opens a tab: refreshes are triggered by tab loads, and a tab we open would trigger another.
 import { browser } from 'wxt/browser';
 import { LIST_ACCOUNTS_URL, parseListAccounts } from './accounts';
-import type { Account } from './types';
+import { KeyedError, type Account } from './types';
 
 const GOOGLE_TAB = /^https:\/\/([a-z0-9-]+\.)*(google\.com|youtube\.com)\//;
 
-export class NoGoogleTabError extends Error {
+export class NoGoogleTabError extends KeyedError {
   constructor() {
-    super('Open any Google page (Gmail, Drive, google.com), then open Uzero again.');
+    super('errors.noGoogleTab');
   }
 }
 
@@ -38,7 +38,7 @@ export async function fetchAccountsViaTab(): Promise<Account[]> {
       });
       const out = res?.result as { status: number; body: string } | undefined;
       if (out && out.status === 200) return parseListAccounts(out.body);
-      lastError = new Error(`Google answered ${out?.status ?? 'nothing'}`);
+      lastError = out ? new KeyedError('errors.googleAnswered', { status: String(out.status) }) : new KeyedError('errors.googleNoAnswer');
     } catch (e) {
       lastError = e;
     }

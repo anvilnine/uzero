@@ -35,3 +35,4 @@ icon-base/
 # Local agent workspaces and private planning notes
 .superpowers/
 .claude/
+i18n/.pseudo/

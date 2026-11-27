@@ -4,6 +4,12 @@ What changed in each Uzero release, written for people who use it. uzero.app/rel
 
 Add a section for the next version before you run `scripts/release.sh`. The release workflow puts that section at the top of the GitHub release.
 
+## 1.4.0 (2026-11-27)
+
+- Uzero now speaks 14 more languages: Czech, Dutch, French, German, Italian, Japanese, Korean, Polish, Brazilian Portuguese, Simplified Chinese, Spanish, Traditional Chinese, Turkish and Ukrainian.
+- Pick a language in Settings, or let Uzero follow your browser.
+- The translations are AI generated with Google Gemini models. Settings has a link to report a line that reads wrong.
+
 ## 1.3.1 (2026-11-21)
 
 - Fixed the toolbar popup opening too narrow to read account names.

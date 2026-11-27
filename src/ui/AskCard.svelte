@@ -4,11 +4,11 @@
     FEEDBACK_URL,
     REVIEW_URLS,
     SITE_URL,
-    STORE_NAMES,
     detectStore,
     dismiss,
     loadAsk,
     rate,
+    reviewLabel,
     route,
     saveAsk,
     shareLinks,
@@ -17,6 +17,7 @@
   } from '../lib/ask';
   import { formLink, pageContext } from '../lib/feedback';
   import Stars from './Stars.svelte';
+  import { t } from '../lib/i18n';
   import { EMPTY_STATS, loadStats, shareText } from '../lib/stats';
 
   /** Shown on the reorder "done" screen when Google's order matches. */
@@ -28,13 +29,12 @@
   const store = detectStore(import.meta.env.BROWSER, typeof navigator === 'undefined' ? '' : navigator.userAgent);
   const reviewUrl = store ? REVIEW_URLS[store] : '';
   const feedbackUrl = formLink(FEEDBACK_URL, pageContext('reorder-done'));
-  const locale = typeof navigator === 'undefined' ? undefined : navigator.language;
   let text = $state(shareText(EMPTY_STATS));
   const shares = $derived(shareLinks(SITE_URL, text));
   const path = $derived(rating ? route(rating) : null);
 
   onMount(async () => {
-    text = shareText(await loadStats(), locale);
+    text = shareText(await loadStats());
     ask = await loadAsk();
     asking = shouldAsk(ask, Date.now());
   });
@@ -65,45 +65,45 @@
 </script>
 
 {#snippet shareRow()}
-  <div class="share" role="group" aria-label="Share Uzero">
+  <div class="share" role="group" aria-label={t('ask.shareGroup')}>
     {#each shares as s (s.id)}
       <a class="btn btn-outlined small" href={s.href} target="_blank" rel="noreferrer">{s.label}</a>
     {/each}
-    <button type="button" class="btn btn-outlined small" onclick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
+    <button type="button" class="btn btn-outlined small" onclick={copyLink}>{copied ? t('ask.copied') : t('ask.copyLink')}</button>
   </div>
 {/snippet}
 
 {#if asking && !rating}
   <section class="ask" aria-labelledby="ask-title">
-    <h2 id="ask-title">How did the reorder go?</h2>
+    <h2 id="ask-title">{t('ask.question')}</h2>
     <div class="center"><Stars onpick={pick} /></div>
-    <button type="button" class="btn btn-text small" onclick={notNow}>Not now</button>
+    <button type="button" class="btn btn-text small" onclick={notNow}>{t('ask.notNow')}</button>
   </section>
 {:else if path === 'review'}
   <section class="ask" aria-live="polite">
-    <h2>Glad it worked.</h2>
+    <h2>{t('ask.glad')}</h2>
     {#if reviewUrl && store}
       <div class="row">
-        <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">Review on the {STORE_NAMES[store]}</a>
+        <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">{reviewLabel(store)}</a>
       </div>
     {/if}
-    <p>Know someone with too many Google accounts?</p>
+    <p>{t('ask.shareInvite')}</p>
     {@render shareRow()}
     {#if feedbackUrl}
-      <a class="quiet" href={feedbackUrl} target="_blank" rel="noreferrer">Send feedback instead</a>
+      <a class="quiet" href={feedbackUrl} target="_blank" rel="noreferrer">{t('ask.feedbackInstead')}</a>
     {/if}
   </section>
 {:else if path === 'feedback'}
   <section class="ask" aria-live="polite">
-    <h2>Sorry about that.</h2>
+    <h2>{t('ask.sorry')}</h2>
     <div class="row">
-      <a class="btn btn-filled" href={feedbackUrl || 'https://uzero.app/support/'} target="_blank" rel="noreferrer">Send feedback</a>
+      <a class="btn btn-filled" href={feedbackUrl || 'https://uzero.app/support/'} target="_blank" rel="noreferrer">{t('ask.sendFeedback')}</a>
     </div>
   </section>
 {:else if ask && ask.rating && ask.rating >= 4}
   <!-- Already rated happy on an earlier reorder: share only, no question. -->
   <section class="ask plain">
-    <p>Know someone with too many Google accounts?</p>
+    <p>{t('ask.shareInvite')}</p>
     {@render shareRow()}
   </section>
 {/if}

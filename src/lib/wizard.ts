@@ -49,7 +49,12 @@ export function isExpired(s: WizardState | null, now: number): boolean {
   return !!s && isActive(s) && now - lastActivity(s) >= WIZARD_TTL_MS;
 }
 
-function fail(s: WizardState, errorKind: WizardErrorKind, error: string, patch: Partial<WizardState> = {}): WizardState {
+/**
+ * Stop in `error`. `errorKind` picks the message the UI shows in the user's language, so no text
+ * is stored. `error` holds only data the UI can't work out from the state: for 'wrong-account',
+ * the email that signed in instead.
+ */
+function fail(s: WizardState, errorKind: WizardErrorKind, patch: Partial<WizardState> = {}, error?: string): WizardState {
   return { ...s, ...patch, phase: 'error', errorKind, error };
 }
 
@@ -109,7 +114,7 @@ export function reduce(state: WizardState | null, ev: WizardEvent): WizardState 
 
     case 'expire':
       if (!isExpired(state, ev.now)) return state;
-      return fail(state, 'expired', 'Nothing happened for 30 minutes, so Uzero paused the reorder.');
+      return fail(state, 'expired');
 
     case 'touch':
       return isActive(state) ? { ...state, lastActivityAt: ev.now } : state;
@@ -134,7 +139,7 @@ export function reduce(state: WizardState | null, ev: WizardEvent): WizardState 
 
     case 'tabClosed':
       if (!isActive(state)) return { ...state, tabId: undefined };
-      return fail(state, 'tab-closed', 'The Google tab was closed.', { tabId: undefined });
+      return fail(state, 'tab-closed', { tabId: undefined });
 
     case 'skip':
       if (state.phase !== 'error' && state.phase !== 'signing-in') return state;
@@ -166,9 +171,7 @@ export function reduce(state: WizardState | null, ev: WizardEvent): WizardState 
       const added = signedIn.filter((e) => !before.has(e));
       const wrong = added.filter((e) => e !== expected);
       if (wrong.length > 0) {
-        return fail(state, 'wrong-account', `Signed in as ${wrong[0]}, expected ${expected ?? 'nothing'}.`, {
-          completed: signedIn,
-        });
+        return fail(state, 'wrong-account', { completed: signedIn }, wrong[0]);
       }
       if (expected === undefined) return state;
       if (added.includes(expected)) {
@@ -177,12 +180,8 @@ export function reduce(state: WizardState | null, ev: WizardEvent): WizardState 
       // Already signed in (e.g. after Skip): move on if it is in the right place, else say so.
       if (signedIn.includes(expected)) {
         if (inPlace(state, signedIn, expected)) return signInAt({ ...state, completed: signedIn }, state.current + 1);
-        return fail(
-          state,
-          'out-of-order',
-          `${expected} is already signed in, but Google lists it at #${signedIn.indexOf(expected) + 1}.`,
-          { completed: signedIn },
-        );
+        // Where Google lists it is `completed.indexOf(expected)`; the UI reads it from there.
+        return fail(state, 'out-of-order', { completed: signedIn });
       }
       return state;
     }

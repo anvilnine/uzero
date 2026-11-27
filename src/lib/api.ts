@@ -1,7 +1,7 @@
 // UI client -> background messages.
 // In a plain browser tab (design preview, no extension runtime) the mock is used; it is only
 // bundled in non-production builds (`pnpm build:preview`, `pnpm dev`).
-import type { AppState, Envelope, Request, Response } from './types';
+import { KeyedError, type AppState, type Envelope, type Request, type Response } from './types';
 import { STATS_KEY } from './stats';
 
 type Listener = (state: AppState) => void;
@@ -19,8 +19,9 @@ function inExtension(): boolean {
 const real: Api = {
   async send(req) {
     const res = (await browser.runtime.sendMessage(req)) as Envelope<any> | undefined;
-    if (!res) throw new Error('No response from background');
-    if (!res.ok) throw new Error(res.error);
+    if (!res) throw new KeyedError('errors.noResponse');
+    // The error is a MessageKey or raw text; ui/nav errorText shows either.
+    if (!res.ok) throw Object.assign(new Error(res.error), res.params ? { params: res.params } : {});
     return res.data;
   },
   subscribe(fn) {
@@ -63,7 +64,7 @@ export function getApi(): Promise<Api> {
   if (!cached) {
     if (inExtension()) cached = Promise.resolve(real);
     else if (import.meta.env.MODE !== 'production') cached = import('./api.mock').then((m) => m.mockApi);
-    else cached = Promise.reject(new Error('Open Uzero from the browser toolbar.'));
+    else cached = Promise.reject(new KeyedError('errors.openFromToolbar'));
   }
   return cached;
 }
