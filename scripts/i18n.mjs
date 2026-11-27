@@ -109,6 +109,8 @@ function generated() {
 }
 
 export function generate() {
+  // The Firefox sources zip for AMO leaves out safari/, so there is nothing to write there.
+  if (!fs.existsSync(APP_RES)) return;
   for (const [file, text] of generated()) {
     if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) fs.writeFileSync(file, text);
   }

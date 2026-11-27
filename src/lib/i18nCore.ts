@@ -44,7 +44,8 @@ export function matchLocale(wanted: readonly string[]): string {
   return SOURCE_LOCALE;
 }
 
-function browserLanguages(): string[] {
+/** The browser's languages, UI language first. resolveLanguage('auto') picks from this list. */
+export function browserLanguages(): string[] {
   const out: string[] = [];
   try {
     const ui = typeof browser !== 'undefined' ? browser.i18n?.getUILanguage?.() : undefined;

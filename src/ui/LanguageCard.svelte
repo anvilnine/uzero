@@ -1,14 +1,15 @@
 <script lang="ts">
   // Language choice, the AI translation notice and the mistranslation report link.
   import { onMount } from 'svelte';
-  import { AUTO, LOCALES, currentLanguage, languageItem, matchLocale, saveLanguage, t } from '../lib/i18n';
+  import { AUTO, LOCALES, currentLanguage, languageItem, resolveLanguage, saveLanguage, t } from '../lib/i18n';
+  import { browserLanguages } from '../lib/i18nCore';
   import { mistranslationLink } from '../lib/feedback';
 
   let { where }: { where: string } = $props();
 
   let pref = $state(AUTO);
   const lang = currentLanguage();
-  const browserTag = matchLocale(typeof navigator === 'undefined' ? [] : [...(navigator.languages ?? []), navigator.language]);
+  const browserTag = resolveLanguage(AUTO, browserLanguages());
   const browserName = LOCALES.find((l) => l.tag === browserTag)?.name ?? 'English';
   const BROWSER_NAMES: Record<string, string> = { chrome: 'Chrome', firefox: 'Firefox', edge: 'Edge', safari: 'Safari' };
 

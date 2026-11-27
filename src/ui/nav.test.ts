@@ -65,7 +65,8 @@ describe('stored background text', () => {
     expect(statusText({ kind: 'ok', at: 1 })).toBeNull();
     expect(statusText(undefined)).toBeNull();
     expect(pinErrorText(null)).toBeNull();
-    expect(statusText({ kind: 'error', message: '', at: 1 })).toBe('Something went wrong.');
+    // Same as 1.3.1: an error with no message shows no banner.
+    expect(statusText({ kind: 'error', message: '', at: 1 })).toBeNull();
   });
 
   it('translates errors that carry a key, including ones rebuilt from a background envelope', () => {

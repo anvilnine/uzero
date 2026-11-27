@@ -26,8 +26,9 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
 
     /// The app's languages, in order. Includes the per-app language chosen in system settings.
     private func languagesScript(_ platform: String) -> String {
-        let list = Locale.preferredLanguages.map { "\"\($0.replacingOccurrences(of: "\"", with: ""))\"" }.joined(separator: ",")
-        return "setLanguages([\(list)], '\(platform)')"
+        let data = (try? JSONSerialization.data(withJSONObject: Locale.preferredLanguages)) ?? Data("[]".utf8)
+        let list = String(data: data, encoding: .utf8) ?? "[]"
+        return "setLanguages(\(list), '\(platform)')"
     }
 
     /// Links in Main.html (the mistranslation report) open in the default browser, never in the app.

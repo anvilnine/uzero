@@ -76,7 +76,8 @@ export function messageText(message: string, params?: MessageParams): string {
 /** The account-refresh error line, or null when the last refresh did not fail. */
 export function statusText(status: FetchStatus | null | undefined): string | null {
   if (status?.kind !== 'error') return null;
-  return status.message ? messageText(status.message, status.params) : t('errors.generic');
+  // 1.3.1 showed no banner for an error with no message. Keep that.
+  return status.message ? messageText(status.message, status.params) : null;
 }
 
 /** Safari's Pin error line (AppState.pinError + pinErrorParams), or null when there is none. */

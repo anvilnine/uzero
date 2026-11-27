@@ -26,7 +26,8 @@ export default defineContentScript({
       () => {
         frame = document.createElement('iframe');
         frame.src = browser.runtime.getURL('/reorder.html') + '?guide=overlay';
-        if (title) frame.title = title;
+        // Until the background sends the translated title, name the frame after the product.
+        frame.title = title || 'Uzero';
         frame.allow = 'clipboard-write';
         frame.style.cssText = 'position:fixed;right:12px;bottom:12px;width:min(340px,calc(100vw - 24px));height:min(560px,45vh);border:1px solid #747775;border-radius:12px;z-index:2147483647;box-shadow:0 4px 20px #0003;background:#fff;color-scheme:light dark;';
         document.documentElement.append(frame);
