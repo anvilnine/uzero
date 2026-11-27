@@ -46,10 +46,12 @@ export async function useLanguage(tag: string): Promise<void> {
 /** Read the saved preference and load that language. Call before mounting a page. */
 export async function initI18n(): Promise<string> {
   let pref: string = AUTO;
-  try {
-    pref = await languageItem.getValue();
-  } catch {
-    /* design preview: no storage */
+  if (hasExtension()) {
+    try {
+      pref = (await languageItem().getValue()) ?? AUTO;
+    } catch {
+      /* storage unavailable: follow the browser */
+    }
   }
   await useLanguage(resolveLanguage(pref));
   return lang;
@@ -57,16 +59,22 @@ export async function initI18n(): Promise<string> {
 
 /** Save the preference. Open pages reload through watchLanguage. */
 export async function saveLanguage(pref: string): Promise<void> {
-  await languageItem.setValue(pref === AUTO || TAGS.has(pref) ? pref : AUTO);
+  await languageItem().setValue(pref === AUTO || TAGS.has(pref) ? pref : AUTO);
 }
 
 /** Reload the page when the language changes in another page. */
 export function watchLanguage(): () => void {
+  if (!hasExtension()) return () => {};
   try {
-    return languageItem.watch(() => location.reload());
+    return languageItem().watch(() => location.reload());
   } catch {
     return () => {};
   }
+}
+
+/** False in the plain-browser design preview, where there is no extension storage. */
+function hasExtension(): boolean {
+  return typeof browser !== 'undefined' && !!browser.runtime?.id;
 }
 
 function fill(text: string, params?: Params): string {

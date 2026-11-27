@@ -20,8 +20,14 @@ export const SOURCE_LOCALE = 'en';
 export const AUTO = 'auto';
 export const TAGS = new Set(LOCALES.map((l) => l.tag));
 
-/** 'auto' follows the browser language. Anything else is a tag from LOCALES. */
-export const languageItem = storage.defineItem<string>('local:language', { fallback: AUTO });
+let item: ReturnType<typeof storage.defineItem<string>> | undefined;
+/**
+ * 'auto' follows the browser language. Anything else is a tag from LOCALES. Defined on first use:
+ * WXT reads storage as soon as an item is defined, which throws in the plain-browser design preview.
+ */
+export function languageItem() {
+  return (item ??= storage.defineItem<string>('local:language', { fallback: AUTO }));
+}
 
 /**
  * Map the browser's language list to a shipped tag. Exact tag first, then script and region rules
@@ -70,7 +76,7 @@ export function resolveLanguage(pref: string | null | undefined, wanted: readonl
 export async function manifestMessage(name: string): Promise<string> {
   let pref: string = AUTO;
   try {
-    pref = await languageItem.getValue();
+    pref = (await languageItem().getValue()) ?? AUTO;
   } catch {
     /* no storage */
   }

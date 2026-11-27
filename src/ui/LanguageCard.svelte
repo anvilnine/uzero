@@ -21,7 +21,7 @@
   }));
 
   onMount(() => {
-    void languageItem.getValue().then((v) => (pref = v), () => {});
+    if (typeof browser !== 'undefined' && browser.runtime?.id) void languageItem().getValue().then((v) => (pref = v ?? AUTO), () => {});
   });
 
   async function pick(value: string) {
