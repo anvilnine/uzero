@@ -25,7 +25,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "zip:edge": "wxt zip -b edge",
-    "release": "scripts/release.sh"
+    "release": "scripts/release.sh",
+    "verify:safari-release": "python3 scripts/safari_payments.py release"
   },
   "devDependencies": {
     "@tsconfig/svelte": "^5.0.8",

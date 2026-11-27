@@ -61,3 +61,26 @@ pnpm install --frozen-lockfile && pnpm zip:firefox
 ```
 
 The new `.output/uzero-X.Y.Z-firefox.zip` should hold the same files as the release zip.
+
+## Safari: check the archives and store listing
+
+Running `scripts/safari-build.sh` checks the resulting app for known payment links and tip invitations. When archiving in Xcode, run this separate read-only check **before uploading or submitting**. Point it at the two archives you intend to ship and a fresh local copy of the public App Store Connect fields:
+
+```sh
+pnpm verify:safari-release --ios /path/to/Uzero-iOS.xcarchive \
+  --macos /path/to/Uzero-macOS.xcarchive --listing /path/to/listing.json
+```
+
+Use this JSON shape. Include **every** staged localization on both platforms, with the exact field values. Use an empty string for an empty optional field. Do not include reviewer accounts, contact details or credentials.
+
+```json
+{
+  "version": "<marketing version>",
+  "localizations": {
+    "ios":   { "en-US": { "name": "…", "subtitle": "…", "description": "…", "promotionalText": "", "keywords": "…", "whatsNew": "", "supportUrl": "https://uzero.app/support/", "marketingUrl": "https://uzero.app/", "privacyPolicyUrl": "https://uzero.app/privacy/" } },
+    "macos": { "en-US": { "name": "…", "subtitle": "…", "description": "…", "promotionalText": "", "keywords": "…", "whatsNew": "", "supportUrl": "https://uzero.app/support/", "marketingUrl": "https://uzero.app/", "privacyPolicyUrl": "https://uzero.app/privacy/" } }
+  }
+}
+```
+
+The support URL is for **customer help**, not tips. A one-time App Store purchase is fine; a link or invitation to pay elsewhere is not. Open the public URLs yourself and review screenshots: this check doesn't follow redirects, read images or recognize every payment provider. If the website adds tips to the support page, give Apple a help-only page and update the URL check before release. The check does not fetch or change App Store Connect data.
