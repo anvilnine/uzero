@@ -72,8 +72,8 @@ function agy(prompt, meta) {
         reject(new Error(`agy exit ${code}: ${(err || out).slice(0, 300)}`));
         return;
       }
-      log({ ...meta, ok: parsed.status === 'SUCCESS', conversation: parsed.conversation_id, usage: parsed.usage });
-      if (parsed.status !== 'SUCCESS') reject(new Error(`agy status ${parsed.status}: ${String(parsed.response ?? err).slice(0, 300)}`));
+      log({ ...meta, ok: parsed.status === 'SUCCESS', conversation: parsed.conversation_id, usage: parsed.usage, error: parsed.error || undefined });
+      if (parsed.status !== 'SUCCESS') reject(new Error(`agy status ${parsed.status}: ${String(parsed.error || parsed.response || err).slice(0, 300)}`));
       else resolve(String(parsed.response ?? ''));
     });
   });
@@ -178,7 +178,9 @@ async function draft(l, file) {
   const ctx = contextFor(file);
   const gloss = fs.existsSync(glossaryPath(l.tag)) ? fs.readFileSync(glossaryPath(l.tag), 'utf8') : '';
   const out = catalog(l.tag, file);
-  for (const part of chunks(src)) {
+  // Resume: without --keys, lines already drafted are kept (a quota stop leaves a partial file).
+  const todo = ONLY_KEYS?.length ? src : Object.fromEntries(Object.entries(src).filter(([k]) => out[k] === undefined));
+  for (const part of chunks(todo)) {
     const notes = Object.fromEntries(Object.keys(part).filter((k) => ctx[k]).map((k) => [k, ctx[k]]));
     const prompt = `Translate these UI strings of the browser extension Uzero from English into ${l.name} (${l.tag}).
 Uzero lets people choose the order of their signed-in Google accounts, pin a default account for Google links, switch a tab to another account, and reorder Google's own /u/0, /u/1 numbers with a guided sign-out and sign-in.
@@ -277,10 +279,31 @@ function orderLike(en, out) {
   return Object.fromEntries(Object.keys(en).filter((k) => k in out).map((k) => [k, out[k]]));
 }
 
+// Each language records which steps finished, so a rerun after a quota stop skips them.
+const donePath = path.join(I18N, '.progress.json');
+const progress = readJson(donePath);
+async function once(l, step, fn) {
+  if (!ONLY_KEYS?.length && progress[l.tag]?.includes(step)) return;
+  await fn();
+  if (!ONLY_KEYS?.length) {
+    const now = readJson(donePath);
+    now[l.tag] = [...new Set([...(now[l.tag] ?? []), step])];
+    writeJson(donePath, now);
+  }
+}
+
 const steps = {
   glossary: (l) => glossary(l),
-  app: async (l) => { await draft(l, 'app'); await edit(l, 'app'); await fix(l, 'app'); },
-  store: async (l) => { await draft(l, 'store'); await edit(l, 'store'); await fix(l, 'store'); },
+  app: async (l) => {
+    await once(l, 'draft-app', () => draft(l, 'app'));
+    await once(l, 'edit-app', () => edit(l, 'app'));
+    await fix(l, 'app');
+  },
+  store: async (l) => {
+    await once(l, 'draft-store', () => draft(l, 'store'));
+    await once(l, 'edit-store', () => edit(l, 'store'));
+    await fix(l, 'store');
+  },
   fix: async (l) => { await fix(l, 'app'); await fix(l, 'store'); },
 };
 
