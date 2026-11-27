@@ -67,7 +67,7 @@ The new `.output/uzero-X.Y.Z-firefox.zip` should hold the same files as the rele
 Running `scripts/safari-build.sh` checks the resulting app for known payment links and tip invitations. When archiving in Xcode, run this separate read-only check **before uploading or submitting**. Point it at the two archives you intend to ship and a fresh local copy of the public App Store Connect fields:
 
 ```sh
-pnpm verify:safari-release --ios /path/to/Uzero-iOS.xcarchive \
+python3 scripts/safari_payments.py release --ios /path/to/Uzero-iOS.xcarchive \
   --macos /path/to/Uzero-macOS.xcarchive --listing /path/to/listing.json
 ```
 
