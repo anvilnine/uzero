@@ -1,4 +1,5 @@
 {
+  "options.pageTitle": "Browser tab title of the Settings page. Short.",
   "options.title": "Settings page, page title (h1). Short.",
   "options.loadError": "Settings page, error box when the settings failed to load. {detail} is an error message that follows (may be English from the browser).",
   "options.loading": "Settings page, shown while the account list loads.",

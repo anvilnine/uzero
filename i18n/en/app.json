@@ -27,6 +27,7 @@
   "safariApp.privacyNote": "Uzero reads your account list through an open Google page. It never reads your passwords.",
   "safariApp.aiNotice": "Translations other than English are AI generated with Google Gemini models and may contain mistakes.",
   "safariApp.report": "Report a mistranslation",
+  "options.pageTitle": "Uzero settings",
   "options.title": "Settings",
   "options.loadError": "Couldn’t load your settings. {detail}",
   "options.loading": "Loading your accounts…",
