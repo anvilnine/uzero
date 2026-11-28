@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Translate i18n/en/*.json into every locale with Antigravity (agy) on Gemini 4 Neon (High).
-// Every line of every translation comes from that model. This script only moves text around
+// Translate i18n/en/*.json into every locale with Antigravity (agy). Gemini 4 Hydrogen (XHigh) is
+// the translator. Gemini 4 Neon (High) takes only large calls: a batch holding a string longer than
+// LARGE_TEXT characters, such as a full store description. Every line comes from one of these models. This script only moves text around
 // and runs the mechanical checks in scripts/i18n.mjs; a line that fails goes back to the model.
 //
 //   node scripts/i18n-translate.mjs glossary [tags...]   draft i18n/glossary/<tag>.md
@@ -20,7 +21,15 @@ import { KEEP_WORDS, catalog, checkLocale, locales } from './i18n.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const I18N = path.join(ROOT, 'i18n');
-export const MODEL = 'Gemini 4 Neon (High)';
+export const MODEL = 'Gemini 4 Hydrogen (XHigh)';
+export const LARGE_MODEL = 'Gemini 4 Neon (High)';
+const LARGE_TEXT = 1500;
+
+/** Neon for a batch with a long text in it, Hydrogen for everything else. */
+function modelFor(texts) {
+  const longest = Math.max(0, ...texts.flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v ?? {}))).map((s) => String(s).length));
+  return longest > LARGE_TEXT ? LARGE_MODEL : MODEL;
+}
 const AGY = process.env.AGY_BIN || 'agy';
 const CHUNK = 60;
 
@@ -49,13 +58,18 @@ function writeJson(p, data) {
 }
 function log(entry) {
   fs.mkdirSync(path.dirname(LOG), { recursive: true });
-  fs.appendFileSync(LOG, `${JSON.stringify({ at: new Date().toISOString(), model: MODEL, ...entry })}\n`);
+  fs.appendFileSync(LOG, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`);
 }
 
 /** One agy run in print mode, plan mode (no tools), JSON output. Resolves the model's text. */
-function agy(prompt, meta) {
+// Without this line, Hydrogen in plan mode writes an implementation_plan.md instead of answering.
+const DIRECT = 'This is a direct writing request, not a coding task. Do not create files, plans or artifacts and do not use tools. Answer in your reply only.\n\n';
+
+function agy(prompt, meta, model = MODEL) {
+  meta = { ...meta, model };
+  prompt = DIRECT + prompt;
   return new Promise((resolve, reject) => {
-    const child = spawn(AGY, ['--mode', 'plan', '--model', MODEL, '--output-format', 'json', '-p', prompt], {
+    const child = spawn(AGY, ['--mode', 'plan', '--model', model, '--output-format', 'json', '-p', prompt], {
       cwd: fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || '/tmp'), 'uzero-i18n-')),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -197,7 +211,7 @@ ${pluralNote(l.tag)}
 
 Reply with one JSON object only, same keys, translated values:
 ${JSON.stringify(part, null, 1)}`;
-    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `draft-${file}` })));
+    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `draft-${file}` }, modelFor(Object.values(part)))));
     for (const k of Object.keys(part)) if (reply[k] !== undefined) out[k] = reply[k];
     writeJson(path.join(I18N, l.tag, `${file}.json`), orderLike(catalog('en', file), out));
   }
@@ -225,7 +239,7 @@ ${pluralNote(l.tag)}
 
 Reply with one JSON object only: keys are the strings you rewrote, values are the new ${l.tag} text (same shape as the current value). Reply {} if every line is good.
 ${JSON.stringify(pairs, null, 1)}`;
-    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `edit-${file}` })));
+    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `edit-${file}` }, modelFor(Object.values(part)))));
     for (const [k, v] of Object.entries(reply)) {
       if (k in part) {
         out[k] = v;
@@ -267,7 +281,7 @@ ${pluralNote(l.tag)}
 
 Reply with one JSON object only: key to fixed ${l.tag} value (string, or plural object).
 ${JSON.stringify(bad, null, 1)}`;
-    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `fix-${file}`, round })));
+    const reply = await retry(async () => jsonFrom(await agy(prompt, { locale: l.tag, step: `fix-${file}`, round }, modelFor(Object.values(bad).map((b) => b.en)))));
     for (const [k, v] of Object.entries(reply)) if (k in en) out[k] = v;
     writeJson(path.join(I18N, l.tag, `${file}.json`), orderLike(en, out));
   }

@@ -27,6 +27,7 @@
   "safariApp.privacyNote": "Uzero liest die Liste deiner Konten über eine geöffnete Google-Seite aus. Deine Passwörter liest Uzero nie.",
   "safariApp.aiNotice": "Alle Sprachen außer Englisch sind KI-generiert (mit Modellen von Google Gemini) und können Fehler enthalten.",
   "safariApp.report": "Übersetzungsfehler melden",
+  "options.pageTitle": "Uzero-Einstellungen",
   "options.title": "Einstellungen",
   "options.loadError": "Deine Einstellungen konnten nicht geladen werden. {detail}",
   "options.loading": "Deine Konten werden geladen…",

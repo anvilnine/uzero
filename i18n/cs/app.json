@@ -27,6 +27,7 @@
   "safariApp.privacyNote": "Uzero načítá seznam vašich účtů přes otevřenou stránku Google. Nikdy nečte vaše hesla.",
   "safariApp.aiNotice": "Překlady do jiných jazyků než angličtiny jsou vytvořeny pomocí AI modelů Google Gemini a mohou obsahovat chyby.",
   "safariApp.report": "Nahlásit chybu v překladu",
+  "options.pageTitle": "Nastavení Uzero",
   "options.title": "Nastavení",
   "options.loadError": "Nastavení se nepodařilo načíst. {detail}",
   "options.loading": "Načítání účtů…",

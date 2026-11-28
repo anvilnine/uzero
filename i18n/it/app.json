@@ -27,6 +27,7 @@
   "safariApp.privacyNote": "Uzero legge l'elenco dei tuoi account da una pagina Google aperta. Non legge mai le tue password.",
   "safariApp.aiNotice": "Le traduzioni diverse dall'inglese sono generate dall'IA con i modelli Google Gemini e possono contenere errori.",
   "safariApp.report": "Segnala un errore di traduzione",
+  "options.pageTitle": "Impostazioni di Uzero",
   "options.title": "Impostazioni",
   "options.loadError": "Impossibile caricare le impostazioni. {detail}",
   "options.loading": "Caricamento dei tuoi account…",

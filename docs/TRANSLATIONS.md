@@ -1,7 +1,7 @@
 # Translations
 
 Uzero ships in 15 languages. English is the source. The other 14 are AI generated with Google
-Gemini models (Gemini 4 Neon through Antigravity), and every place that shows a translation says so.
+Gemini models through Antigravity, and every place that shows a translation says so.
 People report a line that reads wrong through the "Report a mistranslation" link in Settings or in
 the Safari app, which opens a prefilled [mistranslation issue](https://github.com/anvilnine/uzero/issues/new?template=mistranslation.yml).
 
@@ -48,7 +48,11 @@ they render, and every open Uzero page reloads when it changes.
 
 ## Making the translations
 
-`scripts/i18n-translate.mjs` runs every step on Gemini 4 Neon (High) through the `agy` CLI:
+`scripts/i18n-translate.mjs` runs every step through the `agy` CLI. Gemini 4 Hydrogen (XHigh) is the
+translator. Gemini 4 Neon (High) takes only large calls, where a batch holds a string longer than
+1,500 characters (the full store descriptions). The first glossaries and store listings, and the
+Czech, German, Spanish, French and Italian app strings, were made with Neon. `.output/i18n-translate.jsonl`
+logs the model of every call.
 
 1. `glossary`: one fixed word per product term per language, from `i18n/glossary/en.md`.
 2. `app` and `store`: a draft per language, then a native-editor pass where the model rereads its
