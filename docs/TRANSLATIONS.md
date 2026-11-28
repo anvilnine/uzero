@@ -50,9 +50,11 @@ they render, and every open Uzero page reloads when it changes.
 
 `scripts/i18n-translate.mjs` runs every step through the `agy` CLI. Gemini 4 Hydrogen (XHigh) is the
 translator. Gemini 4 Neon (High) takes only large calls, where a batch holds a string longer than
-1,500 characters (the full store descriptions). The first glossaries and store listings, and the
-Czech, German, Spanish, French and Italian app strings, were made with Neon. `.output/i18n-translate.jsonl`
-logs the model of every call.
+1,500 characters (the full store descriptions). Neon made the glossaries, the store listings and
+the Czech, German, Spanish, French and Italian app strings, and drafted part of the other nine
+languages' app strings before its quota ran out. Hydrogen drafted the rest, and its native-editor
+pass reread every app string in those nine languages.
+`.output/i18n-translate.jsonl` logs the model of every call.
 
 1. `glossary`: one fixed word per product term per language, from `i18n/glossary/en.md`.
 2. `app` and `store`: a draft per language, then a native-editor pass where the model rereads its
