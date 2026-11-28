@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: standaardaccount en volgorde voor Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Kies je standaardaccount voor Google. Open Gmail-, Drive- en Agenda-links in het juiste account of orden /u/0, /u/1 echt opnieuw."
+  },
+  "extDescriptionSafari": {
+    "message": "Kies je standaardaccount voor Google en de volgorde van je ingelogde Google-accounts."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero-stappenplan voor opnieuw ordenen"
+  },
+  "switchCommand1": {
+    "message": "Wissel in dit tabblad naar account 1 in jouw volgorde"
+  },
+  "switchCommand2": {
+    "message": "Wissel in dit tabblad naar account 2 in jouw volgorde"
+  },
+  "switchCommand3": {
+    "message": "Wissel in dit tabblad naar account 3 in jouw volgorde"
+  },
+  "switchCommand4": {
+    "message": "Wissel in dit tabblad naar account 4 in jouw volgorde"
+  }
+}

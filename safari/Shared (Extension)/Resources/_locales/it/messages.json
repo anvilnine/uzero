@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: account predefinito e ordine per Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Scegli l'account Google predefinito. Apri i link di Gmail, Drive e Calendar nell'account giusto o riordina davvero /u/0 e /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Scegli l'account Google predefinito e l'ordine dei tuoi account Google connessi."
+  },
+  "guideFrameTitle": {
+    "message": "Guida al riordino di Uzero"
+  },
+  "switchCommand1": {
+    "message": "Passa all'account n. 1 del tuo ordine in questa scheda"
+  },
+  "switchCommand2": {
+    "message": "Passa all'account n. 2 del tuo ordine in questa scheda"
+  },
+  "switchCommand3": {
+    "message": "Passa all'account n. 3 del tuo ordine in questa scheda"
+  },
+  "switchCommand4": {
+    "message": "Passa all'account n. 4 del tuo ordine in questa scheda"
+  }
+}

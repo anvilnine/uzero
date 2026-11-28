@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: Google için varsayılan hesap ve sıralama"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Varsayılan Google hesabınızı seçin. Gmail, Drive ve Takvim bağlantılarını doğru hesapta açın veya /u/0, /u/1'i yeniden sıralayın."
+  },
+  "extDescriptionSafari": {
+    "message": "Varsayılan Google hesabınızı seçin ve oturumu açık Google hesaplarınızın sıralamasını belirleyin."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero yeniden sıralama rehberi"
+  },
+  "switchCommand1": {
+    "message": "Bu sekmeyi sıralamanızdaki 1. hesaba geçir"
+  },
+  "switchCommand2": {
+    "message": "Bu sekmeyi sıralamanızdaki 2. hesaba geçir"
+  },
+  "switchCommand3": {
+    "message": "Bu sekmeyi sıralamanızdaki 3. hesaba geçir"
+  },
+  "switchCommand4": {
+    "message": "Bu sekmeyi sıralamanızdaki 4. hesaba geçir"
+  }
+}

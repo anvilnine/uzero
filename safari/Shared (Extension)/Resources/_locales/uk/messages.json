@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: основний акаунт і порядок для Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Виберіть основний акаунт Google. Відкривайте Gmail, Диск і Календар у потрібному акаунті або змініть сам порядок /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Виберіть основний акаунт Google і порядок акаунтів, у які ви увійшли."
+  },
+  "guideFrameTitle": {
+    "message": "Помічник Uzero зі зміни порядку"
+  },
+  "switchCommand1": {
+    "message": "Перемкнути цю вкладку на акаунт №1 у вашому порядку"
+  },
+  "switchCommand2": {
+    "message": "Перемкнути цю вкладку на акаунт №2 у вашому порядку"
+  },
+  "switchCommand3": {
+    "message": "Перемкнути цю вкладку на акаунт №3 у вашому порядку"
+  },
+  "switchCommand4": {
+    "message": "Перемкнути цю вкладку на акаунт №4 у вашому порядку"
+  }
+}

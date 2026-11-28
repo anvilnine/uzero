@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: conta padrão e ordem no Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Escolha sua conta padrão do Google. Abra links do Gmail, Drive e Agenda na conta certa ou reordene /u/0 e /u/1 de verdade."
+  },
+  "extDescriptionSafari": {
+    "message": "Escolha sua conta padrão do Google e a ordem das suas contas conectadas."
+  },
+  "guideFrameTitle": {
+    "message": "Guia de reordenação do Uzero"
+  },
+  "switchCommand1": {
+    "message": "Trocar esta aba para a conta #1 na sua ordem"
+  },
+  "switchCommand2": {
+    "message": "Trocar esta aba para a conta #2 na sua ordem"
+  },
+  "switchCommand3": {
+    "message": "Trocar esta aba para a conta #3 na sua ordem"
+  },
+  "switchCommand4": {
+    "message": "Trocar esta aba para a conta #4 na sua ordem"
+  }
+}
