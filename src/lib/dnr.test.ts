@@ -217,6 +217,26 @@ describe('buildRules', () => {
   });
 });
 
+describe('Safari Pin', () => {
+  const rules = buildRules(prefs(), ACCOUNTS, SERVICES, true);
+  it('uses the WebKit filter syntax with anchors only at the ends', () => {
+    for (const { condition: { regexFilter: r } } of rules) {
+      if (r) {
+        expect(r).not.toMatch(/\||\(\?:|\$.+/);
+      }
+    }
+  });
+  it.each([
+    ...SERVICES.map(s => s.home),
+    'https://mail.google.com/mail', 'https://mail.google.com/mail/inbox?q=a#top',
+    'https://mail.google.com/mail/logout', 'https://mail.google.com/mail/u/0/',
+    'https://drive.google.com/uc?download=1', 'https://docs.google.com/document/create',
+    'https://www.youtube.com/signin', 'https://www.google.com/maps', 'https://www.google.com/mapsx',
+  ])('matches the existing routing decision for %s', url => {
+    expect(navigate(rules, url)).toBe(navigate(buildRules(prefs(), ACCOUNTS), url));
+  });
+});
+
 describe('serviceTargets', () => {
   it('resolves emails to the current Google index', () => {
     const t = serviceTargets(prefs({ serviceDefaults: { gmail: 'c@x.com' } }), ACCOUNTS);

@@ -176,7 +176,7 @@ function syncRules(): Promise<void> {
         prefsItem.getValue(), accountsItem.getValue(), wizardItem.getValue(),
       ]);
       const paused = isActive(wizard) || permissionError !== null;
-      const rules = paused ? [] : buildRules(prefs, accounts);
+      const rules = paused ? [] : buildRules(prefs, accounts, undefined, IS_SAFARI);
       let nextSafariKey: string | null = null;
       let safariLoopRules: DnrRule[] = [];
       if (IS_SAFARI) {

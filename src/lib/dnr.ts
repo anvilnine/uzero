@@ -92,7 +92,7 @@ export const GOOGLE_INITIATORS = ['google.com', 'youtube.com'];
 const fromOutside = () => [...GOOGLE_INITIATORS];
 
 /** Every dynamic rule for pin mode. Ids start at 1 and are unique. */
-export function buildRules(prefs: Prefs, accounts: readonly Account[], services = SERVICES): DnrRule[] {
+export function buildRules(prefs: Prefs, accounts: readonly Account[], services = SERVICES, safari = false): DnrRule[] {
   const targets = serviceTargets(prefs, accounts, services);
   if (targets.size === 0) return [];
 
@@ -106,19 +106,20 @@ export function buildRules(prefs: Prefs, accounts: readonly Account[], services 
 
   const allHosts = [...new Set([...targets.keys()].flatMap((s) => s.hosts))].sort();
 
-  // 1. Loop guard: a URL that already names an account is left alone.
-  allow(allHosts, '[?&]authuser=|/u/[0-9]');
-  // 2. Sign-in, sign-out, OAuth.
-  allow(allHosts, `^https?://[^/]+(?:${GLOBAL_NEVER_PATHS.join('|')})`);
-  // 3. Per-service never-rewrite paths (deduped: Docs/Sheets/Slides/Forms share one list).
+  const allowAny = (domains: string[], prefix: string, filters: readonly string[]) => {
+    // WebKit rejects disjunctions and anchors nested inside groups.
+    if (safari) for (const filter of filters) allow(domains, prefix + filter);
+    else allow(domains, prefix + '(?:' + filters.join('|') + ')');
+  };
+  allowAny(allHosts, '', ['[?&]authuser=', '/u/[0-9]']);
+  allowAny(allHosts, '^https?://[^/]+', GLOBAL_NEVER_PATHS);
   const seen = new Set<string>();
   for (const s of targets.keys()) {
     if (!s.never?.length) continue;
-    const regex = `^https?://[^/]+(?:${s.never.join('|')})`;
-    const key = `${s.hosts.join(',')} ${regex}`;
+    const key = JSON.stringify([s.hosts, s.never]);
     if (seen.has(key)) continue;
     seen.add(key);
-    allow([...s.hosts], regex);
+    allowAny([...s.hosts], '^https?://[^/]+', s.never);
   }
 
   // 4. Redirects.
@@ -129,7 +130,18 @@ export function buildRules(prefs: Prefs, accounts: readonly Account[], services 
     };
     if (s.style === 'path') {
       const uAt = s.uAt ?? '';
-      add(PRIORITY_PATH, { type: 'redirect', redirect: { regexSubstitution: `https://\\1${uAt}/u/${n}/\\2` } }, {
+      if (safari) {
+        for (const host of s.hosts) {
+          const root = '^https?://' + escapeRe2(host + uAt);
+          const to = 'https://' + host + uAt + '/u/' + n + '/';
+          for (const [regexFilter, regexSubstitution] of [[root + '$', to], [root + '/(.*)$', to + '\\1']] as const) {
+            add(PRIORITY_PATH, { type: 'redirect', redirect: { regexSubstitution } }, {
+              regexFilter, requestDomains: [host], excludedInitiatorDomains: fromOutside(),
+              resourceTypes: main, requestMethods: get, isUrlFilterCaseSensitive: false,
+            });
+          }
+        }
+      } else add(PRIORITY_PATH, { type: 'redirect', redirect: { regexSubstitution: `https://\\1${uAt}/u/${n}/\\2` } }, {
         regexFilter: `^https?://${hostGroup(s.hosts)}${escapeRe2(uAt)}(?:/(.*))?$`,
         requestDomains: [...s.hosts], excludedInitiatorDomains: fromOutside(),
         resourceTypes: main, requestMethods: get, isUrlFilterCaseSensitive: false,
@@ -140,9 +152,11 @@ export function buildRules(prefs: Prefs, accounts: readonly Account[], services 
         });
       }
     } else if (s.prefix) {
-      add(PRIORITY_QUERY, authuser, {
-        regexFilter: `^https?://${hostGroup(s.hosts)}${escapeRe2(s.prefix)}(?:[/?]|$)`,
-        requestDomains: [...s.hosts], excludedInitiatorDomains: fromOutside(),
+      const filters = safari
+        ? s.hosts.flatMap(host => ['[/?]', '$'].map(end => '^https?://' + escapeRe2(host + s.prefix) + end))
+        : [`^https?://${hostGroup(s.hosts)}${escapeRe2(s.prefix)}(?:[/?]|$)`];
+      for (const regexFilter of filters) add(PRIORITY_QUERY, authuser, {
+        regexFilter, requestDomains: [...s.hosts], excludedInitiatorDomains: fromOutside(),
         resourceTypes: main, requestMethods: get, isUrlFilterCaseSensitive: false,
       });
     } else {
