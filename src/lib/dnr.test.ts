@@ -179,11 +179,21 @@ describe('buildRules', () => {
     ['https://drive.google.com/file/d/X/view', 'https://drive.google.com/file/d/X/view?authuser=1'],
     ['https://docs.google.com/document/d/X/edit', 'https://docs.google.com/document/u/1/d/X/edit'],
     ['https://docs.google.com/spreadsheets/d/X/edit?usp=sharing', 'https://docs.google.com/spreadsheets/u/1/d/X/edit?usp=sharing'],
+    ['https://docs.google.com/drawings/d/X/edit', 'https://docs.google.com/drawings/u/1/d/X/edit'],
+    ['https://docs.google.com/videos/d/X/edit', 'https://docs.google.com/videos/u/1/d/X/edit'],
+    ['https://groups.google.com/g/example', 'https://groups.google.com/g/example?authuser=1'],
+    ['https://one.google.com/storage', 'https://one.google.com/storage?authuser=1'],
+    ['https://aistudio.google.com/prompts/X', 'https://aistudio.google.com/u/1/prompts/X'],
+    ['https://colab.research.google.com/drive/X', 'https://colab.research.google.com/drive/X?authuser=1'],
+    ['https://shell.cloud.google.com/', 'https://shell.cloud.google.com/?authuser=1'],
+    ['https://news.google.com/', 'https://news.google.com/?authuser=1'],
+    ['https://translate.google.com/?sl=en&tl=es', 'https://translate.google.com/?sl=en&tl=es&authuser=1'],
     ['https://calendar.google.com/calendar/r', 'https://calendar.google.com/calendar/u/1/r'],
     ['https://photos.google.com/', 'https://photos.google.com/u/1/'],
     ['https://meet.google.com/abc-defg-hij', 'https://meet.google.com/abc-defg-hij?authuser=1'],
     ['https://www.youtube.com/watch?v=1', 'https://www.youtube.com/watch?v=1&authuser=1'],
     ['https://www.google.com/maps/place/X', 'https://www.google.com/maps/place/X?authuser=1'],
+    ['https://play.google.com/console/developers', 'https://play.google.com/console/developers?authuser=1'],
     ['https://search.google.com/search-console?resource_id=x', 'https://search.google.com/search-console?resource_id=x&authuser=1'],
   ])('redirects %s', (input, out) => {
     expect(navigate(rules, input)).toBe(out);
@@ -197,6 +207,12 @@ describe('buildRules', () => {
     // Never-rewrite paths
     ['https://drive.google.com/uc?export=download&id=1'],
     ['https://docs.google.com/document/create'],
+    ['https://docs.google.com/drawings'],
+    ['https://docs.google.com/drawings/?usp=direct'],
+    ['https://docs.google.com/videos/create'],
+    ['https://aistudio.google.com/verify-account'],
+    ['https://translate.google.com/translate?u=https%3A%2F%2Fexample.com'],
+    ['https://news.google.com/rss'],
     ['https://www.youtube.com/logout'],
     ['https://myaccount.google.com/signout'],
     // Not ours
@@ -204,6 +220,7 @@ describe('buildRules', () => {
     ['https://www.google.com/search?q=maps'],
     ['https://www.google.com/mapsx'],
     ['https://play.google.com/store/apps'],
+    ['https://play.google.com/books'],
     ['https://studio.youtube.com.evil.com/'],
   ])('leaves %s alone', (input) => {
     expect(navigate(rules, input)).toBe(input);
@@ -232,6 +249,9 @@ describe('Safari Pin', () => {
     'https://mail.google.com/mail/logout', 'https://mail.google.com/mail/u/0/',
     'https://drive.google.com/uc?download=1', 'https://docs.google.com/document/create',
     'https://www.youtube.com/signin', 'https://www.google.com/maps', 'https://www.google.com/mapsx',
+    'https://docs.google.com/drawings/', 'https://docs.google.com/drawings/d/X/edit',
+    'https://docs.google.com/videos/d/X/edit', 'https://docs.google.com/videos/create',
+    'https://play.google.com/store/apps', 'https://play.google.com/books',
   ])('matches the existing routing decision for %s', url => {
     expect(navigate(rules, url)).toBe(navigate(buildRules(prefs(), ACCOUNTS), url));
   });

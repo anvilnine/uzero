@@ -162,6 +162,7 @@ Uzero asks for access to these 44 sites only, over HTTPS. It uses them to read y
 - `studio.youtube.com`
 - `tagmanager.google.com`
 - `tasks.google.com`
+- `translate.google.com`
 - `voice.google.com`
 - `workspace.google.com`
 - `www.google.com`

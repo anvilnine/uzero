@@ -189,7 +189,9 @@ If Chrome itself is signed in with sync, Chrome may move its own account back to
 <details>
 <summary><b>Which Google services work?</b></summary>
 <br>
-30 of them: Gmail, Drive, Docs, Sheets, Slides, Forms, Calendar, Meet, Chat, Keep, Photos, Contacts, Sites, Classroom, Admin console, Gemini, NotebookLM, YouTube, YouTube Studio, Maps, Cloud console, Firebase console, Analytics, Google Ads, AdSense, Search Console, Tag Manager, Play Console, Looker Studio and Google Account. Google's own in-app links are left alone.
+Uzero Pin supports 39 Google services in the [service catalog](src/lib/services.ts). Examples include Vids, Drawings, Google Groups, Google AI Studio, Colab, Cloud Shell, Google News, Google One, Google Translate, and Firebase Console.
+
+Use **Switch this tab** for Google Play Store and Google Play Books, or launch either from **More apps** in the account menu. Google Play remembers the selected account across tabs.
 </details>
 
 <details>

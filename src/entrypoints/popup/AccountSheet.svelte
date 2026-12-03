@@ -61,7 +61,9 @@
   }
 
   const first = $derived(row.name.split(' ')[0] || row.name);
-  const shown = $derived(services.slice(0, 9));
+  const quickAppCount = 9;
+  const quickApps = $derived(services.slice(0, quickAppCount));
+  const moreApps = $derived(services.slice(quickAppCount));
 </script>
 
 <dialog
@@ -97,14 +99,24 @@
       <p class="note">
         Signed out. Sign in again at accounts.google.com to open apps as this account.
       </p>
-    {:else if shown.length}
+    {:else if quickApps.length}
       <section aria-labelledby="open-h">
         <h3 id="open-h">Open as {first}</h3>
         <div class="apps">
-          {#each shown as s (s.id)}
+          {#each quickApps as s (s.id)}
             <button type="button" class="app" onclick={() => onopen(s.id)}>{s.name}</button>
           {/each}
         </div>
+        {#if moreApps.length}
+          <details>
+            <summary>More apps</summary>
+            <div class="apps">
+              {#each moreApps as s (s.id)}
+                <button type="button" class="app" onclick={() => onopen(s.id)}>{s.name}</button>
+              {/each}
+            </div>
+          </details>
+        {/if}
       </section>
     {/if}
 
@@ -239,6 +251,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  summary {
+    padding: 8px 0;
+    cursor: pointer;
+    color: var(--on-surface-variant);
+    font-size: var(--t-md);
   }
   .app {
     height: 32px;

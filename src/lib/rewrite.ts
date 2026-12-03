@@ -151,6 +151,6 @@ export function currentEmail(input: string, accounts: readonly Account[]): strin
   else if (param !== null) {
     if (/^\d+$/.test(param)) index = Number(param);
     else return signedIn.find((a) => a.email === param.toLowerCase())?.email ?? null;
-  }
+  } else if (t.service?.switchOnly) return null;
   return signedIn.find((a) => a.index === index)?.email ?? null;
 }

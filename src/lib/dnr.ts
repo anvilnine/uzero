@@ -72,7 +72,7 @@ export function serviceTargets(prefs: Prefs, accounts: readonly Account[], servi
   const index = indexByEmail(accounts);
   const disabled = new Set(prefs.disabledServices);
   for (const s of services) {
-    if (disabled.has(s.id)) continue;
+    if (s.switchOnly || disabled.has(s.id)) continue;
     // Signed-out picks fall back the same way the UI explains it (first signed-in in your order).
     const email = pinEmail(prefs, accounts, s.id);
     const n = email === undefined ? undefined : index.get(email);

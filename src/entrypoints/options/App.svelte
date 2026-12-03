@@ -300,7 +300,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each services as s (s.id)}
+          {#each services.filter((service) => !service.switchOnly) as s (s.id)}
             {@const on = !app.prefs.disabledServices.includes(s.id)}
             {@const picked = app.prefs.serviceDefaults[s.id]}
             <tr class:disabled={!on}>

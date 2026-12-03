@@ -5,7 +5,8 @@
 //          | in-progress (popup: a reorder is running)
 //   tab  = none (active tab is not a Google page)
 import type { Api } from './api';
-import type { Account, AppState, Prefs, Request, ServiceInfo, WizardState } from './types';
+import { SERVICES, toServiceInfo } from './services';
+import type { Account, AppState, Prefs, Request, WizardState } from './types';
 import { reorderQueue } from './wizard';
 
 type Listener = (s: AppState) => void;
@@ -67,21 +68,6 @@ const PREFS: Prefs = {
   disabledServices: ['maps'],
   safariGuideMode: 'window',
 };
-
-const SERVICES: ServiceInfo[] = [
-  { id: 'gmail', name: 'Gmail', home: 'https://mail.google.com/mail/' },
-  { id: 'calendar', name: 'Calendar', home: 'https://calendar.google.com/calendar/' },
-  { id: 'drive', name: 'Drive', home: 'https://drive.google.com/drive/' },
-  { id: 'docs', name: 'Docs', home: 'https://docs.google.com/document/' },
-  { id: 'sheets', name: 'Sheets', home: 'https://docs.google.com/spreadsheets/' },
-  { id: 'slides', name: 'Slides', home: 'https://docs.google.com/presentation/' },
-  { id: 'meet', name: 'Meet', home: 'https://meet.google.com/' },
-  { id: 'photos', name: 'Photos', home: 'https://photos.google.com/' },
-  { id: 'youtube', name: 'YouTube', home: 'https://www.youtube.com/' },
-  { id: 'maps', name: 'Maps', home: 'https://www.google.com/maps' },
-  { id: 'cloud', name: 'Cloud Console', home: 'https://console.cloud.google.com/' },
-  { id: 'myaccount', name: 'Google Account', home: 'https://myaccount.google.com/' },
-];
 
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const scenario = params.get('mock') ?? '';
@@ -246,7 +232,7 @@ async function handle(req: Request): Promise<unknown> {
     case 'openService':
       return { ok: true };
     case 'listServices':
-      return clone(SERVICES);
+      return SERVICES.map(toServiceInfo);
     case 'activeTabService':
       return tabNone
         ? { serviceId: null, email: null }

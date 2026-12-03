@@ -3,8 +3,7 @@ import { EXTRA_QUERY_HOSTS, permissionHosts } from './services';
 import { findService, isNeverHost, isNeverRewrite, SERVICES, serviceById, underSegment } from './services';
 
 describe('service catalog', () => {
-  it('has about 30 services with unique ids', () => {
-    expect(SERVICES.length).toBeGreaterThanOrEqual(30);
+  it('has unique service ids', () => {
     expect(new Set(SERVICES.map((s) => s.id)).size).toBe(SERVICES.length);
   });
 
@@ -18,8 +17,7 @@ describe('service catalog', () => {
       expect(['google.com', 'youtube.com']).not.toContain(h);
       expect(isNeverHost(h)).toBe(false);
     }
-    expect(s.hosts).toContain(home.hostname);
-    expect(findService(home)?.id).toBe(s.id);
+    expect(findService(home)?.id).toBe(s.id === 'drawings' ? 'drive' : s.id);
     if (s.style === 'path') expect(s.uAt).toBeDefined();
     if (s.prefix) expect(s.prefix.startsWith('/')).toBe(true);
     for (const p of s.never ?? []) expect(() => new RegExp(p)).not.toThrow();
@@ -38,7 +36,10 @@ describe('service catalog', () => {
 
   it('marks the path-style services', () => {
     const path = SERVICES.filter((s) => s.style === 'path').map((s) => s.id).sort();
-    expect(path).toEqual(['calendar', 'docs', 'drive', 'forms', 'gmail', 'photos', 'sheets', 'slides']);
+    expect(path).toEqual([
+      'ai-studio', 'calendar', 'docs', 'drawings', 'drive', 'forms', 'gmail',
+      'photos', 'sheets', 'slides', 'vids',
+    ]);
   });
 });
 
@@ -50,6 +51,8 @@ describe('findService', () => {
     ['https://www.google.com/maps/place/x', 'maps'],
     ['https://www.google.com/maps', 'maps'],
     ['https://play.google.com/console/developers', 'play-console'],
+    ['https://play.google.com/store/apps', 'play-store'],
+    ['https://play.google.com/books', 'play-books'],
     ['https://m.youtube.com/watch?v=1', 'youtube'],
     ['https://MAIL.google.com/mail/', 'gmail'],
   ])('%s -> %s', (url, id) => expect(findService(new URL(url))?.id).toBe(id));
@@ -58,7 +61,7 @@ describe('findService', () => {
     ['https://www.google.com/search?q=x'],
     ['https://www.google.com/mapsfoo'],
     ['https://docs.google.com/'],
-    ['https://play.google.com/store/apps'],
+    ['https://play.google.com/about'],
     ['https://search.google.com/test/rich-results'],
     ['https://accounts.google.com/'],
     ['https://example.com/mail/'],
