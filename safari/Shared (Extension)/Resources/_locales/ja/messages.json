@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero：Googleのデフォルトアカウントと並び順"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "デフォルトの Google アカウントを選べます。Gmail、ドライブ、カレンダーのリンクを指定したアカウントで開いたり、/u/0 や /u/1 自体を並べ替えたりできます。"
+  },
+  "extDescriptionSafari": {
+    "message": "デフォルトの Google アカウントと、ログイン中のアカウントの並び順を設定できます。"
+  },
+  "guideFrameTitle": {
+    "message": "Uzero 並べ替えガイド"
+  },
+  "switchCommand1": {
+    "message": "このタブを並び順の1番目のアカウントに切り替える"
+  },
+  "switchCommand2": {
+    "message": "このタブを並び順の2番目のアカウントに切り替える"
+  },
+  "switchCommand3": {
+    "message": "このタブを並び順の3番目のアカウントに切り替える"
+  },
+  "switchCommand4": {
+    "message": "このタブを並び順の4番目のアカウントに切り替える"
+  }
+}

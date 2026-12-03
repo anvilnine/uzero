@@ -1,0 +1,50 @@
+name: Mistranslation
+description: A word or sentence in Uzero reads wrong in your language
+title: "Mistranslation"
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Uzero's translations are AI generated with Google Gemini models, so some lines will read wrong. Thanks for pointing one out. You can write in your own language.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Filled in when you open this from Uzero.
+      placeholder: de
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What it says now
+      description: Copy the text as Uzero shows it.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What it should say
+      description: Your wording, or what feels off about the current one.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where you saw it
+      description: For example the toolbar popup, Settings, the reorder steps or the Safari app.
+  - type: input
+    id: version
+    attributes:
+      label: Uzero version
+      description: Filled in when you open this from Uzero.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Filled in when you open this from Uzero.
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out email addresses, account names and labels you gave your accounts.

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { t } from '../lib/i18n';
+
   /** Five tappable stars. `value` is 0 until the user picks one. */
-  let { value = 0, label = 'Rating', onpick }: { value?: number; label?: string; onpick: (n: number) => void } = $props();
+  let { value = 0, label = t('ui.starsLabel'), onpick }: { value?: number; label?: string; onpick: (n: number) => void } = $props();
   let hover = $state(0);
 </script>
 
@@ -10,7 +12,7 @@
       type="button"
       role="radio"
       aria-checked={value === n}
-      aria-label={`${n} of 5`}
+      aria-label={t('ui.starValue', { count: n, max: 5 })}
       class:on={(hover || value) >= n}
       onmouseenter={() => (hover = n)}
       onmouseleave={() => (hover = 0)}

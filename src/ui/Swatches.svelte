@@ -2,6 +2,7 @@
   import type { LabelColor } from '../lib/types';
   import { COLOR_NAMES, LABEL_COLORS } from './model';
 
+
   let {
     value,
     onchange,

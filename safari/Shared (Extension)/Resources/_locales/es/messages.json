@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: cuenta predeterminada y orden para Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Elige tu cuenta de Google predeterminada. Abre Gmail, Drive y Calendar en la cuenta correcta o reordena de verdad /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Elige tu cuenta de Google predeterminada y el orden de tus cuentas de Google con sesión iniciada."
+  },
+  "guideFrameTitle": {
+    "message": "Guía de Uzero para reordenar"
+  },
+  "switchCommand1": {
+    "message": "Cambiar esta pestaña a la cuenta #1 de tu orden"
+  },
+  "switchCommand2": {
+    "message": "Cambiar esta pestaña a la cuenta #2 de tu orden"
+  },
+  "switchCommand3": {
+    "message": "Cambiar esta pestaña a la cuenta #3 de tu orden"
+  },
+  "switchCommand4": {
+    "message": "Cambiar esta pestaña a la cuenta #4 de tu orden"
+  }
+}

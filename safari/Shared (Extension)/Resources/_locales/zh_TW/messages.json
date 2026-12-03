@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero：Google 預設帳戶與順序"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "選擇你的預設 Google 帳戶。以正確的帳戶開啟 Gmail、雲端硬碟和日曆連結，或真正將 /u/0、/u/1 重新排序。"
+  },
+  "extDescriptionSafari": {
+    "message": "選擇你的預設 Google 帳戶，並自訂已登入 Google 帳戶的順序。"
+  },
+  "guideFrameTitle": {
+    "message": "Uzero 重新排序引導"
+  },
+  "switchCommand1": {
+    "message": "將此分頁切換至你順序中的第 1 個帳戶"
+  },
+  "switchCommand2": {
+    "message": "將此分頁切換至你順序中的第 2 個帳戶"
+  },
+  "switchCommand3": {
+    "message": "將此分頁切換至你順序中的第 3 個帳戶"
+  },
+  "switchCommand4": {
+    "message": "將此分頁切換至你順序中的第 4 個帳戶"
+  }
+}

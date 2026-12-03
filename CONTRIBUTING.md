@@ -10,6 +10,7 @@ pnpm test && pnpm typecheck && pnpm check
 
 - Keep permissions minimal. Uzero must never add scripts to Google's sign-in pages, read passwords, or send data anywhere except Google.
 - Add or update tests for logic in `src/lib/`.
+- User-facing text goes in `i18n/en/app.json`, never inline. See [docs/TRANSLATIONS.md](docs/TRANSLATIONS.md).
 
 ## License of your contribution
 

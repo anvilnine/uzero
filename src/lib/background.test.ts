@@ -75,7 +75,7 @@ describe('background router', () => {
   it('reports fetch errors in status', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 403 }));
     const res = await send({ type: 'refresh' });
-    expect(res.data.status).toMatchObject({ kind: 'error', message: expect.stringContaining('403') });
+    expect(res.data.status).toMatchObject({ kind: 'error', message: 'errors.googleAnswered', params: { status: '403' } });
   });
 
   it('savePrefs validates, then replaces dynamic rules atomically', async () => {

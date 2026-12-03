@@ -2,6 +2,7 @@
 // feedback form, and offer share links. Everything here stays on this device. The rating is
 // never sent anywhere; opening a link is the only thing that leaves the browser, and only when
 // the user clicks it.
+import { t, type MessageKey } from './i18n';
 
 /**
  * Store review pages, through short links on uzero.app. The real targets live in the site's
@@ -22,7 +23,11 @@ export const REVIEW_URLS: Record<Store, string> = {
 export const FEEDBACK_URL = 'https://uzero.app/feedback';
 
 export const SITE_URL = 'https://uzero.app/';
-export const SHARE_TEXT = 'Uzero puts my Google accounts in my order. No more opening links in the wrong account.';
+
+/** Default share text in the UI language. A function, so it is read after initI18n(). */
+export function defaultShareText(): string {
+  return t('ask.shareText');
+}
 
 export type Store = 'chrome' | 'edge' | 'firefox';
 
@@ -86,11 +91,23 @@ export function detectStore(browserName: string, userAgent: string): Store | nul
   return null;
 }
 
+/** Store proper names. UI text uses reviewLabel(), a whole translated sentence per store. */
 export const STORE_NAMES: Record<Store, string> = {
   chrome: 'Chrome Web Store',
   edge: 'Edge Add-ons',
   firefox: 'Firefox Add-ons',
 };
+
+const REVIEW_KEYS: Record<Store, MessageKey> = {
+  chrome: 'ask.reviewChrome',
+  edge: 'ask.reviewEdge',
+  firefox: 'ask.reviewFirefox',
+};
+
+/** Button text for the store review link, e.g. "Review on the Chrome Web Store". */
+export function reviewLabel(store: Store): string {
+  return t(REVIEW_KEYS[store]);
+}
 
 export interface ShareLink {
   id: 'x' | 'bluesky' | 'linkedin' | 'reddit';
@@ -98,7 +115,7 @@ export interface ShareLink {
   href: string;
 }
 
-export function shareLinks(url = SITE_URL, text = SHARE_TEXT): ShareLink[] {
+export function shareLinks(url = SITE_URL, text = defaultShareText()): ShareLink[] {
   const e = encodeURIComponent;
   return [
     { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${e(text)}&url=${e(url)}` },

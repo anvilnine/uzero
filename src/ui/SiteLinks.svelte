@@ -1,14 +1,16 @@
 <script lang="ts">
   /** Quiet links to the website and legal pages. Sits at the bottom of every Uzero page. */
+  import { t } from '../lib/i18n';
+
   let { align = 'center' }: { align?: 'center' | 'start' } = $props();
   const links = [
     { href: 'https://uzero.app/', label: 'uzero.app' },
-    { href: 'https://uzero.app/privacy/', label: 'Privacy' },
-    { href: 'https://uzero.app/terms/', label: 'Terms' },
+    { href: 'https://uzero.app/privacy/', label: t('links.privacy') },
+    { href: 'https://uzero.app/terms/', label: t('links.terms') },
   ];
 </script>
 
-<nav class="site-links" class:start={align === 'start'} aria-label="About Uzero">
+<nav class="site-links" class:start={align === 'start'} aria-label={t('links.about')}>
   {#each links as l, i (l.href)}
     {#if i > 0}<span aria-hidden="true">·</span>{/if}
     <a href={l.href} target="_blank" rel="noreferrer">{l.label}</a>

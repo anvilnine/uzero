@@ -2,7 +2,7 @@
 // Startup does no work beyond registering listeners; everything runs on events.
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import type { Account, AppState, Envelope, Prefs, Request, ResponseMap, WizardState } from '@/lib/types';
+import { KeyedError, type Account, type AppState, type Envelope, type Prefs, type Request, type ResponseMap, type StoredMessage, type WizardState } from '@/lib/types';
 import { fetchAccounts, indexByEmail } from '@/lib/accounts';
 import { fetchAccountsViaTab, isGoogleTabUrl, NoGoogleTabError } from '@/lib/safariAccounts';
 import {
@@ -104,6 +104,17 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
+/** An error as stored text: a KeyedError keeps its key and params, anything else its raw message. */
+function storedError(e: unknown): StoredMessage {
+  return e instanceof KeyedError && e.params ? { message: e.message, params: e.params } : { message: errorMessage(e) };
+}
+
+/** Stored Pin error as AppState fields. A plain string is English saved by an older version. */
+function pinErrorFields(stored: StoredMessage | string | null): Pick<AppState, 'pinError' | 'pinErrorParams'> {
+  if (stored === null || typeof stored === 'string') return { pinError: stored };
+  return stored.params ? { pinError: stored.message, pinErrorParams: stored.params } : { pinError: stored.message };
+}
+
 function hostOf(url: string | undefined): string | null {
   if (!url) return null;
   try {
@@ -136,7 +147,7 @@ async function getState(): Promise<AppState> {
   const wizard = expired ? await wizardStep({ type: 'expire', now: Date.now() }) : stored;
   // Expiry queues a rules job. Do not return a healthy Pin status before that install finishes.
   if (IS_SAFARI && expired) await syncRules();
-  return { accounts, prefs, status, wizard, ...(IS_SAFARI ? { pinError: await pinErrorItem.getValue() } : {}) };
+  return { accounts, prefs, status, wizard, ...(IS_SAFARI ? pinErrorFields(await pinErrorItem.getValue()) : {}) };
 }
 
 function updatePrefs(fn: (prev: Prefs) => Prefs): Promise<{ prev: Prefs; next: Prefs }> {
@@ -185,7 +196,7 @@ function syncRules(): Promise<void> {
         safariLoopRules = !paused && prefs.pinEnabled ? loopAllowRules(liveHosts) as unknown as DnrRule[] : [];
         nextSafariKey = JSON.stringify({ eligible: permissionError === null, rules, loopRules: safariLoopRules });
         if (safariRulesKey === nextSafariKey) {
-          await setPinError(permissionError);
+          await setPinError(permissionError && { message: permissionError });
           return;
         }
       }
@@ -206,18 +217,23 @@ function syncRules(): Promise<void> {
       safariRulesKey = nextSafariKey;
       pinHosts = paused ? new Map() : pinnedHosts(prefs, accounts);
       if (paused || !prefs.pinEnabled) loopHits.clear();
-      if (IS_SAFARI) await setPinError(permissionError);
+      if (IS_SAFARI) await setPinError(permissionError && { message: permissionError });
     } catch (e) {
       console.error('[uzero] rules', e);
       const cleared = await clearRules();
-      if (IS_SAFARI) await setPinError(`Pin could not update its link rules: ${errorMessage(e)}. ${cleared ? 'Pin is paused.' : 'Uzero could not confirm that existing rules were removed.'} Keep Allow in Private Browsing off. Reopen Uzero or refresh to retry.`);
+      if (IS_SAFARI) {
+        await setPinError({
+          message: cleared ? 'safari.pinRulesFailedPaused' : 'safari.pinRulesFailedUnconfirmed',
+          params: { detail: errorMessage(e) },
+        });
+      }
     }
   });
 }
 
 /** Notify open extension pages only on a status change, avoiding a getState/storage wakeup loop. */
-async function setPinError(message: string | null): Promise<void> {
-  if (await pinErrorItem.getValue() !== message) await pinErrorItem.setValue(message);
+async function setPinError(next: StoredMessage | null): Promise<void> {
+  if (!sameJson(await pinErrorItem.getValue(), next)) await pinErrorItem.setValue(next);
 }
 
 /** Fail closed after an installation error. A rejected removal is reported instead of hidden. */
@@ -395,7 +411,7 @@ async function doRefresh(): Promise<void> {
       if (status.kind !== 'ok') await statusItem.setValue({ kind: 'ok', at: Date.now() });
       return;
     }
-    await statusItem.setValue({ kind: 'error', message: errorMessage(e), at: Date.now() });
+    await statusItem.setValue({ kind: 'error', ...storedError(e), at: Date.now() });
     return;
   }
 
@@ -476,11 +492,11 @@ async function activeTab(): Promise<Browser.tabs.Tab | undefined> {
 async function switchActiveTab(email: string): Promise<ResponseMap['switchActiveTab']> {
   const tab = await activeTab();
   // tab.url is only visible for hosts we have permission for, i.e. Google pages.
-  if (tab?.id === undefined || !tab.url) return { ok: false, reason: 'This tab is not a Google page.' };
+  if (tab?.id === undefined || !tab.url) return { ok: false, reason: 'errors.notGooglePage' };
   const index = indexByEmail(await accountsItem.getValue()).get(email);
-  if (index === undefined) return { ok: false, reason: 'That account is not signed in.' };
+  if (index === undefined) return { ok: false, reason: 'errors.accountSignedOut' };
   const url = toAccount(tab.url, index);
-  if (!url) return { ok: false, reason: 'Uzero cannot switch this page.' };
+  if (!url) return { ok: false, reason: 'errors.cannotSwitchPage' };
   if (url !== tab.url) {
     await browser.tabs.update(tab.id, { url });
     void countStats({ tabSwitches: 1 });
@@ -513,7 +529,7 @@ async function openService(serviceId: string, email: string): Promise<ResponseMa
       ? signInUrl(email, true, service.home) // signed out: let Google ask for this account
       : (toAccount(service.home, index) ?? service.home);
   const created = await createNormalTab({ url });
-  if (!created) throw new Error('Open a normal Safari window to use Uzero.');
+  if (!created) throw new KeyedError('errors.openNormalWindow');
   return { ok: true };
 }
 
@@ -589,7 +605,7 @@ async function syncSafariGuide(prev: WizardState | null, next: WizardState | nul
     if (prev?.tabId !== undefined && prev.tabId !== next.tabId) await removeSafariGuide(prev, false);
     await showSafariGuide(mode, next);
   } catch (e) {
-    await statusItem.setValue({ kind: 'error', message: `Safari guide: ${errorMessage(e)}. Reopen the reorder from Uzero.`, at: Date.now() });
+    await statusItem.setValue({ kind: 'error', message: 'status.safariGuideFailed', params: { detail: errorMessage(e) }, at: Date.now() });
   }
 }
 
@@ -728,7 +744,7 @@ async function wizardOpen(queue: string[], fromPage: number | undefined, panel =
 
 async function wizardAction(type: 'begin' | 'skip' | 'retry'): Promise<WizardState> {
   const state = await wizardStep({ type });
-  if (!state) throw new Error('No reorder in progress.');
+  if (!state) throw new KeyedError('errors.noReorder');
   // A fresh read right away: after "begin" the user may already be signed out.
   if (isActive(state)) scheduleRefresh();
   return state;
@@ -741,9 +757,9 @@ async function wizardAction(type: 'begin' | 'skip' | 'retry'): Promise<WizardSta
 async function wizardContinue(): Promise<WizardState> {
   await refresh();
   const status = await statusItem.getValue();
-  if (status.kind === 'error') throw new Error('Couldn’t check your Google accounts. Try again.');
+  if (status.kind === 'error') throw new KeyedError('errors.checkAccountsFailed');
   const state = await wizardStep({ type: 'continue', accounts: await accountsItem.getValue() });
-  if (!state) throw new Error('No reorder in progress.');
+  if (!state) throw new KeyedError('errors.noReorder');
   if (isActive(state)) scheduleRefresh();
   return state;
 }
@@ -751,7 +767,7 @@ async function wizardContinue(): Promise<WizardState> {
 /** "Reopen sign-in": send the Google tab back to the current step's page, even if the step didn't change. */
 async function wizardReopen(): Promise<WizardState> {
   const state = await wizardStep({ type: 'touch', now: Date.now() }, { reopen: true });
-  if (!state) throw new Error('No reorder in progress.');
+  if (!state) throw new KeyedError('errors.noReorder');
   return state;
 }
 
@@ -781,9 +797,9 @@ async function handle(req: Request, sender: Browser.runtime.MessageSender): Prom
   }
   // Extension popups have no sender.tab. Check their active window before any reads or effects.
   if (IS_SAFARI) {
-    if (sender.tab && sender.tab.incognito !== false) throw new Error('Uzero does not run in private windows.');
+    if (sender.tab && sender.tab.incognito !== false) throw new KeyedError('errors.privateWindow');
     const [tab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-    if (tab?.incognito !== false) throw new Error('Uzero does not run in private windows.');
+    if (tab?.incognito !== false) throw new KeyedError('errors.privateWindow');
   }
   switch (req.type) {
     case 'getState':
@@ -827,7 +843,7 @@ async function handle(req: Request, sender: Browser.runtime.MessageSender): Prom
     case 'wizardQueue': {
       const known = (await accountsItem.getValue()).map((a) => a.email);
       const state = await wizardStep({ type: 'queue', queue: req.queue, known });
-      if (!state) throw new Error('No reorder in progress.');
+      if (!state) throw new KeyedError('errors.noReorder');
       return state;
     }
     case 'wizardBegin':
@@ -869,7 +885,10 @@ function onMessage(
   }
   handle(req, sender).then(
     (data) => sendResponse({ ok: true, data }),
-    (e) => sendResponse({ ok: false, error: errorMessage(e) }),
+    (e) => {
+      const { message, params } = storedError(e);
+      sendResponse(params ? { ok: false, error: message, params } : { ok: false, error: message });
+    },
   );
   return true; // keep the channel open for the async answer
 }

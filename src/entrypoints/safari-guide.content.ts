@@ -4,6 +4,8 @@ import { overlayLifecycle } from '@/lib/safariOverlay';
 
 // Dynamically injected by the background only into the verified current normal wizard tab.
 // No page fields, credentials, account state or page-world messages are read here.
+// Strings: the background sends the frame title (safariGuideTitle). Importing lib/i18n here would
+// bundle every language into this script.
 export default defineContentScript({
   matches: ['https://accounts.google.com/*'],
   include: ['safari'],
@@ -15,6 +17,7 @@ export default defineContentScript({
     const scope = globalThis as typeof globalThis & { __uzeroGuide?: { check(): Promise<void> } };
     if (scope.__uzeroGuide) { void scope.__uzeroGuide.check(); return; }
     let frame: HTMLIFrameElement | undefined;
+    let title: string | undefined;
     const lifecycle = overlayLifecycle(
       async () => {
         const res = await browser.runtime.sendMessage({ type: 'safariGuideAuthorize' });
@@ -23,7 +26,8 @@ export default defineContentScript({
       () => {
         frame = document.createElement('iframe');
         frame.src = browser.runtime.getURL('/reorder.html') + '?guide=overlay';
-        frame.title = 'Uzero reorder guide';
+        // Until the background sends the translated title, name the frame after the product.
+        frame.title = title || 'Uzero';
         frame.allow = 'clipboard-write';
         frame.style.cssText = 'position:fixed;right:12px;bottom:12px;width:min(340px,calc(100vw - 24px));height:min(560px,45vh);border:1px solid #747775;border-radius:12px;z-index:2147483647;box-shadow:0 4px 20px #0003;background:#fff;color-scheme:light dark;';
         document.documentElement.append(frame);
@@ -38,9 +42,14 @@ export default defineContentScript({
       window.removeEventListener('pagehide', stop);
     };
     const onMessage = (msg: unknown, sender: { id?: string; url?: string }) => {
-      // Only extension-origin/background messages can tear down this presentation.
-      if (sender.id === browser.runtime.id && (!sender.url || sender.url.startsWith(browser.runtime.getURL('/')))
-        && (msg as { type?: unknown } | null)?.type === 'safariGuideRemove') stop();
+      // Only extension-origin/background messages can tear down or label this presentation.
+      if (sender.id !== browser.runtime.id || (sender.url && !sender.url.startsWith(browser.runtime.getURL('/')))) return;
+      const m = msg as { type?: unknown; title?: unknown } | null;
+      if (m?.type === 'safariGuideRemove') stop();
+      else if (m?.type === 'safariGuideTitle' && typeof m.title === 'string' && m.title) {
+        title = m.title;
+        if (frame) frame.title = title;
+      }
     };
     browser.runtime.onMessage.addListener(onMessage);
     window.addEventListener('pagehide', stop, { once: true });

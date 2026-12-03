@@ -17,9 +17,14 @@ test('reject invalid platform before any build',()=>{
  assert.throws(()=>execFileSync('bash',['scripts/safari-build.sh','invalid','Debug','--dry-run'],{stdio:'pipe'}));
 });
 test('native page responds to platform and settings errors',()=>{
- const elements=Object.fromEntries(['settings','status','instructions'].map(id=>[id,{textContent:'',hidden:false,addEventListener(){}}]));
- const context={document:{getElementById:id=>elements[id]},webkit:{messageHandlers:{controller:{postMessage(){}}}}};
- vm.runInNewContext(read('safari/Shared (App)/Resources/Script.js'),context);
+ const elements=Object.fromEntries(['settings','status','instructions','ai','report'].map(id=>[id,{textContent:'',hidden:false,addEventListener(){}}]));
+ const context=vm.createContext({
+  window:{}, URL, document:{getElementById:id=>elements[id],documentElement:{},querySelectorAll:()=>[]},
+  webkit:{messageHandlers:{controller:{postMessage(){}}}},
+ });
+ vm.runInContext(read('safari/Shared (App)/Resources/Strings.js'),context);
+ vm.runInContext(read('safari/Shared (App)/Resources/Script.js'),context);
+ context.setLanguages(['en'],'ios');
  context.show('ios',null,false); assert.equal(elements.settings.hidden,true); assert.match(elements.instructions.textContent,/Settings > Apps > Safari/);
  context.show('ios',null,true); assert.equal(elements.settings.hidden,false);
  context.show('mac',true,true); assert.match(elements.status.textContent,/on/);
@@ -39,4 +44,10 @@ test('page permits zoom and uses a fluid scrollable container',()=>{
  assert.doesNotMatch(read('safari/Shared (App)/Resources/Base.lproj/Main.html'),/user-scalable=no/);
  assert.doesNotMatch(read('safari/Shared (App)/Resources/Style.css'),/min-width:\s*360px/);
  assert.match(read('safari/Shared (App)/ViewController.swift'),/isScrollEnabled = true/);
+});
+test('Mac setup opens tall enough for the settings action and can resize',()=>{
+ const storyboard=read('safari/macOS (App)/Base.lproj/Main.storyboard');
+ assert.match(storyboard,/<windowStyleMask [^>]*resizable="YES"/);
+ const height=storyboard.match(/<rect key="contentRect" [^>]*height="(\d+)"/);
+ assert.ok(height && Number(height[1]) >= 750);
 });

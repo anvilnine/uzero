@@ -35,3 +35,30 @@ export function pageContext(source: string): FormContext {
     locale: typeof navigator === 'undefined' ? undefined : navigator.language,
   };
 }
+
+/** New issue on the public repo, using .github/ISSUE_TEMPLATE/mistranslation.yml. */
+export const MISTRANSLATION_URL = 'https://github.com/anvilnine/uzero/issues/new';
+
+export interface MistranslationContext {
+  /** Tag of the language shown, e.g. `de`. */
+  language: string;
+  /** Where the link sits, e.g. `Settings`. English, so the maintainer can read it. */
+  where: string;
+  version?: string;
+  browser?: string;
+}
+
+/**
+ * Prefilled mistranslation issue. Only the language, place, version and browser go in the URL:
+ * never account emails, names or labels.
+ */
+export function mistranslationLink(ctx: MistranslationContext): string {
+  const u = new URL(MISTRANSLATION_URL);
+  u.searchParams.set('template', 'mistranslation.yml');
+  u.searchParams.set('title', `[${ctx.language}] Mistranslation`);
+  u.searchParams.set('language', ctx.language);
+  u.searchParams.set('where', ctx.where);
+  if (ctx.version) u.searchParams.set('version', ctx.version);
+  if (ctx.browser) u.searchParams.set('browser', ctx.browser);
+  return u.toString();
+}

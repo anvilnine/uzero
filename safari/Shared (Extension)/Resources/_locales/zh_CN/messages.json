@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero：Google 默认账号与账号顺序"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "选择默认 Google 账号。用正确的账号打开 Gmail、云端硬盘和日历链接，或真正对 /u/0、/u/1 重新排序。"
+  },
+  "extDescriptionSafari": {
+    "message": "选择默认 Google 账号，并自定义已登录 Google 账号的顺序。"
+  },
+  "guideFrameTitle": {
+    "message": "Uzero 重新排序引导"
+  },
+  "switchCommand1": {
+    "message": "将此标签页切换到你的顺序中第 1 个账号"
+  },
+  "switchCommand2": {
+    "message": "将此标签页切换到你的顺序中第 2 个账号"
+  },
+  "switchCommand3": {
+    "message": "将此标签页切换到你的顺序中第 3 个账号"
+  },
+  "switchCommand4": {
+    "message": "将此标签页切换到你的顺序中第 4 个账号"
+  }
+}

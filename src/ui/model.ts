@@ -2,20 +2,22 @@
 import type { Account, AccountMeta, AppState, LabelColor, Prefs } from '../lib/types';
 import { safePhoto } from '../lib/accounts';
 import { LABEL_COLORS, isLabelColor } from '../lib/labels';
+import { t } from '../lib/i18n';
 
 // Label rules live in lib/labels (the background applies the same ones before storing).
 export { LABEL_COLORS, LABEL_MAX, cleanLabel } from '../lib/labels';
 
-export const COLOR_NAMES: Record<LabelColor, string> = {
-  slate: 'Slate',
-  red: 'Red',
-  orange: 'Orange',
-  amber: 'Amber',
-  green: 'Green',
-  teal: 'Teal',
-  blue: 'Blue',
-  violet: 'Violet',
-  pink: 'Pink',
+/** Color names in the current language. Getters, because this module loads before the language does. */
+export const COLOR_NAMES: Readonly<Record<LabelColor, string>> = {
+  get slate() { return t('colors.slate'); },
+  get red() { return t('colors.red'); },
+  get orange() { return t('colors.orange'); },
+  get amber() { return t('colors.amber'); },
+  get green() { return t('colors.green'); },
+  get teal() { return t('colors.teal'); },
+  get blue() { return t('colors.blue'); },
+  get violet() { return t('colors.violet'); },
+  get pink() { return t('colors.pink'); },
 };
 
 /** One row of the user's lineup: their slot, plus what Google knows (if anything). */

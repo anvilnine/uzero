@@ -1,0 +1,17 @@
+[
+  { "tag": "en", "name": "English", "chrome": "en", "apple": "en" },
+  { "tag": "cs", "name": "Čeština", "chrome": "cs", "apple": "cs" },
+  { "tag": "de", "name": "Deutsch", "chrome": "de", "apple": "de" },
+  { "tag": "es", "name": "Español", "chrome": "es", "apple": "es" },
+  { "tag": "fr", "name": "Français", "chrome": "fr", "apple": "fr" },
+  { "tag": "it", "name": "Italiano", "chrome": "it", "apple": "it" },
+  { "tag": "nl", "name": "Nederlands", "chrome": "nl", "apple": "nl" },
+  { "tag": "pl", "name": "Polski", "chrome": "pl", "apple": "pl" },
+  { "tag": "pt-BR", "name": "Português (Brasil)", "chrome": "pt_BR", "apple": "pt-BR" },
+  { "tag": "tr", "name": "Türkçe", "chrome": "tr", "apple": "tr" },
+  { "tag": "uk", "name": "Українська", "chrome": "uk", "apple": "uk" },
+  { "tag": "ja", "name": "日本語", "chrome": "ja", "apple": "ja" },
+  { "tag": "ko", "name": "한국어", "chrome": "ko", "apple": "ko" },
+  { "tag": "zh-Hans", "name": "简体中文", "chrome": "zh_CN", "apple": "zh-Hans" },
+  { "tag": "zh-Hant", "name": "繁體中文", "chrome": "zh_TW", "apple": "zh-Hant" }
+]
