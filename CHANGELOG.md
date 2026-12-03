@@ -4,6 +4,13 @@ What changed in each Uzero release, written for people who use it. uzero.app/rel
 
 Add a section for the next version before you run `scripts/release.sh`. The release workflow puts that section at the top of the GitHub release.
 
+## 1.5.0 (Unreleased)
+
+- Choose from 15 languages in Settings, or follow your browser language.
+- Sign up for new tools from Anvil Nine and choose separately whether to get the newsletter.
+- After your first successful reorder in Chrome, Firefox, or Edge, give private feedback or open your browser's store review page.
+- Report a bug on GitHub or email support.
+
 ## 1.4.0 (2026-12-03)
 
 - Pin now covers 39 Google services, including Vids, Drawings, Google AI Studio, and Google Translate.
