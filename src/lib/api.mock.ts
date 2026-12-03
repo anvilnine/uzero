@@ -13,36 +13,36 @@ type Listener = (s: AppState) => void;
 
 const ACCOUNTS: Account[] = [
   {
-    email: 'me@zonilyjame.dev',
-    name: 'Zonily Jame',
+    email: 'mira@uzero.app',
+    name: 'Mira Santos',
     photo: '',
     index: 0,
     signedOut: false,
   },
   {
-    email: 'zonily@anvilnine.com',
-    name: 'Zonily Jame',
+    email: 'eli@anvilnine.com',
+    name: 'Eli Navarro',
     photo: '',
     index: 1,
     signedOut: false,
   },
   {
-    email: 'hello@critalarm.app',
-    name: 'Crit Alarm',
+    email: 'lena@critalarm.app',
+    name: 'Lena Cruz',
     photo: '',
     index: 2,
     signedOut: false,
   },
   {
-    email: 'team@namescout.app',
-    name: 'Namescout',
+    email: 'nia@namescout.app',
+    name: 'Nia Reyes',
     photo: '',
     index: 3,
     signedOut: false,
   },
   {
-    email: 'old@zonilyjame.dev',
-    name: 'Zonily Jame',
+    email: 'river@mobrev.app',
+    name: 'River Lim',
     photo: '',
     index: -1,
     signedOut: true,
@@ -51,20 +51,20 @@ const ACCOUNTS: Account[] = [
 
 const PREFS: Prefs = {
   order: [
-    'zonily@anvilnine.com',
-    'me@zonilyjame.dev',
-    'hello@critalarm.app',
-    'team@namescout.app',
-    'old@zonilyjame.dev',
+    'eli@anvilnine.com',
+    'mira@uzero.app',
+    'lena@critalarm.app',
+    'nia@namescout.app',
+    'river@mobrev.app',
   ],
   meta: {
-    'zonily@anvilnine.com': { label: 'Work', color: 'blue' },
-    'me@zonilyjame.dev': { label: 'Personal', color: 'green' },
-    'hello@critalarm.app': { label: 'Support', color: 'orange' },
-    'team@namescout.app': { label: 'Team', color: 'violet' },
+    'eli@anvilnine.com': { label: 'Work', color: 'blue' },
+    'mira@uzero.app': { label: 'Personal', color: 'green' },
+    'lena@critalarm.app': { label: 'Support', color: 'orange' },
+    'nia@namescout.app': { label: 'Team', color: 'violet' },
   },
   pinEnabled: true,
-  serviceDefaults: { youtube: 'me@zonilyjame.dev', photos: 'me@zonilyjame.dev' },
+  serviceDefaults: { youtube: 'mira@uzero.app', photos: 'mira@uzero.app' },
   disabledServices: ['maps'],
   safariGuideMode: 'window',
 };
@@ -236,7 +236,7 @@ async function handle(req: Request): Promise<unknown> {
     case 'activeTabService':
       return tabNone
         ? { serviceId: null, email: null }
-        : { serviceId: 'gmail', email: 'me@zonilyjame.dev' };
+        : { serviceId: 'gmail', email: 'mira@uzero.app' };
     case 'wizardOpen': {
       const cur = state.wizard;
       if (cur && (cur.phase === 'signing-out' || cur.phase === 'signing-in' || cur.phase === 'error')) return clone(cur);

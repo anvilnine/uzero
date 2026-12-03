@@ -4,6 +4,12 @@ What changed in each Uzero release, written for people who use it. uzero.app/rel
 
 Add a section for the next version before you run `scripts/release.sh`. The release workflow puts that section at the top of the GitHub release.
 
+## 1.4.0 (2026-12-03)
+
+- Pin now covers 39 Google services, including Vids, Drawings, Google AI Studio, and Google Translate.
+- Switch accounts on the Google Play Store and in Google Play Books.
+- Open more Google apps in your chosen account from **More apps**.
+
 ## 1.3.1 (2026-11-21)
 
 - Fixed the toolbar popup opening too narrow to read account names.
