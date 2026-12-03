@@ -18,6 +18,7 @@
     move,
     readCache,
     toneOf,
+    toneStyle,
     writeCache,
     type Row,
   } from '../../ui/model';
@@ -478,6 +479,7 @@
     <div class="scroller" bind:this={scroller}>
       <ol class="card list" bind:this={listEl} aria-label={t('popup.listLabel')}>
         {#each rows as r (r.email)}
+          {@const tone = toneOf(r)}
           <li
             class="row-wrap"
             class:dragging={dragging === r.email}
@@ -505,7 +507,7 @@
                     name={r.name}
                     email={r.email}
                     photo={r.account?.photo}
-                    tone={toneOf(r)}
+                    {tone}
                     dim={r.inactive}
                   />
                   {#if tab?.email === r.email}
@@ -517,7 +519,7 @@
                   <span class="line1">
                     <span class="name">{r.name}</span>
                     {#if r.meta.label}
-                      <span class="label"><span class="dot tone-{toneOf(r)}"></span>{r.meta.label}</span>
+                      <span class="label"><span class="dot" style:--tone={toneStyle(tone)}></span>{r.meta.label}</span>
                     {/if}
                     {#if first?.email === r.email}<span class="default">{t('popup.default')}</span>{/if}
                   </span>

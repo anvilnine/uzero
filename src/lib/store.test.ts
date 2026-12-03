@@ -25,6 +25,28 @@ describe('sanitizePrefs', () => {
     expect(sanitizePrefs({ pinEnabled: 'yes', order: 'a@x.com' })).toEqual(DEFAULT_PREFS);
   });
 
+  it('keeps six-digit RGB colors in saved patches and later preference edits', () => {
+    const prefs = applyPrefsPatch(DEFAULT_PREFS, {
+      meta: {
+        'a@x.com': { label: 'Work', color: '#aB12Cd' },
+        'b@x.com': { color: 'blue' },
+      },
+    });
+    expect(applyPrefsPatch(prefs, { pinEnabled: true }).meta).toEqual({
+      'a@x.com': { label: 'Work', color: '#ab12cd' },
+      'b@x.com': { color: 'blue' },
+    });
+  });
+
+  it.each([
+    '#aBc', '#ab12cd34', '#ab12cg', 'ab12cd', ' #ab12cd', '#ab12cd\n',
+    '#ab12cd; color: red', 'rgb(0 0 0)', 0xabcdef, { hex: '#ab12cd' },
+  ])('drops invalid colors %j without dropping the label', (color) => {
+    expect(sanitizePrefs({ meta: { 'a@x.com': { label: 'Work', color } } }).meta).toEqual({
+      'a@x.com': { label: 'Work' },
+    });
+  });
+
   it('validates every field', () => {
     const out = sanitizePrefs({
       order: ['B@x.com', 'b@x.com', 'bad', 'c@x.com'],
@@ -81,6 +103,13 @@ describe('mergeOrder', () => {
 
 describe('storage items', () => {
   beforeEach(() => fakeBrowser.reset());
+
+  it('reads custom colors from existing storage', async () => {
+    await fakeBrowser.storage.local.set({
+      prefs: { ...DEFAULT_PREFS, meta: { 'a@x.com': { color: '#1020FF' } } },
+    });
+    expect((await prefsItem.getValue()).meta).toEqual({ 'a@x.com': { color: '#1020ff' } });
+  });
 
   it('fall back to defaults and round-trip', async () => {
     expect(await prefsItem.getValue()).toEqual(DEFAULT_PREFS);

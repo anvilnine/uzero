@@ -15,7 +15,7 @@ import {
   type WizardState,
 } from './types';
 import { MAX_ACCOUNTS, normalizeEmail, sanitizeEmails } from './accounts';
-import { isLabelColor, sanitizeLabel } from './labels';
+import { sanitizeLabel, sanitizeLabelColor } from './labels';
 import { SERVICE_IDS } from './services';
 
 const storedPrefsItem = storage.defineItem<Prefs>(KEY_PREFS, { fallback: DEFAULT_PREFS });
@@ -46,7 +46,8 @@ function sanitizeMeta(input: unknown): Record<string, AccountMeta> {
     const meta: AccountMeta = {};
     const label = sanitizeLabel(raw.label);
     if (label) meta.label = label;
-    if (isLabelColor(raw.color)) meta.color = raw.color;
+    const color = sanitizeLabelColor(raw.color);
+    if (color) meta.color = color;
     if (meta.label || meta.color) out[email] = meta;
   }
   return out;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PREFS, type Account, type AppState } from '../lib/types';
-import { cleanLabel, lineup, readCache, writeCache, COLOR_NAMES, LABEL_COLORS } from './model';
+import { DEFAULT_PREFS, type Account, type AccountMeta, type AppState } from '../lib/types';
+import { autoTone, toneOf, toneStyle, cleanLabel, lineup, readCache, writeCache, COLOR_NAMES, LABEL_COLORS } from './model';
 
 const acct = (email: string, index: number, o: Partial<Account> = {}): Account => ({
   email, name: '', photo: '', index, signedOut: index < 0, ...o,
@@ -32,6 +32,29 @@ describe('cleanLabel', () => {
   });
 });
 
+describe('toneOf', () => {
+  it('uses the saved custom color or preset before the automatic tone', () => {
+    const email = 'a@x.com';
+    expect(toneOf({ email, meta: { color: '#5fac12' } })).toBe('#5fac12');
+    expect(toneOf({ email, meta: { color: 'teal' } })).toBe('teal');
+    expect(toneOf({ email, meta: {} })).toBe(autoTone(email));
+  });
+
+  it('uses the automatic tone when the saved color is unsafe to render', () => {
+    const email = 'a@x.com';
+    const meta: AccountMeta = { color: '#abcdef; color: red' };
+    expect(toneOf({ email, meta })).toBe(autoTone(email));
+  });
+});
+
+describe('toneStyle', () => {
+  it('uses custom RGB directly and resolves presets through the theme', () => {
+    expect(toneStyle('#5fac12')).toBe('#5fac12');
+    expect(toneStyle('teal')).toBe('var(--tone-teal)');
+    expect(toneStyle('#5fac12; color: red')).toBe('var(--tone-slate)');
+  });
+});
+
 describe('paint cache', () => {
   let store: Map<string, string>;
   beforeEach(() => {
@@ -56,6 +79,12 @@ describe('paint cache', () => {
     expect(readCache()).toEqual({ ...state, status: { kind: 'idle' }, wizard: null });
   });
 
+  it('keeps custom colors in the cached preferences', () => {
+    const prefs: AppState['prefs'] = { ...state.prefs, meta: { 'a@x.com': { color: '#76abcd' } } };
+    writeCache({ ...state, prefs });
+    expect(readCache()?.prefs.meta).toEqual({ 'a@x.com': { color: '#76abcd' } });
+  });
+
   it('drops photos that are not on Google’s image hosts', () => {
     store.set(
       'uzero:last-state',
@@ -70,6 +99,7 @@ describe('paint cache', () => {
       { accounts: [{ email: 'a@x.com' }], prefs: state.prefs },
       { accounts: state.accounts, prefs: { ...state.prefs, pinEnabled: 'yes' } },
       { accounts: state.accounts, prefs: { ...state.prefs, meta: { 'a@x.com': { color: 'neon' } } } },
+      { accounts: state.accounts, prefs: { ...state.prefs, meta: { 'a@x.com': { color: '#76abcd\n' } } } },
     ]) {
       store.set('uzero:last-state', JSON.stringify(bad));
       expect(readCache()).toBeNull();
