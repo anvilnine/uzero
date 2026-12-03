@@ -334,5 +334,20 @@
   "reorder.stepsLabel": "Steps",
   "reorder.stepSignOut": "Sign out of all accounts",
   "guide.frameTitle": "Uzero reorder guide",
-  "guide.windowUnavailable": "Safari could not open a guide window. Open Uzero options and choose Sign-in overlay, then reopen the reorder."
+  "guide.windowUnavailable": "Safari could not open a guide window. Open Uzero options and choose Sign-in overlay, then reopen the reorder.",
+  "signup.title": "Get new tools by email",
+  "signup.description": "Get an email when Anvil Nine releases a new tool.",
+  "signup.email": "Email address",
+  "signup.newsletter": "Also send me the Anvil Nine newsletter",
+  "signup.submit": "Keep me posted",
+  "signup.submitting": "Signing up…",
+  "signup.success": "You’re on the list.",
+  "signup.duplicate": "You’re already on the list.",
+  "signup.error": "Couldn’t sign you up. Try again.",
+  "signup.invalid": "Enter a valid email address.",
+  "signup.hosted": "Open signup on uzero.app",
+  "signup.permission": "Use the website to sign up.",
+  "options.reportBug": "Report a bug on GitHub",
+  "options.emailSupport": "Email support",
+  "ask.ratingSaved": "Thanks for the private rating."
 }

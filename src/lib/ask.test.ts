@@ -1,44 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ASK_MAX_DISMISSALS,
-  ASK_SNOOZE_MS,
+  FEEDBACK_URL,
+  REVIEW_URLS,
   defaultShareText,
   reviewLabel,
   EMPTY_ASK,
   detectStore,
   dismiss,
   rate,
-  route,
+  showUpdatesInvite,
   sanitizeAsk,
   shareLinks,
   shouldAsk,
 } from './ask';
 
-const DAY = 24 * 60 * 60 * 1000;
-
 describe('shouldAsk', () => {
   it('asks a new user', () => {
-    expect(shouldAsk(EMPTY_ASK, 0)).toBe(true);
+    expect(shouldAsk(EMPTY_ASK)).toBe(true);
   });
-  it('never asks again after a rating', () => {
-    expect(shouldAsk(rate(EMPTY_ASK, 2), 0)).toBe(false);
-    expect(shouldAsk(rate(EMPTY_ASK, 5), 10_000 * DAY)).toBe(false);
-  });
-  it('waits out the snooze after "Not now"', () => {
-    const s = dismiss(EMPTY_ASK, 1000);
-    expect(shouldAsk(s, 1000 + DAY)).toBe(false);
-    expect(shouldAsk(s, 1000 + ASK_SNOOZE_MS)).toBe(true);
-  });
-  it('stops for good after the last "Not now"', () => {
-    let s = EMPTY_ASK;
-    for (let i = 0; i < ASK_MAX_DISMISSALS; i++) s = dismiss(s, 0);
-    expect(shouldAsk(s, 100 * ASK_SNOOZE_MS)).toBe(false);
+  it('keeps earlier ratings and dismissals and asks only once on reload', () => {
+    expect(shouldAsk(rate(EMPTY_ASK, 2))).toBe(false);
+    expect(shouldAsk(rate(EMPTY_ASK, 5))).toBe(false);
+    expect(shouldAsk(dismiss(EMPTY_ASK, 1000))).toBe(false);
+    expect(shouldAsk(sanitizeAsk({ dismissals: 0, shown: true }))).toBe(false);
   });
 });
 
-describe('route', () => {
-  it('sends 4 and 5 to the store, 1 to 3 to the form', () => {
-    expect([1, 2, 3, 4, 5].map(route)).toEqual(['feedback', 'feedback', 'feedback', 'review', 'review']);
+describe('the review and updates links', () => {
+  it('offers updates at 4 or 5 and uses stable destinations without attaching the rating', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map(showUpdatesInvite)).toEqual([false, false, false, false, true, true, false]);
+    expect(REVIEW_URLS).toEqual({
+      chrome: 'https://uzero.app/review/chrome',
+      edge: 'https://uzero.app/review/edge',
+      firefox: 'https://uzero.app/review/firefox',
+    });
+    expect(FEEDBACK_URL).toBe('https://uzero.app/feedback');
   });
 });
 

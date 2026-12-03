@@ -343,5 +343,20 @@
   "reorder.stepsLabel": "Passaggi",
   "reorder.stepSignOut": "Esci da tutti gli account",
   "guide.frameTitle": "Guida al riordino di Uzero",
-  "guide.windowUnavailable": "Safari non è riuscito ad aprire una finestra della guida. Apri le opzioni di Uzero e scegli Riquadro in sovrimpressione, poi riapri la schermata di riordino."
+  "guide.windowUnavailable": "Safari non è riuscito ad aprire una finestra della guida. Apri le opzioni di Uzero e scegli Riquadro in sovrimpressione, poi riapri la schermata di riordino.",
+  "signup.title": "Nuovi strumenti via email",
+  "signup.description": "Ricevi un’email quando Anvil Nine pubblica un nuovo strumento.",
+  "signup.email": "Indirizzo email",
+  "signup.newsletter": "Inviami anche la newsletter di Anvil Nine",
+  "signup.submit": "Avvisami",
+  "signup.submitting": "Iscrizione in corso…",
+  "signup.success": "Sei in lista.",
+  "signup.duplicate": "Sei già in lista.",
+  "signup.error": "Iscrizione non riuscita. Riprova.",
+  "signup.invalid": "Inserisci un indirizzo email valido.",
+  "signup.hosted": "Apri l’iscrizione su uzero.app",
+  "signup.permission": "Usa il sito web per iscriverti.",
+  "options.reportBug": "Segnala un bug su GitHub",
+  "options.emailSupport": "Supporto via email",
+  "ask.ratingSaved": "Grazie per la valutazione privata."
 }

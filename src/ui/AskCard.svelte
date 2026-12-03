@@ -9,18 +9,19 @@
     loadAsk,
     rate,
     reviewLabel,
-    route,
     saveAsk,
     shareLinks,
-    shouldAsk,
+    showUpdatesInvite,
     type AskState,
   } from '../lib/ask';
+  import { getApi } from '../lib/api';
+  import { UPDATES_URL } from '../lib/signup';
   import { formLink, pageContext } from '../lib/feedback';
   import Stars from './Stars.svelte';
   import { t } from '../lib/i18n';
   import { EMPTY_STATS, loadStats, shareText } from '../lib/stats';
 
-  /** Shown on the reorder "done" screen when Google's order matches. */
+  let { startedAt }: { startedAt: number } = $props();
   let ask = $state<AskState | null>(null);
   let asking = $state(false);
   let rating = $state(0);
@@ -31,16 +32,21 @@
   const feedbackUrl = formLink(FEEDBACK_URL, pageContext('reorder-done'));
   let text = $state(shareText(EMPTY_STATS));
   const shares = $derived(shareLinks(SITE_URL, text));
-  const path = $derived(rating ? route(rating) : null);
 
   onMount(async () => {
     text = shareText(await loadStats());
+    let claimed = false;
+    try {
+      claimed = Boolean(store && reviewUrl && await (await getApi()).send({ type: 'claimReorderReview', startedAt }));
+    } catch {
+      // A reorder we cannot verify does not show the prompt.
+    }
     ask = await loadAsk();
-    asking = shouldAsk(ask, Date.now());
+    asking = claimed;
   });
 
   async function pick(n: number) {
-    if (!ask) return;
+    if (!ask || rating) return;
     rating = n;
     ask = rate(ask, n);
     await saveAsk(ask);
@@ -73,35 +79,30 @@
   </div>
 {/snippet}
 
-{#if asking && !rating}
+{#if asking && store}
   <section class="ask" aria-labelledby="ask-title">
     <h2 id="ask-title">{t('ask.question')}</h2>
-    <div class="center"><Stars onpick={pick} /></div>
-    <button type="button" class="btn btn-text small" onclick={notNow}>{t('ask.notNow')}</button>
-  </section>
-{:else if path === 'review'}
-  <section class="ask" aria-live="polite">
-    <h2>{t('ask.glad')}</h2>
-    {#if reviewUrl && store}
-      <div class="row">
-        <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">{reviewLabel(store)}</a>
-      </div>
-    {/if}
-    <p>{t('ask.shareInvite')}</p>
-    {@render shareRow()}
-    {#if feedbackUrl}
-      <a class="quiet" href={feedbackUrl} target="_blank" rel="noreferrer">{t('ask.feedbackInstead')}</a>
-    {/if}
-  </section>
-{:else if path === 'feedback'}
-  <section class="ask" aria-live="polite">
-    <h2>{t('ask.sorry')}</h2>
     <div class="row">
-      <a class="btn btn-filled" href={feedbackUrl || 'https://uzero.app/support/'} target="_blank" rel="noreferrer">{t('ask.sendFeedback')}</a>
+      <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">{reviewLabel(store)}</a>
     </div>
+    {#if rating}
+      <p role="status">{t('ask.ratingSaved')}</p>
+    {:else}
+      <div class="center"><Stars onpick={pick} /></div>
+      <button type="button" class="btn btn-text small" onclick={notNow}>{t('ask.notNow')}</button>
+    {/if}
+    {#if showUpdatesInvite(rating)}
+      <div class="row">
+        <a class="btn btn-outlined" href={UPDATES_URL} target="_blank" rel="noreferrer">{t('signup.title')}</a>
+      </div>
+      <p>{t('ask.shareInvite')}</p>
+      {@render shareRow()}
+    {/if}
+    {#if feedbackUrl}
+      <a class="quiet" href={feedbackUrl} target="_blank" rel="noreferrer">{t('ask.sendFeedback')}</a>
+    {/if}
   </section>
-{:else if ask && ask.rating && ask.rating >= 4}
-  <!-- Already rated happy on an earlier reorder: share only, no question. -->
+{:else if ask?.rating && showUpdatesInvite(ask.rating)}
   <section class="ask plain">
     <p>{t('ask.shareInvite')}</p>
     {@render shareRow()}

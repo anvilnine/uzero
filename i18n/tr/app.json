@@ -334,5 +334,20 @@
   "reorder.stepsLabel": "Adımlar",
   "reorder.stepSignOut": "Tüm hesaplarda oturumu kapatın",
   "guide.frameTitle": "Uzero yeniden sıralama rehberi",
-  "guide.windowUnavailable": "Safari rehber penceresi açamadı. Uzero ayarlarını açıp Oturum açma katmanını seçin, ardından yeniden sıralamayı tekrar açın."
+  "guide.windowUnavailable": "Safari rehber penceresi açamadı. Uzero ayarlarını açıp Oturum açma katmanını seçin, ardından yeniden sıralamayı tekrar açın.",
+  "signup.title": "Yeni araçları e-postayla alın",
+  "signup.description": "Anvil Nine yeni bir araç çıkardığında e-posta alın.",
+  "signup.email": "E-posta adresi",
+  "signup.newsletter": "Anvil Nine bültenini de gönderin",
+  "signup.submit": "Beni haberdar edin",
+  "signup.submitting": "Kaydediliyor…",
+  "signup.success": "Listedesiniz.",
+  "signup.duplicate": "Zaten listedesiniz.",
+  "signup.error": "Kaydınız yapılamadı. Tekrar deneyin.",
+  "signup.invalid": "Geçerli bir e-posta adresi girin.",
+  "signup.hosted": "uzero.app üzerinden kaydı açın",
+  "signup.permission": "Kaydolmak için web sitesini kullanın.",
+  "options.reportBug": "GitHub üzerinden hata bildirin",
+  "options.emailSupport": "Desteğe e-posta gönderin",
+  "ask.ratingSaved": "Gizli değerlendirmeniz için teşekkürler."
 }

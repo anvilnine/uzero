@@ -334,5 +334,20 @@
   "reorder.stepsLabel": "Schritte",
   "reorder.stepSignOut": "Von allen Konten abmelden",
   "guide.frameTitle": "Uzero-Anleitung zum Neuordnen",
-  "guide.windowUnavailable": "Safari konnte kein Anleitungsfenster öffnen. Öffne die Uzero-Einstellungen, wähle „Anmelde-Einblendung“ und starte das Neuordnen erneut."
+  "guide.windowUnavailable": "Safari konnte kein Anleitungsfenster öffnen. Öffne die Uzero-Einstellungen, wähle „Anmelde-Einblendung“ und starte das Neuordnen erneut.",
+  "signup.title": "Neue Tools per E-Mail",
+  "signup.description": "Erhalte eine E-Mail, wenn Anvil Nine ein neues Tool veröffentlicht.",
+  "signup.email": "E-Mail-Adresse",
+  "signup.newsletter": "Auch den Newsletter von Anvil Nine erhalten",
+  "signup.submit": "Auf dem Laufenden halten",
+  "signup.submitting": "Anmeldung läuft…",
+  "signup.success": "Du stehst auf der Liste.",
+  "signup.duplicate": "Du stehst schon auf der Liste.",
+  "signup.error": "Anmeldung fehlgeschlagen. Versuch es erneut.",
+  "signup.invalid": "Gib eine gültige E-Mail-Adresse ein.",
+  "signup.hosted": "Anmeldung auf uzero.app öffnen",
+  "signup.permission": "Melde dich über die Website an.",
+  "options.reportBug": "Fehler auf GitHub melden",
+  "options.emailSupport": "Support per E-Mail",
+  "ask.ratingSaved": "Danke für die private Bewertung."
 }

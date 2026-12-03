@@ -8,6 +8,7 @@ import type { Api } from './api';
 import { SERVICES, toServiceInfo } from './services';
 import { KeyedError, type Account, type AppState, type Prefs, type Request, type WizardState } from './types';
 import { reorderQueue } from './wizard';
+import { hasFullReorderMatch, loadAsk, saveAsk, shouldAsk } from './ask';
 
 type Listener = (s: AppState) => void;
 
@@ -237,6 +238,13 @@ async function handle(req: Request): Promise<unknown> {
       return tabNone
         ? { serviceId: null, email: null }
         : { serviceId: 'gmail', email: 'mira@uzero.app' };
+    case 'claimReorderReview': {
+      if (state.wizard?.startedAt !== req.startedAt || !hasFullReorderMatch(state.wizard, state.accounts)) return false;
+      const ask = await loadAsk();
+      if (!shouldAsk(ask)) return false;
+      await saveAsk({ ...ask, shown: true });
+      return true;
+    }
     case 'wizardOpen': {
       const cur = state.wizard;
       if (cur && (cur.phase === 'signing-out' || cur.phase === 'signing-in' || cur.phase === 'error')) return clone(cur);

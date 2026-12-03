@@ -1,5 +1,6 @@
 import { defineConfig } from 'wxt';
 import { permissionHosts } from './src/lib/services';
+import { SIGNUP_HOST } from './src/lib/signup';
 // @ts-expect-error plain ESM script shared with CI, no type declarations
 import { chromeLocales, generate as generateI18n } from './scripts/i18n.mjs';
 
@@ -55,6 +56,7 @@ export default defineConfig({
       }),
       // Exactly the hosts Uzero routes or reads, https only (see permissionHosts in services.ts).
       host_permissions: permissionHosts().map((h) => `https://${h}/*`),
+      ...(browser !== 'safari' && { optional_host_permissions: [SIGNUP_HOST] }),
       // Chrome allows at most 4 suggested shortcuts.
       commands: {
         'switch-1': switchCommand(1),
@@ -68,7 +70,7 @@ export default defineConfig({
             id: 'uzero@anvilnine',
             // data_collection_permissions needs Firefox 140+.
             strict_min_version: '140.0',
-            data_collection_permissions: { required: ['none'] },
+            data_collection_permissions: { required: ['none'], optional: ['personallyIdentifyingInfo'] },
           },
           // Firefox for Android only supports data_collection_permissions from 142.
           gecko_android: { strict_min_version: '142.0' },

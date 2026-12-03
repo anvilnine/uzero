@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { accountsItem, loopPausesItem, prefsItem, statusItem, wizardItem } from './store';
 import { LOGOUT_URL, WIZARD_TTL_MS } from './wizard';
+import { ASK_KEY } from './ask';
 
 const dnr = {
   getDynamicRules: vi.fn(async () => [{ id: 7 }]),
@@ -48,6 +49,47 @@ beforeEach(async () => {
 });
 
 describe('background router', () => {
+  const reviewClaim = { type: 'claimReorderReview', startedAt: 1 };
+  const completedWizard = {
+    phase: 'done' as const, startedAt: 1, current: 2,
+    queue: ['a@x.com', 'b@x.com'], completed: ['a@x.com', 'b@x.com'],
+  };
+
+  it('claims a fully verified reorder only once across two tabs and subsequent page loads', async () => {
+    await wizardItem.setValue(completedWizard);
+    const claims = await Promise.all([send(reviewClaim), send(reviewClaim)]);
+    expect(claims.map((claim) => claim.data)).toEqual([true, false]);
+    expect((await fakeBrowser.storage.local.get(ASK_KEY))[ASK_KEY]).toMatchObject({ shown: true });
+    expect((await send(reviewClaim)).data).toBe(false);
+  });
+
+  it.each([
+    { ...completedWizard, phase: 'error' as const },
+    { ...completedWizard, completed: ['a@x.com'] },
+    { ...completedWizard, startedAt: 2 },
+  ])('does not claim an incomplete or different reorder', async (wizard) => {
+    await wizardItem.setValue(wizard);
+    expect((await send(reviewClaim)).data).toBe(false);
+    expect((await fakeBrowser.storage.local.get(ASK_KEY))[ASK_KEY]).toBeUndefined();
+  });
+
+  it('checks the latest Google order before claiming', async () => {
+    await wizardItem.setValue(completedWizard);
+    await send({ type: 'refresh' });
+    rows = [row('b@x.com', 0), row('a@x.com', 1)];
+    expect((await send(reviewClaim)).data).toBe(false);
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }));
+    expect((await send(reviewClaim)).data).toBe(false);
+    rows = [row('a@x.com', 0), row('b@x.com', 1)];
+    expect((await send(reviewClaim)).data).toBe(true);
+  });
+
+  it.each([{ rating: 5, dismissals: 0 }, { dismissals: 1 }, { dismissals: 0, shown: true }])('does not ask again with persisted state', async (ask) => {
+    await wizardItem.setValue(completedWizard);
+    await fakeBrowser.storage.local.set({ [ASK_KEY]: ask });
+    expect((await send(reviewClaim)).data).toBe(false);
+  });
+
   it('rejects untrusted senders and unknown messages', async () => {
     expect(await send({ type: 'getState' }, { id: 'other', url: 'chrome-extension://other/x.html' })).toEqual({
       ok: false, error: 'Forbidden sender',

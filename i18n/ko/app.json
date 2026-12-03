@@ -325,5 +325,20 @@
   "reorder.stepsLabel": "단계",
   "reorder.stepSignOut": "모든 계정에서 로그아웃",
   "guide.frameTitle": "Uzero 순서 변경 가이드",
-  "guide.windowUnavailable": "Safari에서 가이드 창을 열지 못했어요. Uzero 설정을 열고 '로그인 오버레이'를 선택한 다음 순서 변경을 다시 시작하세요."
+  "guide.windowUnavailable": "Safari에서 가이드 창을 열지 못했어요. Uzero 설정을 열고 '로그인 오버레이'를 선택한 다음 순서 변경을 다시 시작하세요.",
+  "signup.title": "이메일로 새 도구 소식 받기",
+  "signup.description": "Anvil Nine에서 새 도구를 출시하면 이메일로 알려드립니다.",
+  "signup.email": "이메일 주소",
+  "signup.newsletter": "Anvil Nine 뉴스레터도 함께 받기",
+  "signup.submit": "소식 받기",
+  "signup.submitting": "등록 중…",
+  "signup.success": "등록되었습니다.",
+  "signup.duplicate": "이미 등록되어 있습니다.",
+  "signup.error": "등록하지 못했습니다. 다시 시도해 주세요.",
+  "signup.invalid": "올바른 이메일 주소를 입력해 주세요.",
+  "signup.hosted": "uzero.app에서 등록 페이지 열기",
+  "signup.permission": "웹사이트에서 등록해 주세요.",
+  "options.reportBug": "GitHub에 버그 신고",
+  "options.emailSupport": "지원팀에 이메일 보내기",
+  "ask.ratingSaved": "비공개 평가에 감사드립니다."
 }

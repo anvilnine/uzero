@@ -352,5 +352,20 @@
   "reorder.stepsLabel": "Kroky",
   "reorder.stepSignOut": "Odhlaste se ze všech účtů",
   "guide.frameTitle": "Uzero: průvodce přeuspořádáním",
-  "guide.windowUnavailable": "Safari se nepodařilo otevřít okno průvodce. Otevřete nastavení Uzero, vyberte Překryvný panel při přihlášení a spusťte přeuspořádání znovu."
+  "guide.windowUnavailable": "Safari se nepodařilo otevřít okno průvodce. Otevřete nastavení Uzero, vyberte Překryvný panel při přihlášení a spusťte přeuspořádání znovu.",
+  "signup.title": "Nové nástroje e-mailem",
+  "signup.description": "Pošleme vám e-mail, až Anvil Nine vydá nový nástroj.",
+  "signup.email": "E-mailová adresa",
+  "signup.newsletter": "Posílat mi také newsletter Anvil Nine",
+  "signup.submit": "Dejte mi vědět",
+  "signup.submitting": "Přihlašování…",
+  "signup.success": "Jste na seznamu.",
+  "signup.duplicate": "Na seznamu už jste.",
+  "signup.error": "Přihlášení se nezdařilo. Zkuste to znovu.",
+  "signup.invalid": "Zadejte platnou e-mailovou adresu.",
+  "signup.hosted": "Otevřít přihlášení na uzero.app",
+  "signup.permission": "Přihlaste se přes web.",
+  "options.reportBug": "Nahlásit chybu přes GitHub",
+  "options.emailSupport": "Podpora e-mailem",
+  "ask.ratingSaved": "Děkujeme za soukromé hodnocení."
 }

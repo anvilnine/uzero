@@ -1,8 +1,5 @@
-// After a reorder that worked: ask once how it went, then point to the store review or the
-// feedback form, and offer share links. Everything here stays on this device. The rating is
-// never sent anywhere; opening a link is the only thing that leaves the browser, and only when
-// the user clicks it.
 import { t, type MessageKey } from './i18n';
+import type { Account, WizardState } from './types';
 
 /**
  * Store review pages, through short links on uzero.app. The real targets live in the site's
@@ -38,16 +35,11 @@ export interface AskState {
   dismissals: number;
   /** Last "Not now", ms since epoch. */
   dismissedAt?: number;
+  shown?: boolean;
 }
 
-export const ASK_KEY = 'local:ask';
+export const ASK_KEY = 'uzero:ask';
 export const EMPTY_ASK: AskState = { dismissals: 0 };
-/** After "Not now", wait this long before the next successful reorder can ask again. */
-export const ASK_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
-/** Two "Not now" answers and Uzero stops asking for good. */
-export const ASK_MAX_DISMISSALS = 2;
-/** 4 and 5 count as happy. */
-export const HAPPY_FROM = 4;
 
 export function sanitizeAsk(input: unknown): AskState {
   const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
@@ -56,15 +48,23 @@ export function sanitizeAsk(input: unknown): AskState {
   };
   if (Number.isInteger(raw.rating) && (raw.rating as number) >= 1 && (raw.rating as number) <= 5) out.rating = raw.rating as number;
   if (typeof raw.dismissedAt === 'number' && Number.isFinite(raw.dismissedAt)) out.dismissedAt = raw.dismissedAt;
+  if (raw.shown === true) out.shown = true;
   return out;
 }
 
-/** Ask only when the user has never rated, has not said "Not now" twice, and is past the snooze. */
-export function shouldAsk(s: AskState, now: number): boolean {
-  if (s.rating) return false;
-  if (s.dismissals >= ASK_MAX_DISMISSALS) return false;
-  if (s.dismissedAt && now - s.dismissedAt < ASK_SNOOZE_MS) return false;
-  return true;
+export function shouldAsk(s: AskState): boolean {
+  return s.rating === undefined && s.dismissals === 0 && s.dismissedAt === undefined && s.shown !== true;
+}
+
+export function isFullReorder(w: WizardState | null): w is WizardState {
+  return w?.phase === 'done' && w.queue.length > 0 && w.completed.length === w.queue.length &&
+    w.queue.every((email) => w.completed.includes(email));
+}
+
+export function hasFullReorderMatch(w: WizardState | null, accounts: readonly Account[]): boolean {
+  if (!isFullReorder(w)) return false;
+  const order = accounts.filter((a) => !a.signedOut).sort((a, b) => a.index - b.index);
+  return w.queue.every((email, i) => order[i]?.email === email);
 }
 
 export function rate(s: AskState, rating: number): AskState {
@@ -75,12 +75,8 @@ export function dismiss(s: AskState, now: number): AskState {
   return { ...s, dismissals: s.dismissals + 1, dismissedAt: now };
 }
 
-/**
- * Where a rating sends the user. Both paths stay open so no store review is gated on the
- * rating: a happy user sees the store first and feedback second, an unhappy user the reverse.
- */
-export function route(rating: number): 'review' | 'feedback' {
-  return rating >= HAPPY_FROM ? 'review' : 'feedback';
+export function showUpdatesInvite(rating: number): boolean {
+  return rating === 4 || rating === 5;
 }
 
 /** Which store this build came from. Edge runs the Chrome build, so check the user agent. */
@@ -128,8 +124,6 @@ export function shareLinks(url = SITE_URL, text = defaultShareText()): ShareLink
 // ---- storage -----------------------------------------------------------------
 // Extension pages use browser.storage.local. The design preview (plain tab) falls back to localStorage.
 
-const LS_KEY = 'uzero:ask';
-
 function hasExtStorage(): boolean {
   return typeof browser !== 'undefined' && !!browser.runtime?.id && !!browser.storage?.local;
 }
@@ -137,10 +131,10 @@ function hasExtStorage(): boolean {
 export async function loadAsk(): Promise<AskState> {
   try {
     if (hasExtStorage()) {
-      const got = await browser.storage.local.get(LS_KEY);
-      return sanitizeAsk(got[LS_KEY]);
+      const got = await browser.storage.local.get(ASK_KEY);
+      return sanitizeAsk(got[ASK_KEY]);
     }
-    return sanitizeAsk(JSON.parse(localStorage.getItem(LS_KEY) ?? 'null'));
+    return sanitizeAsk(JSON.parse(localStorage.getItem(ASK_KEY) ?? 'null'));
   } catch {
     return { ...EMPTY_ASK };
   }
@@ -148,9 +142,9 @@ export async function loadAsk(): Promise<AskState> {
 
 export async function saveAsk(s: AskState): Promise<void> {
   try {
-    if (hasExtStorage()) await browser.storage.local.set({ [LS_KEY]: s });
-    else localStorage.setItem(LS_KEY, JSON.stringify(s));
+    if (hasExtStorage()) await browser.storage.local.set({ [ASK_KEY]: s });
+    else localStorage.setItem(ASK_KEY, JSON.stringify(s));
   } catch {
-    // Losing this only means the question may show again. Not worth an error on a success screen.
+    // The prompt impression is recorded before this best-effort write.
   }
 }

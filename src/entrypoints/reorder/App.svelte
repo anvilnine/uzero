@@ -689,8 +689,10 @@
         {/each}
       </ol>
 
-      {#if !safari && matches}
-        <AskCard />
+      {#if !safari && matches && targets.length === w.queue.length}
+        {#key w.startedAt}
+          <AskCard startedAt={w.startedAt} />
+        {/key}
       {/if}
 
       <div class="actions">

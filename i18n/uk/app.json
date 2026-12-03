@@ -352,5 +352,20 @@
   "reorder.stepsLabel": "Кроки",
   "reorder.stepSignOut": "Вийдіть з усіх акаунтів",
   "guide.frameTitle": "Помічник Uzero зі зміни порядку",
-  "guide.windowUnavailable": "Safari не вдалося відкрити вікно помічника. Відкрийте налаштування Uzero та виберіть «Панель на сторінці входу», а потім знову перейдіть до зміни порядку."
+  "guide.windowUnavailable": "Safari не вдалося відкрити вікно помічника. Відкрийте налаштування Uzero та виберіть «Панель на сторінці входу», а потім знову перейдіть до зміни порядку.",
+  "signup.title": "Нові інструменти на пошту",
+  "signup.description": "Отримуйте лист, коли Anvil Nine випускає новий інструмент.",
+  "signup.email": "Електронна пошта",
+  "signup.newsletter": "Також надсилати мені розсилку Anvil Nine",
+  "signup.submit": "Сповіщати мене",
+  "signup.submitting": "Підписування…",
+  "signup.success": "Ви в списку.",
+  "signup.duplicate": "Ви вже в списку.",
+  "signup.error": "Не вдалося підписатися. Спробуйте ще раз.",
+  "signup.invalid": "Введіть дійсну адресу електронної пошти.",
+  "signup.hosted": "Відкрити підписку на uzero.app",
+  "signup.permission": "Підпишіться через вебсайт.",
+  "options.reportBug": "Повідомити про помилку на GitHub",
+  "options.emailSupport": "Написати на пошту підтримки",
+  "ask.ratingSaved": "Дякуємо за приватну оцінку."
 }

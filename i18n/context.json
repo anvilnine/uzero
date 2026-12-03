@@ -279,5 +279,20 @@
   "reorder.stepsLabel": "Reorder screen, screen-reader name of the step list at the bottom of the card.",
   "reorder.stepSignOut": "Reorder screen, step list, first step. Short: one line in a narrow side panel.",
   "guide.frameTitle": "Safari sign-in overlay, screen-reader name of the box Uzero places over Google's sign-in page.",
-  "guide.windowUnavailable": "Error shown when Safari cannot open the guide window. 'Sign-in overlay' is the name of a setting in Uzero options; use the same words as that setting."
+  "guide.windowUnavailable": "Error shown when Safari cannot open the guide window. 'Sign-in overlay' is the name of a setting in Uzero options; use the same words as that setting.",
+  "signup.title": "Settings section title and optional link shown after a private rating of 4 or 5. Short.",
+  "signup.description": "Consent text for occasional new tool release emails from Anvil Nine.",
+  "signup.email": "Label for the email address field. Short.",
+  "signup.newsletter": "Optional checkbox to also get the Anvil Nine newsletter.",
+  "signup.submit": "Button to confirm email signup. Short.",
+  "signup.submitting": "Busy button while submitting the email signup.",
+  "signup.success": "Confirmation after someone signs up for emails.",
+  "signup.duplicate": "Confirmation when that email was already signed up.",
+  "signup.error": "Email signup failed. Ask the user to try again.",
+  "signup.invalid": "Email signup validation error.",
+  "signup.hosted": "Link to the email signup on uzero.app. Keep the domain name.",
+  "signup.permission": "Website fallback after signup permissions are denied or unavailable.",
+  "options.reportBug": "Settings link to report a bug on GitHub. Keep GitHub.",
+  "options.emailSupport": "Settings link to email support. Short.",
+  "ask.ratingSaved": "Status after a private rating is picked on the reorder completion screen."
 }

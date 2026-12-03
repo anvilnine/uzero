@@ -197,7 +197,8 @@ export type Request =
   | { type: 'wizardReopen' }
   /** Bring the wizard's Google tab and its window to the front. */
   | { type: 'wizardFocusTab' }
-  | { type: 'wizardCancel' };
+  | { type: 'wizardCancel' }
+  | { type: 'claimReorderReview'; startedAt: number };
 
 export interface ResponseMap {
   getState: AppState;
@@ -217,6 +218,7 @@ export interface ResponseMap {
   wizardReopen: WizardState;
   wizardFocusTab: { ok: boolean };
   wizardCancel: null;
+  claimReorderReview: boolean;
 }
 
 export type Response<T extends Request['type']> = ResponseMap[T];

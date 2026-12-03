@@ -151,11 +151,11 @@ Change the shortcuts at `chrome://extensions/shortcuts`. On Linux, <kbd>Alt</kbd
 
 ## Privacy
 
-**Uzero runs only in your browser.** It has no servers, no analytics, no ads and no remote code. It talks only to Google, to read your own account list. It never sees your passwords.
+Uzero stores Google account information, settings, usage counts and private ratings on this device. The extension has no analytics, ads or remote code. If you sign up for new-tool emails, Anvil Nine receives the email address and choices you submit. Uzero never sees your passwords.
 
 | Uzero asks for | Uzero does **not** ask for |
 |---|---|
-| Access to listed Google sites only | Access to all websites |
+| Access to the listed Google sites and optional signup host | Access to all websites |
 | Storage on your device; tab access in Safari to find normal Google tabs | Your browsing history |
 | Link rules for Pin mode | Cookies or downloads |
 

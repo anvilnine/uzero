@@ -334,5 +334,20 @@
   "reorder.stepsLabel": "Stappen",
   "reorder.stepSignOut": "Uitloggen bij alle accounts",
   "guide.frameTitle": "Uzero-stappenplan voor opnieuw ordenen",
-  "guide.windowUnavailable": "Safari kon geen venster met stappenplan openen. Open de opties van Uzero, kies Overlay op de inlogpagina en open Opnieuw ordenen nog een keer."
+  "guide.windowUnavailable": "Safari kon geen venster met stappenplan openen. Open de opties van Uzero, kies Overlay op de inlogpagina en open Opnieuw ordenen nog een keer.",
+  "signup.title": "Nieuwe tools via e-mail",
+  "signup.description": "Ontvang een e-mail zodra Anvil Nine een nieuwe tool uitbrengt.",
+  "signup.email": "E-mailadres",
+  "signup.newsletter": "Stuur me ook de nieuwsbrief van Anvil Nine",
+  "signup.submit": "Houd me op de hoogte",
+  "signup.submitting": "Aanmelden…",
+  "signup.success": "Je staat op de lijst.",
+  "signup.duplicate": "Je staat al op de lijst.",
+  "signup.error": "Aanmelden mislukt. Probeer het opnieuw.",
+  "signup.invalid": "Vul een geldig e-mailadres in.",
+  "signup.hosted": "Open aanmeldpagina op uzero.app",
+  "signup.permission": "Meld je aan via de website.",
+  "options.reportBug": "Bug melden op GitHub",
+  "options.emailSupport": "Support mailen",
+  "ask.ratingSaved": "Bedankt voor je privébeoordeling."
 }
