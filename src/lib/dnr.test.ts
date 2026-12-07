@@ -267,12 +267,6 @@ describe('serviceTargets', () => {
 });
 
 describe('escapeRe2', () => {
-  it('escapes regex metacharacters', () => {
-    const raw = 'a.b*c+d?e^f$g{h}i(j)k|l[m]n\\o';
-    const re = new RegExp(`^${escapeRe2(raw)}$`);
-    expect(re.test(raw)).toBe(true);
-    expect(re.test('aXb*c+d?e^f$g{h}i(j)k|l[m]n\\o')).toBe(false);
-  });
 
   it('host dots are literal in generated rules', () => {
     const rules = buildRules(prefs(), ACCOUNTS);

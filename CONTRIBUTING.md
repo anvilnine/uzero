@@ -9,7 +9,8 @@ pnpm test && pnpm typecheck && pnpm check
 ```
 
 - Keep permissions minimal. Uzero must never add scripts to Google's sign-in pages, read passwords, or send data anywhere except Google.
-- Add or update tests for logic in `src/lib/`.
+- Add or update tests for logic in `src/lib/`. Test behavior a user would notice. Skip tests that restate a constant, check what TypeScript already checks, or test the browser library itself.
+- Never wait with a fixed `setTimeout` in a test. Use `vi.waitFor` or fake timers.
 
 ## License of your contribution
 
