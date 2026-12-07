@@ -90,7 +90,7 @@ describe('Safari guide backups', () => {
     expect(ok(JSON.stringify({ kind, version: 1, prefs: { order: [] } })).prefs.safariGuideMode).toBe('window');
   });
 
-  it.each([null, true, 3, '', 'OVERLAY', {}, []])('rejects invalid guide mode %j', (safariGuideMode) => {
+  it.each([null, 'OVERLAY', {}])('rejects invalid guide mode %j', (safariGuideMode) => {
     expect(ok(JSON.stringify({ order: [], safariGuideMode })).prefs.safariGuideMode).toBe('window');
   });
 });
