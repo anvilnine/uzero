@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXTRA_QUERY_HOSTS, permissionHosts } from './services';
-import { findService, isNeverHost, isNeverRewrite, SERVICES, underSegment } from './services';
+import { findService, isNeverHost, isNeverRewrite, SERVICES, serviceById, underSegment } from './services';
 
 describe('service catalog', () => {
   it('has unique service ids', () => {
@@ -23,6 +23,16 @@ describe('service catalog', () => {
     for (const p of s.never ?? []) expect(() => new RegExp(p)).not.toThrow();
   });
 
+  it('includes the required services', () => {
+    for (const id of [
+      'gmail', 'drive', 'docs', 'sheets', 'slides', 'forms', 'calendar', 'meet', 'chat', 'keep', 'photos',
+      'contacts', 'youtube', 'youtube-studio', 'cloud', 'firebase', 'analytics', 'ads', 'adsense',
+      'search-console', 'tag-manager', 'play-console', 'admin', 'gemini', 'notebooklm', 'sites', 'maps',
+      'myaccount', 'classroom', 'looker-studio',
+    ]) {
+      expect(serviceById(id), id).toBeDefined();
+    }
+  });
 });
 
 describe('findService', () => {

@@ -81,9 +81,16 @@ describe('parsePrefs', () => {
 
 
 describe('Safari guide backups', () => {
+  it.each(['window', 'overlay'] as const)('round-trips %s', (safariGuideMode) => {
+    const prefs = { ...DEFAULT_PREFS, safariGuideMode };
+    expect(ok(exportPrefs(prefs)).prefs).toEqual(prefs);
+  });
 
   it.each(['uzero-prefs', 'lineup-prefs'])('defaults old %s backups', (kind) => {
     expect(ok(JSON.stringify({ kind, version: 1, prefs: { order: [] } })).prefs.safariGuideMode).toBe('window');
   });
 
+  it.each([null, 'OVERLAY', {}])('rejects invalid guide mode %j', (safariGuideMode) => {
+    expect(ok(JSON.stringify({ order: [], safariGuideMode })).prefs.safariGuideMode).toBe('window');
+  });
 });
