@@ -40,11 +40,11 @@
   "options.colorFor": "Color for {email}",
   "options.customColorFor": "Custom color for {email}",
   "options.pinHeading": "Pin",
-  "options.pinIntro": "When a Google link doesn’t name an account, open it as your default account, or as the account you choose for that app.",
-  "options.pinIntroWithDefault": "When a Google link doesn’t name an account, open it as your default account, {account}, or as the account you choose for that app.",
+  "options.pinIntro": "Pin opens Google links in your default account when the link doesn’t specify one. You can choose a different account for each app.",
+  "options.pinIntroWithDefault": "Pin opens Google links in {account} when the link doesn’t specify an account. You can choose a different account for each app.",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "Pin default account",
-  "options.pinOnHint": "On for the apps turned on below.",
+  "options.pinOnHint": "Applies to the apps switched on below.",
   "options.pinOffHint": "Off. Google picks the account.",
   "options.colApp": "App",
   "options.colOpensAs": "Opens as",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "Not set",
   "shortcuts.unknown": "Unavailable",
   "shortcuts.manage": "Manage shortcuts",
-  "shortcuts.warning": "Some shortcuts are unassigned. The default keys may be in use or the shortcuts may have been cleared.",
+  "shortcuts.warning": "Check your browser’s shortcut settings for keys that are already in use.",
   "shortcuts.openFailed": "Could not open shortcut settings.",
   "shortcuts.firefoxSettings": "Open about:addons and choose Manage Extension Shortcuts from the gear menu.",
   "shortcuts.chromiumSettings": "Open {url} in your browser to edit shortcuts.",
@@ -101,10 +101,10 @@
   "colors.pink": "Pink",
   "colors.custom": "Custom color",
   "backup.heading": "Backup",
-  "backup.intro": "Save your account order, labels, colors, and per-app Pin settings to a local file. Restore that file here or on another computer.",
+  "backup.intro": "Back up your account order, labels, colors, and Pin choices for each app. Restoring a backup keeps Pin on or off as it is.",
   "backup.export": "Download backup",
   "backup.import": "Restore backup",
-  "backup.exported": "Backup is ready.",
+  "backup.exported": "Backup download started.",
   "backup.imported": {
     "one": "Restored settings for {count} account.",
     "other": "Restored settings for {count} accounts."
@@ -159,7 +159,7 @@
   "popup.signIn": "Sign in to Google",
   "popup.pinTitle": "Pin default account",
   "popup.pinOnDesc": "Links without an account open as {name}.",
-  "popup.pinOffDesc": "Google picks the account for links.",
+  "popup.pinOffDesc": "Google chooses which account opens each link.",
   "popup.refreshFailed": "Couldn’t refresh. {error}",
   "popup.retry": "Retry",
   "popup.captionSwitch": "Choose an account to reopen this {service} tab.",
@@ -187,7 +187,7 @@
   "popup.movedLabeled": "{label} ({email}) moved to {position} of {total}.",
   "popup.accountSignedOut": "This account is signed out.",
   "popup.openGoogleFirst": "Open a Google page first, then pick an account.",
-  "popup.alreadyThisTab": "This tab is already {email}.",
+  "popup.alreadyThisTab": "This tab already uses {email}.",
   "popup.cantSwitch": "This page can’t switch accounts.",
   "popup.pinIsOn": "Pin is on.",
   "popup.pinIsOff": "Pin is off.",
@@ -216,8 +216,8 @@
   "ask.feedbackInstead": "Send feedback instead",
   "ask.sorry": "Sorry about that.",
   "ask.sendFeedback": "Send feedback",
-  "stats.pinnedLinks": "Links Pin opened in the right account",
-  "stats.tabSwitches": "Tabs you switched to another account",
+  "stats.pinnedLinks": "Links opened by Pin",
+  "stats.tabSwitches": "Tab account switches",
   "stats.reordersFinished": {
     "one": "Reorder finished",
     "other": "Reorders finished"
@@ -227,12 +227,12 @@
     "other": "{reorders} ({count} accounts)"
   },
   "stats.pinLine": {
-    "one": "{count} opened so far.",
-    "other": "{count} opened so far."
+    "one": "{count} link opened with Pin.",
+    "other": "{count} links opened with Pin."
   },
   "stats.shareText": {
-    "one": "Uzero has opened {count} Google link in the right account for me. I've stopped landing in the wrong inbox.",
-    "other": "Uzero has opened {count} Google links in the right account for me. I've stopped landing in the wrong inbox."
+    "one": "Uzero has opened {count} Google link in the account I picked.",
+    "other": "Uzero has opened {count} Google links in the accounts I picked."
   },
   "ui.starsLabel": "Rating",
   "ui.starValue": {
@@ -320,12 +320,12 @@
   "reorder.expiredLede": "Continue with this account, or skip it for now.",
   "reorder.expiredRetry": "Continue",
   "reorder.outOfOrderHeading": "That account is out of order",
-  "reorder.outOfOrderDetail": "{email} is already signed in, but Google lists it at #{position}. Account {step} should be {email}.",
+  "reorder.outOfOrderDetail": "Google lists {email} at #{position}. In your order it’s at #{step}.",
   "reorder.outOfOrderLede": "Try again to sign out and start over, or skip this account.",
   "reorder.wrongAccountHeading": "That’s a different account",
-  "reorder.wrongAccountDetail": "Signed in as {other}, expected {email}. Account {step} should be {email}.",
+  "reorder.wrongAccountDetail": "You signed in as {other}. Use {email} for account #{step}.",
   "reorder.wrongAccountDetailUnknown": "Google shows a different account. Account {step} should be {email}.",
-  "reorder.wrongAccountLede": "A password manager can fill in a different email. Try again signs out and starts over, so check the email on Google’s page before you type a password.",
+  "reorder.wrongAccountLede": "Check the email in the Google tab before signing in. A password manager may fill in a different one. Try again signs out all Google accounts and starts over.",
   "reorder.errorRetry": "Try again",
   "reorder.doneNoneHeading": "No accounts signed back in",
   "reorder.doneMatchHeading": "Google now uses your order",

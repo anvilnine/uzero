@@ -40,11 +40,11 @@
   "options.colorFor": "{email} için renk",
   "options.customColorFor": "{email} için özel renk",
   "options.pinHeading": "Sabitleme",
-  "options.pinIntro": "Hesap belirtilmeyen Google bağlantıları varsayılan hesabınızla veya o uygulama için seçtiğiniz hesapla açılır.",
-  "options.pinIntroWithDefault": "Hesap belirtilmeyen Google bağlantıları varsayılan hesabınız {account} ile veya o uygulama için seçtiğiniz hesapla açılır.",
+  "options.pinIntro": "Sabitleme, hesap belirtilmeyen Google bağlantılarını varsayılan hesabınızda açar. Her uygulama için farklı bir hesap seçebilirsiniz.",
+  "options.pinIntroWithDefault": "Sabitleme, hesap belirtilmeyen Google bağlantılarını {account} hesabında açar. Her uygulama için farklı bir hesap seçebilirsiniz.",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "Varsayılan hesabı sabitle",
-  "options.pinOnHint": "Aşağıda açık olan uygulamalar için etkin.",
+  "options.pinOnHint": "Aşağıda açık olan uygulamalar için geçerlidir.",
   "options.pinOffHint": "Kapalı. Hesabı Google seçer.",
   "options.colApp": "Uygulama",
   "options.colOpensAs": "Açılacağı hesap",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "Ayarlanmadı",
   "shortcuts.unknown": "Kullanılamıyor",
   "shortcuts.manage": "Kısayolları yönet",
-  "shortcuts.warning": "Bazı kısayollar atanmamış. Varsayılan tuşlar zaten kullanılıyor veya kısayollar temizlenmiş olabilir.",
+  "shortcuts.warning": "Tarayıcınızın kısayol ayarlarından zaten kullanımda olan tuşları kontrol edin.",
   "shortcuts.openFailed": "Kısayol ayarları açılamadı.",
   "shortcuts.firefoxSettings": "about:addons adresini açın ve dişli menüsünden Eklenti kısayollarını yönet öğesini seçin.",
   "shortcuts.chromiumSettings": "Kısayolları düzenlemek için tarayıcınızda {url} adresini açın.",
@@ -101,10 +101,10 @@
   "colors.pink": "Pembe",
   "colors.custom": "Özel renk",
   "backup.heading": "Yedekleme",
-  "backup.intro": "Hesap sırasını, etiketleri, renkleri ve uygulama bazlı Sabitleme ayarlarını yerel bir dosyaya kaydedin. Bu dosyayı burada veya başka bir bilgisayarda geri yükleyebilirsiniz.",
+  "backup.intro": "Hesap sıralamanızı, etiketlerinizi, renklerinizi ve her uygulama için Sabitleme tercihlerinizi yedekleyin. Yedeği geri yüklediğinizde Sabitleme açıksa açık, kapalıysa kapalı kalır.",
   "backup.export": "Yedeği indir",
   "backup.import": "Yedeği geri yükle",
-  "backup.exported": "Yedek hazır.",
+  "backup.exported": "Yedek indirme başlatıldı.",
   "backup.imported": {
     "one": "{count} hesabın ayarları geri yüklendi.",
     "other": "{count} hesabın ayarları geri yüklendi."
@@ -159,7 +159,7 @@
   "popup.signIn": "Google'da oturum aç",
   "popup.pinTitle": "Varsayılan hesabı sabitle",
   "popup.pinOnDesc": "Hesap belirtilmeyen bağlantılar {name} ile açılır.",
-  "popup.pinOffDesc": "Bağlantıların açılacağı hesabı Google seçer.",
+  "popup.pinOffDesc": "Her bağlantının hangi hesapta açılacağını Google seçer.",
   "popup.refreshFailed": "Yenilenemedi. {error}",
   "popup.retry": "Yeniden dene",
   "popup.captionSwitch": "Bu {service} sekmesini yeniden açmak için bir hesap seçin.",
@@ -187,7 +187,7 @@
   "popup.movedLabeled": "{label} ({email}), {total} hesap arasında {position}. sıraya taşındı.",
   "popup.accountSignedOut": "Bu hesapta oturum kapalı.",
   "popup.openGoogleFirst": "Önce bir Google sayfası açın, sonra bir hesap seçin.",
-  "popup.alreadyThisTab": "Bu sekme zaten {email} ile açık.",
+  "popup.alreadyThisTab": "Bu sekmede zaten {email} kullanılıyor.",
   "popup.cantSwitch": "Bu sayfada hesap değiştirilemiyor.",
   "popup.pinIsOn": "Sabitleme açık.",
   "popup.pinIsOff": "Sabitleme kapalı.",
@@ -216,8 +216,8 @@
   "ask.feedbackInstead": "Bunun yerine geri bildirim gönder",
   "ask.sorry": "Üzgünüz.",
   "ask.sendFeedback": "Geri bildirim gönder",
-  "stats.pinnedLinks": "Sabitleme ile doğru hesapta açılan bağlantılar",
-  "stats.tabSwitches": "Başka hesaba geçirdiğiniz sekmeler",
+  "stats.pinnedLinks": "Sabitleme ile açılan bağlantılar",
+  "stats.tabSwitches": "Hesabı değiştirilen sekmeler",
   "stats.reordersFinished": {
     "one": "Tamamlanan yeniden sıralama",
     "other": "Tamamlanan yeniden sıralama"
@@ -227,12 +227,12 @@
     "other": "{reorders} ({count} hesap)"
   },
   "stats.pinLine": {
-    "one": "Şimdiye kadar {count} bağlantı açıldı.",
-    "other": "Şimdiye kadar {count} bağlantı açıldı."
+    "one": "Sabitleme ile {count} bağlantı açıldı.",
+    "other": "Sabitleme ile {count} bağlantı açıldı."
   },
   "stats.shareText": {
-    "one": "Uzero, {count} Google bağlantısını doğru hesapta açtı. Artık yanlış gelen kutusuyla karşılaşmıyorum.",
-    "other": "Uzero, {count} Google bağlantısını doğru hesapta açtı. Artık yanlış gelen kutusuyla karşılaşmıyorum."
+    "one": "Uzero, seçtiğim hesapta {count} Google bağlantısı açtı.",
+    "other": "Uzero, seçtiğim hesaplarda {count} Google bağlantısı açtı."
   },
   "ui.starsLabel": "Değerlendirme",
   "ui.starValue": {
@@ -320,12 +320,12 @@
   "reorder.expiredLede": "Bu hesapla devam edin veya şimdilik atlayın.",
   "reorder.expiredRetry": "Devam et",
   "reorder.outOfOrderHeading": "Bu hesap yanlış sırada",
-  "reorder.outOfOrderDetail": "{email} hesabında zaten oturum açık, ancak Google bu hesabı {position}. sırada listeliyor. {step}. hesap {email} olmalı.",
+  "reorder.outOfOrderDetail": "Google, {email} hesabını {position}. sırada listeliyor. Kendi sıralamanızda ise {step}. sırada.",
   "reorder.outOfOrderLede": "Oturumu kapatıp baştan başlamak için Yeniden dene'yi seçin veya bu hesabı atlayın.",
   "reorder.wrongAccountHeading": "Bu farklı bir hesap",
-  "reorder.wrongAccountDetail": "{other} ile oturum açıldı, ancak {email} bekleniyordu. {step}. hesap {email} olmalı.",
+  "reorder.wrongAccountDetail": "{other} ile oturum açtınız. {step}. hesap için {email} adresini kullanın.",
   "reorder.wrongAccountDetailUnknown": "Google farklı bir hesap gösteriyor. {step}. hesap {email} olmalı.",
-  "reorder.wrongAccountLede": "Parola yöneticisi farklı bir e-posta adresi doldurabilir. Yeniden dene, oturumu kapatıp işlemi baştan başlatır; bu yüzden parola girmeden önce Google sayfasındaki e-posta adresini kontrol edin.",
+  "reorder.wrongAccountLede": "Oturum açmadan önce Google sekmesindeki e-posta adresini kontrol edin. Parola yöneticisi farklı bir adres doldurabilir. \"Yeniden dene\", tüm Google hesaplarının oturumunu kapatır ve işlemi baştan başlatır.",
   "reorder.errorRetry": "Yeniden dene",
   "reorder.doneNoneHeading": "Hiçbir hesapta oturum açılmadı",
   "reorder.doneMatchHeading": "Google artık sıralamanızı kullanıyor",

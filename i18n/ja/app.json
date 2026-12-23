@@ -40,11 +40,11 @@
   "options.colorFor": "{email} の色",
   "options.customColorFor": "{email}のカスタム色",
   "options.pinHeading": "ピン留め",
-  "options.pinIntro": "アカウントが指定されていないGoogleのリンクを、デフォルトアカウントまたはアプリごとに選んだアカウントで開きます。",
-  "options.pinIntroWithDefault": "アカウントが指定されていないGoogleのリンクを、デフォルトアカウント（{account}）またはアプリごとに選んだアカウントで開きます。",
+  "options.pinIntro": "ピン留めでは、アカウントの指定がないGoogleのリンクをデフォルトアカウントで開きます。アプリごとに別のアカウントも選べます。",
+  "options.pinIntroWithDefault": "ピン留めでは、アカウントの指定がないGoogleのリンクを {account} で開きます。アプリごとに別のアカウントも選べます。",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "デフォルトアカウントをピン留め",
-  "options.pinOnHint": "オンです。下でオンになっているアプリに適用されます。",
+  "options.pinOnHint": "下でオンになっているアプリに適用されます。",
   "options.pinOffHint": "オフです。Googleがアカウントを選びます。",
   "options.colApp": "アプリ",
   "options.colOpensAs": "開くアカウント",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "未設定",
   "shortcuts.unknown": "利用不可",
   "shortcuts.manage": "ショートカットを管理",
-  "shortcuts.warning": "未設定のショートカットがあります。デフォルトのキーがすでに使われているか、ショートカットが解除された可能性があります。",
+  "shortcuts.warning": "ブラウザのショートカット設定で、すでに使われているキーがないか確認してください。",
   "shortcuts.openFailed": "ショートカット設定を開けませんでした。",
   "shortcuts.firefoxSettings": "about:addons を開き、歯車メニューから「拡張機能のショートカットを管理」を選びます。",
   "shortcuts.chromiumSettings": "ブラウザで {url} を開いてショートカットを編集します。",
@@ -101,10 +101,10 @@
   "colors.pink": "ピンク",
   "colors.custom": "カスタム色",
   "backup.heading": "バックアップ",
-  "backup.intro": "アカウントの順序、ラベル、色、アプリごとのピン留め設定をローカルファイルに保存します。このファイルはここでも別のパソコンでも復元できます。",
+  "backup.intro": "アカウントの並び順、ラベル、色、アプリごとのピン留め設定をバックアップできます。バックアップを復元しても、ピン留めのオン・オフは変わりません。",
   "backup.export": "バックアップをダウンロード",
   "backup.import": "バックアップを復元",
-  "backup.exported": "バックアップの準備ができました。",
+  "backup.exported": "バックアップのダウンロードを開始しました。",
   "backup.imported": {
     "other": "アカウント{count}件の設定を復元しました。"
   },
@@ -157,7 +157,7 @@
   "popup.signIn": "Googleにログイン",
   "popup.pinTitle": "デフォルトアカウントをピン留め",
   "popup.pinOnDesc": "アカウントの指定がないリンクは{name}で開きます。",
-  "popup.pinOffDesc": "リンクを開くアカウントはGoogleが選びます。",
+  "popup.pinOffDesc": "どのアカウントでリンクを開くかはGoogleが決めます。",
   "popup.refreshFailed": "更新できませんでした。{error}",
   "popup.retry": "再試行",
   "popup.captionSwitch": "この{service}タブを開き直すアカウントを選んでください。",
@@ -185,7 +185,7 @@
   "popup.movedLabeled": "{label}（{email}）を{total}件中{position}番目に移動しました。",
   "popup.accountSignedOut": "このアカウントはログアウトしています。",
   "popup.openGoogleFirst": "先にGoogleのページを開いてから、アカウントを選んでください。",
-  "popup.alreadyThisTab": "このタブはすでに{email}で開いています。",
+  "popup.alreadyThisTab": "このタブはすでに {email} で開いています。",
   "popup.cantSwitch": "このページではアカウントを切り替えられません。",
   "popup.pinIsOn": "ピン留めはオンです。",
   "popup.pinIsOff": "ピン留めはオフです。",
@@ -214,8 +214,8 @@
   "ask.feedbackInstead": "代わりにフィードバックを送る",
   "ask.sorry": "ご不便をおかけしました。",
   "ask.sendFeedback": "フィードバックを送る",
-  "stats.pinnedLinks": "ピン留めにより正しいアカウントで開いたリンク",
-  "stats.tabSwitches": "別のアカウントに切り替えたタブ",
+  "stats.pinnedLinks": "ピン留めで開いたリンク",
+  "stats.tabSwitches": "タブのアカウント切り替え",
   "stats.reordersFinished": {
     "other": "並べ替えを完了した回数"
   },
@@ -223,10 +223,10 @@
     "other": "{reorders}（{count}アカウント）"
   },
   "stats.pinLine": {
-    "other": "これまでに{count}件開きました。"
+    "other": "ピン留めで{count}件のリンクを開きました。"
   },
   "stats.shareText": {
-    "other": "UzeroがGoogleのリンクを{count}件、正しいアカウントで開いてくれました。別のアカウントの受信トレイが開いてしまうことがなくなりました。"
+    "other": "選んだアカウントで、UzeroがGoogleのリンクを{count}件開いてくれました。"
   },
   "ui.starsLabel": "評価",
   "ui.starValue": {
@@ -311,12 +311,12 @@
   "reorder.expiredLede": "このアカウントで続行するか、いったんスキップしてください。",
   "reorder.expiredRetry": "続行",
   "reorder.outOfOrderHeading": "アカウントの順番がずれています",
-  "reorder.outOfOrderDetail": "{email} はすでにログインしていますが、Google側では{position}番目になっています。{step}番目にログインするアカウントは {email} です。",
+  "reorder.outOfOrderDetail": "Google側の並び順では、{email} が{position}番目になっています。自分の並び順では{step}番目です。",
   "reorder.outOfOrderLede": "「もう一度試す」でログアウトして最初からやり直すか、このアカウントをスキップしてください。",
   "reorder.wrongAccountHeading": "別のアカウントです",
-  "reorder.wrongAccountDetail": "{other} でログインしていますが、予定していたのは {email} です。{step}番目にログインするアカウントは {email} です。",
+  "reorder.wrongAccountDetail": "{other} でログインしています。{step}番目のアカウントには {email} を使ってください。",
   "reorder.wrongAccountDetailUnknown": "Googleには別のアカウントが表示されています。{step}番目にログインするアカウントは {email} です。",
-  "reorder.wrongAccountLede": "パスワードマネージャーが別のメールアドレスを自動入力することがあります。「もう一度試す」でログアウトして最初からやり直すため、パスワードを入力する前にGoogleのページでメールアドレスを確認してください。",
+  "reorder.wrongAccountLede": "ログインする前に、Googleのタブでメールアドレスを確認してください。パスワードマネージャーが別のメールアドレスを入力することがあります。「もう一度試す」を押すと、すべての Google アカウントからログアウトして最初からやり直します。",
   "reorder.errorRetry": "もう一度試す",
   "reorder.doneNoneHeading": "ログインしたアカウントはありません",
   "reorder.doneMatchHeading": "Google側も自分の並び順になりました",

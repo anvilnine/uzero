@@ -43,6 +43,8 @@
   let pinQuery = $state('');
   let loadError = $state<string | null>(null);
   let pinVerified = $state(true);
+  let savingPin = $state(false);
+  let pinSaveError = $state('');
   let notice = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
   let fileInput = $state<HTMLInputElement | null>(null);
   const labelTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -91,9 +93,9 @@
     await saveStats(stats);
   }
 
-  async function save(patch: Partial<Prefs>) {
-    if (!app || !api) return;
-    app = { ...app, prefs: { ...app.prefs, ...patch } };
+  async function save(patch: Partial<Prefs>, optimistic = true): Promise<boolean> {
+    if (!app || !api) return false;
+    if (optimistic) app = { ...app, prefs: { ...app.prefs, ...patch } };
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
     try {
       await api.send({ type: 'savePrefs', patch });
@@ -101,9 +103,23 @@
         app = await api.send({ type: 'getState' });
         pinVerified = true;
       }
+      return true;
     } catch (e) {
       if (import.meta.env.BROWSER === 'safari') pinVerified = false;
-      notice = { kind: 'error', text: errorText(e) };
+      const text = errorText(e);
+      if ('pinEnabled' in patch) pinSaveError = text;
+      else notice = { kind: 'error', text };
+      return false;
+    }
+  }
+
+  async function togglePin(enabled: boolean) {
+    savingPin = true;
+    pinSaveError = '';
+    try {
+      await save({ pinEnabled: enabled }, false);
+    } finally {
+      savingPin = false;
     }
   }
 
@@ -181,7 +197,7 @@
     }
     // Importing never turns Pin on (or off): that stays the user's call on this computer.
     const { pinEnabled: _keep, ...imported } = res.prefs;
-    await save(imported);
+    if (!(await save(imported, false))) return;
     const done = t('backup.imported', { count: res.prefs.order.length });
     // Two whole sentences, each translated on its own.
     notice = { kind: 'ok', text: res.skipped ? `${done} ${t('backup.skipped', { count: res.skipped })}` : done };
@@ -298,12 +314,14 @@
           <span class="muted small" id="pin-d">
             {pinAttention ?? (app.prefs.pinEnabled ? t('options.pinOnHint') : t('options.pinOffHint'))}
           </span>
+          <span class="error small" id="pin-save-error" role="status">{pinSaveError}</span>
         </div>
         <Toggle
           checked={app.prefs.pinEnabled}
+          disabled={savingPin}
           label={t('options.pinDefault')}
-          describedby="pin-d"
-          onchange={(v) => save({ pinEnabled: v })}
+          describedby="pin-d pin-save-error"
+          onchange={togglePin}
         />
       </div>
 

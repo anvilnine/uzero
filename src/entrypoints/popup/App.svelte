@@ -39,6 +39,7 @@
   let app = $state<AppState | null>(readCache());
   let fatal = $state<string | null>(null);
   let pinVerified = $state(true);
+  let savingPin = $state(false);
   let busy = $state(true);
   let tab = $state<{ serviceId: string | null; email: string | null } | null>(null);
   let services = $state<ServiceInfo[]>([]);
@@ -138,10 +139,12 @@
     toastTimer = setTimeout(() => (toast = ''), 3200);
   }
 
-  async function save(patch: Partial<AppState['prefs']>) {
+  async function save(patch: Partial<AppState['prefs']>, optimistic = true) {
     if (!app || !api) return;
-    app = { ...app, prefs: { ...app.prefs, ...patch } };
-    writeCache(app);
+    if (optimistic) {
+      app = { ...app, prefs: { ...app.prefs, ...patch } };
+      writeCache(app);
+    }
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
     try {
       await api.send({ type: 'savePrefs', patch });
@@ -206,10 +209,18 @@
   }
 
   async function togglePin(on: boolean) {
-    const saved = await save({ pinEnabled: on });
-    announce = import.meta.env.BROWSER === 'safari'
-      ? safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, saved === true && pinVerified)
-      : on ? t('popup.pinIsOn') : t('popup.pinIsOff');
+    savingPin = true;
+    announce = '';
+    try {
+      const saved = await save({ pinEnabled: on }, false);
+      if (import.meta.env.BROWSER === 'safari') {
+        announce = safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, saved === true && pinVerified);
+      } else if (saved) {
+        announce = on ? t('popup.pinIsOn') : t('popup.pinIsOff');
+      }
+    } finally {
+      savingPin = false;
+    }
   }
 
   async function makeItReal() {
@@ -455,6 +466,7 @@
       </div>
       <Toggle
         checked={app.prefs.pinEnabled}
+        disabled={savingPin}
         label={t('popup.pinTitle')}
         describedby="pin-desc"
         onchange={togglePin}

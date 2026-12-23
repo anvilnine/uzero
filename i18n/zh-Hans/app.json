@@ -40,11 +40,11 @@
   "options.colorFor": "{email} 的颜色",
   "options.customColorFor": "{email} 的自定义颜色",
   "options.pinHeading": "固定",
-  "options.pinIntro": "未指定账号的 Google 链接将使用默认账号或你为该应用选择的账号打开。",
-  "options.pinIntroWithDefault": "未指定账号的 Google 链接将使用默认账号“{account}”，或使用你为该应用选择的账号打开。",
+  "options.pinIntro": "Google 链接未指定账号时，“固定”会使用默认账号打开。你可以为每个应用选择不同的账号。",
+  "options.pinIntroWithDefault": "Google 链接未指定账号时，“固定”会使用 {account} 打开。你可以为每个应用选择不同的账号。",
   "options.labelWithEmail": "{label}（{email}）",
   "options.pinDefault": "固定默认账号",
-  "options.pinOnHint": "已对下方开启的应用生效。",
+  "options.pinOnHint": "适用于下方已开启的应用。",
   "options.pinOffHint": "已关闭。由 Google 选择账号。",
   "options.colApp": "应用",
   "options.colOpensAs": "使用账号",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "未设置",
   "shortcuts.unknown": "不可用",
   "shortcuts.manage": "管理快捷键",
-  "shortcuts.warning": "部分快捷键未设置。可能是默认组合键已被占用，或快捷键已被清除。",
+  "shortcuts.warning": "请在浏览器的快捷键设置中查看是否有快捷键已被占用。",
   "shortcuts.openFailed": "无法打开快捷键设置。",
   "shortcuts.firefoxSettings": "打开 about:addons，从齿轮菜单中选择“管理扩展快捷键”。",
   "shortcuts.chromiumSettings": "在浏览器中打开 {url} 即可编辑快捷键。",
@@ -101,10 +101,10 @@
   "colors.pink": "粉色",
   "colors.custom": "自定义颜色",
   "backup.heading": "备份",
-  "backup.intro": "将账号顺序、标签、颜色以及各应用的“固定”设置保存到本地文件。您可以在此处或其他电脑上恢复该文件。",
+  "backup.intro": "备份你的账号顺序、标签、颜色以及各应用的“固定”选项。恢复备份时，“固定”当前的开关状态保持不变。",
   "backup.export": "下载备份",
   "backup.import": "恢复备份",
-  "backup.exported": "备份已就绪。",
+  "backup.exported": "已开始下载备份。",
   "backup.imported": {
     "other": "已恢复 {count} 个账号的设置。"
   },
@@ -157,7 +157,7 @@
   "popup.signIn": "登录 Google",
   "popup.pinTitle": "固定默认账号",
   "popup.pinOnDesc": "未指定账号的链接将使用 {name} 打开。",
-  "popup.pinOffDesc": "打开链接时由 Google 选择账号。",
+  "popup.pinOffDesc": "由 Google 决定每个链接用哪个账号打开。",
   "popup.refreshFailed": "无法刷新。{error}",
   "popup.retry": "重试",
   "popup.captionSwitch": "选择一个账号，重新打开此 {service} 标签页。",
@@ -185,7 +185,7 @@
   "popup.movedLabeled": "{label}（{email}）已移至第 {position} 位，共 {total} 个。",
   "popup.accountSignedOut": "此账号已退出登录。",
   "popup.openGoogleFirst": "先打开 Google 页面，再选择账号。",
-  "popup.alreadyThisTab": "此标签页已登录 {email}。",
+  "popup.alreadyThisTab": "此标签页已在使用 {email}。",
   "popup.cantSwitch": "此页面无法切换账号。",
   "popup.pinIsOn": "“固定”功能已开启。",
   "popup.pinIsOff": "“固定”功能已关闭。",
@@ -214,8 +214,8 @@
   "ask.feedbackInstead": "也可以发送反馈",
   "ask.sorry": "很抱歉没能让你满意。",
   "ask.sendFeedback": "发送反馈",
-  "stats.pinnedLinks": "通过“固定”用正确账号打开的链接",
-  "stats.tabSwitches": "切换到其他账号的标签页",
+  "stats.pinnedLinks": "通过“固定”打开的链接数",
+  "stats.tabSwitches": "标签页账号切换次数",
   "stats.reordersFinished": {
     "other": "已完成的重新排序"
   },
@@ -223,10 +223,10 @@
     "other": "{reorders} 次（{count} 个账号）"
   },
   "stats.pinLine": {
-    "other": "目前已打开 {count} 个链接。"
+    "other": "已通过“固定”打开 {count} 个链接。"
   },
   "stats.shareText": {
-    "other": "Uzero 已经帮我用正确的账号打开了 {count} 个 Google 链接，再也不会进错收件箱了。"
+    "other": "Uzero 已经用我选择的账号打开了 {count} 个 Google 链接。"
   },
   "ui.starsLabel": "评分",
   "ui.starValue": {
@@ -311,12 +311,12 @@
   "reorder.expiredLede": "继续登录此账号，或先跳过。",
   "reorder.expiredRetry": "继续",
   "reorder.outOfOrderHeading": "该账号顺序有误",
-  "reorder.outOfOrderDetail": "{email} 已登录，但 Google 将它排在第 {position} 位。第 {step} 个账号应为 {email}。",
+  "reorder.outOfOrderDetail": "Google 将 {email} 排在第 {position} 位，但在你的顺序中排在第 {step} 位。",
   "reorder.outOfOrderLede": "点击“重试”可退出登录并重新开始，也可以跳过此账号。",
   "reorder.wrongAccountHeading": "登录了其他账号",
-  "reorder.wrongAccountDetail": "已登录 {other}，本应登录 {email}。第 {step} 个账号应为 {email}。",
+  "reorder.wrongAccountDetail": "你登录的是 {other}。第 {step} 个账号请使用 {email}。",
   "reorder.wrongAccountDetailUnknown": "Google 显示的是其他账号。第 {step} 个账号应为 {email}。",
-  "reorder.wrongAccountLede": "密码管理器可能会填入其他邮箱。点击“重试”会退出登录并重新开始，因此输入密码前，请先核对 Google 页面上的邮箱。",
+  "reorder.wrongAccountLede": "登录前，请检查 Google 标签页中的邮箱。密码管理器可能会填入其他邮箱。点击“重试”会退出所有 Google 账号并重新开始。",
   "reorder.errorRetry": "重试",
   "reorder.doneNoneHeading": "未重新登录任何账号",
   "reorder.doneMatchHeading": "Google 现已按你的顺序排列",

@@ -104,8 +104,7 @@ describe('buildRules', () => {
   });
 
   it('keeps regex rules well under the limit and RE2 friendly', () => {
-    expect(countRegexRules(rules)).toBeLessThan(60);
-    expect(countRegexRules(rules)).toBeLessThan(MAX_REGEX_RULES);
+    expect(countRegexRules(rules)).toBeLessThan(MAX_REGEX_RULES / 10);
     for (const r of rules) {
       const re = r.condition.regexFilter;
       if (!re) continue;

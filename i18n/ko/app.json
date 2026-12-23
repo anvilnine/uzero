@@ -40,11 +40,11 @@
   "options.colorFor": "{email}의 색상",
   "options.customColorFor": "{email}의 맞춤 색상",
   "options.pinHeading": "고정",
-  "options.pinIntro": "계정이 지정되지 않은 Google 링크는 기본 계정이나 앱별로 선택한 계정으로 열려요.",
-  "options.pinIntroWithDefault": "계정이 지정되지 않은 Google 링크는 기본 계정인 {account} 또는 앱별로 선택한 계정으로 열려요.",
+  "options.pinIntro": "고정을 켜면 계정이 지정되지 않은 Google 링크가 기본 계정으로 열려요. 앱마다 다른 계정을 선택할 수 있어요.",
+  "options.pinIntroWithDefault": "고정을 켜면 계정이 지정되지 않은 Google 링크가 {account} 계정으로 열려요. 앱마다 다른 계정을 선택할 수 있어요.",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "기본 계정 고정",
-  "options.pinOnHint": "아래에서 켠 앱에 적용돼요.",
+  "options.pinOnHint": "아래에서 스위치를 켠 앱에 적용돼요.",
   "options.pinOffHint": "꺼져 있어요. Google이 계정을 선택해요.",
   "options.colApp": "앱",
   "options.colOpensAs": "열리는 계정",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "설정 안 됨",
   "shortcuts.unknown": "확인할 수 없음",
   "shortcuts.manage": "단축키 관리",
-  "shortcuts.warning": "설정되지 않은 단축키가 있어요. 기본 단축키가 이미 사용 중이거나 단축키가 지워졌을 수 있어요.",
+  "shortcuts.warning": "브라우저 단축키 설정에서 이미 사용 중인 키가 있는지 확인해 보세요.",
   "shortcuts.openFailed": "단축키 설정을 열지 못했어요.",
   "shortcuts.firefoxSettings": "about:addons 페이지를 열고 톱니바퀴 메뉴에서 확장 기능 단축키 관리를 선택하세요.",
   "shortcuts.chromiumSettings": "단축키를 변경하려면 브라우저에서 {url} 페이지를 여세요.",
@@ -101,10 +101,10 @@
   "colors.pink": "분홍색",
   "colors.custom": "맞춤 색상",
   "backup.heading": "백업",
-  "backup.intro": "계정 순서, 라벨, 색상 및 앱별 고정 설정을 로컬 파일로 저장합니다. 이 파일은 현재 기기나 다른 컴퓨터에서 복원할 수 있습니다.",
+  "backup.intro": "계정 순서, 라벨, 색상, 앱별 고정 설정을 백업해요. 백업을 복원해도 고정 켜짐/꺼짐 상태는 그대로 유지돼요.",
   "backup.export": "백업 다운로드",
   "backup.import": "백업 복원",
-  "backup.exported": "백업이 준비됐어요.",
+  "backup.exported": "백업 다운로드가 시작됐어요.",
   "backup.imported": {
     "other": "계정 {count}개의 설정을 복원했어요."
   },
@@ -157,7 +157,7 @@
   "popup.signIn": "Google에 로그인",
   "popup.pinTitle": "기본 계정 고정",
   "popup.pinOnDesc": "계정이 지정되지 않은 링크는 {name} 계정으로 열려요.",
-  "popup.pinOffDesc": "링크를 열 때 Google이 계정을 정해요.",
+  "popup.pinOffDesc": "링크마다 어떤 계정으로 열지 Google에서 정해요.",
   "popup.refreshFailed": "새로고침하지 못했어요. {error}",
   "popup.retry": "다시 시도",
   "popup.captionSwitch": "이 {service} 탭을 다시 열 계정을 선택하세요.",
@@ -185,7 +185,7 @@
   "popup.movedLabeled": "{label} ({email}) 계정을 {total}개 중 {position}번째로 이동했어요.",
   "popup.accountSignedOut": "이 계정은 로그아웃 상태예요.",
   "popup.openGoogleFirst": "Google 페이지를 먼저 연 뒤 계정을 선택해 주세요.",
-  "popup.alreadyThisTab": "이 탭은 이미 {email} 계정이에요.",
+  "popup.alreadyThisTab": "이 탭은 이미 {email} 계정으로 열려 있어요.",
   "popup.cantSwitch": "이 페이지에서는 계정을 전환할 수 없어요.",
   "popup.pinIsOn": "고정이 켜져 있어요.",
   "popup.pinIsOff": "고정이 꺼져 있어요.",
@@ -214,8 +214,8 @@
   "ask.feedbackInstead": "대신 의견 보내기",
   "ask.sorry": "불편을 드려 죄송해요.",
   "ask.sendFeedback": "의견 보내기",
-  "stats.pinnedLinks": "고정이 알맞은 계정으로 연 링크",
-  "stats.tabSwitches": "다른 계정으로 전환한 탭",
+  "stats.pinnedLinks": "고정으로 연 링크",
+  "stats.tabSwitches": "탭 계정 전환",
   "stats.reordersFinished": {
     "other": "완료한 순서 변경"
   },
@@ -223,10 +223,10 @@
     "other": "{reorders} (계정 {count}개)"
   },
   "stats.pinLine": {
-    "other": "지금까지 {count}개 열렸어요."
+    "other": "고정으로 링크 {count}개를 열었어요."
   },
   "stats.shareText": {
-    "other": "Uzero가 Google 링크 {count}개를 알맞은 계정으로 열어 줬어요. 이제 엉뚱한 받은편지함으로 들어가지 않아요."
+    "other": "Uzero가 제가 고른 계정으로 Google 링크 {count}개를 열어 줬어요."
   },
   "ui.starsLabel": "별점",
   "ui.starValue": {
@@ -311,12 +311,12 @@
   "reorder.expiredLede": "이 계정으로 계속 진행하거나 우선 건너뛰세요.",
   "reorder.expiredRetry": "계속",
   "reorder.outOfOrderHeading": "계정 순서가 맞지 않아요",
-  "reorder.outOfOrderDetail": "{email} 계정은 이미 로그인되어 있지만, Google 목록에서는 {position}번째예요. {step}번째는 {email} 계정이어야 해요.",
+  "reorder.outOfOrderDetail": "Google에서는 {email} 계정이 {position}번에 있어요. 내 순서에서는 {step}번이에요.",
   "reorder.outOfOrderLede": "'다시 시도'를 눌러 로그아웃 후 처음부터 다시 시작하거나, 이 계정을 건너뛰세요.",
   "reorder.wrongAccountHeading": "다른 계정이에요",
-  "reorder.wrongAccountDetail": "{other} 계정으로 로그인되었지만, {email} 계정 차례예요. {step}번째는 {email} 계정이어야 해요.",
+  "reorder.wrongAccountDetail": "{other} 계정으로 로그인했어요. {step}번에는 {email} 계정을 사용하세요.",
   "reorder.wrongAccountDetailUnknown": "Google에 다른 계정이 표시되고 있어요. {step}번째는 {email} 계정이어야 해요.",
-  "reorder.wrongAccountLede": "비밀번호 관리자가 다른 이메일을 입력할 수 있어요. '다시 시도'를 누르면 로그아웃 후 처음부터 다시 시작하니, 비밀번호를 입력하기 전에 Google 페이지의 이메일을 확인하세요.",
+  "reorder.wrongAccountLede": "로그인하기 전에 Google 탭의 이메일을 확인하세요. 비밀번호 관리자가 다른 이메일을 입력할 수도 있어요. '다시 시도'를 누르면 모든 Google 계정에서 로그아웃한 뒤 처음부터 다시 시작해요.",
   "reorder.errorRetry": "다시 시도",
   "reorder.doneNoneHeading": "다시 로그인된 계정이 없어요",
   "reorder.doneMatchHeading": "이제 Google에 내 순서가 적용되었어요",

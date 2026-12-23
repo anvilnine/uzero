@@ -40,11 +40,11 @@
   "options.colorFor": "Kleur voor {email}",
   "options.customColorFor": "Aangepaste kleur voor {email}",
   "options.pinHeading": "Vastzetten",
-  "options.pinIntro": "Als er geen account in een Google-link staat, opent die met je standaardaccount of met het account dat je voor die app kiest.",
-  "options.pinIntroWithDefault": "Als er geen account in een Google-link staat, opent die met je standaardaccount, {account}, of met het account dat je voor die app kiest.",
+  "options.pinIntro": "Met Vastzetten open je Google-links in je standaardaccount als er geen account in de link staat. Je kunt per app een ander account kiezen.",
+  "options.pinIntroWithDefault": "Met Vastzetten open je Google-links in {account} als er geen account in de link staat. Je kunt per app een ander account kiezen.",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "Standaardaccount vastzetten",
-  "options.pinOnHint": "Aan voor de apps die hieronder aanstaan.",
+  "options.pinOnHint": "Geldt voor de apps die hieronder aanstaan.",
   "options.pinOffHint": "Uit. Google kiest het account.",
   "options.colApp": "App",
   "options.colOpensAs": "Opent met",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "Niet ingesteld",
   "shortcuts.unknown": "Niet beschikbaar",
   "shortcuts.manage": "Sneltoetsen beheren",
-  "shortcuts.warning": "Sommige sneltoetsen zijn niet ingesteld. Mogelijk zijn de standaardsneltoetsen al in gebruik of zijn ze gewist.",
+  "shortcuts.warning": "Controleer de sneltoetsinstellingen van je browser op toetsen die al in gebruik zijn.",
   "shortcuts.openFailed": "Kan de instellingen voor sneltoetsen niet openen.",
   "shortcuts.firefoxSettings": "Open about:addons en kies Extensiesneltoetsen beheren in het tandwielmenu.",
   "shortcuts.chromiumSettings": "Open {url} in je browser om sneltoetsen aan te passen.",
@@ -101,10 +101,10 @@
   "colors.pink": "Roze",
   "colors.custom": "Aangepaste kleur",
   "backup.heading": "Back-up",
-  "backup.intro": "Sla je accountvolgorde, labels, kleuren en instellingen voor Vastzetten per app op in een lokaal bestand. Je kunt dat bestand hier of op een andere computer herstellen.",
+  "backup.intro": "Maak een back-up van je accountvolgorde, labels, kleuren en keuzes voor Vastzetten per app. Als je een back-up herstelt, blijft Vastzetten gewoon aan of uit staan.",
   "backup.export": "Back-up downloaden",
   "backup.import": "Back-up terugzetten",
-  "backup.exported": "De back-up is klaar.",
+  "backup.exported": "De download van de back-up is gestart.",
   "backup.imported": {
     "one": "Instellingen voor {count} account teruggezet.",
     "other": "Instellingen voor {count} accounts teruggezet."
@@ -159,7 +159,7 @@
   "popup.signIn": "Inloggen bij Google",
   "popup.pinTitle": "Standaardaccount vastzetten",
   "popup.pinOnDesc": "Links zonder account worden geopend als {name}.",
-  "popup.pinOffDesc": "Google kiest het account als je een link opent.",
+  "popup.pinOffDesc": "Google kiest in welk account elke link opent.",
   "popup.refreshFailed": "Vernieuwen mislukt. {error}",
   "popup.retry": "Opnieuw",
   "popup.captionSwitch": "Kies een account om dit {service}-tabblad opnieuw te openen.",
@@ -216,8 +216,8 @@
   "ask.feedbackInstead": "Liever feedback sturen",
   "ask.sorry": "Sorry daarvoor.",
   "ask.sendFeedback": "Feedback sturen",
-  "stats.pinnedLinks": "Links via Vastzetten in het juiste account geopend",
-  "stats.tabSwitches": "Tabbladen gewisseld naar een ander account",
+  "stats.pinnedLinks": "Links geopend met Vastzetten",
+  "stats.tabSwitches": "Tabbladen van account gewisseld",
   "stats.reordersFinished": {
     "one": "Keer opnieuw geordend",
     "other": "Keer opnieuw geordend"
@@ -227,12 +227,12 @@
     "other": "{reorders} ({count} accounts)"
   },
   "stats.pinLine": {
-    "one": "Tot nu toe {count} link geopend.",
-    "other": "Tot nu toe {count} links geopend."
+    "one": "{count} link geopend met Vastzetten.",
+    "other": "{count} links geopend met Vastzetten."
   },
   "stats.shareText": {
-    "one": "Uzero heeft {count} Google-link voor me in het juiste account geopend. Ik kom niet meer in de verkeerde inbox terecht.",
-    "other": "Uzero heeft {count} Google-links voor me in het juiste account geopend. Ik kom niet meer in de verkeerde inbox terecht."
+    "one": "Uzero heeft {count} Google-link geopend in het account dat ik heb gekozen.",
+    "other": "Uzero heeft {count} Google-links geopend in de accounts die ik heb gekozen."
   },
   "ui.starsLabel": "Beoordeling",
   "ui.starValue": {
@@ -320,12 +320,12 @@
   "reorder.expiredLede": "Ga verder met dit account of sla het voorlopig over.",
   "reorder.expiredRetry": "Doorgaan",
   "reorder.outOfOrderHeading": "Account op de verkeerde plek",
-  "reorder.outOfOrderDetail": "{email} is al ingelogd, maar staat bij Google op plek {position}. Account {step} moet {email} zijn.",
+  "reorder.outOfOrderDetail": "Bij Google staat {email} op plek {position}. In jouw volgorde is dat plek {step}.",
   "reorder.outOfOrderLede": "Kies Opnieuw proberen om uit te loggen en opnieuw te beginnen, of sla dit account over.",
   "reorder.wrongAccountHeading": "Dat is een ander account",
-  "reorder.wrongAccountDetail": "Ingelogd als {other} in plaats van {email}. Account {step} moet {email} zijn.",
+  "reorder.wrongAccountDetail": "Je bent ingelogd als {other}. Gebruik {email} voor account {step}.",
   "reorder.wrongAccountDetailUnknown": "Google toont een ander account. Account {step} moet {email} zijn.",
-  "reorder.wrongAccountLede": "Een wachtwoordmanager kan een ander e-mailadres invullen. Met Opnieuw proberen log je uit en begin je opnieuw, dus controleer het e-mailadres op de pagina van Google voordat je een wachtwoord invoert.",
+  "reorder.wrongAccountLede": "Controleer het e-mailadres in het Google-tabblad voordat je inlogt. Een wachtwoordmanager vult misschien een ander adres in. Met Opnieuw proberen log je uit bij alle Google-accounts en begin je opnieuw.",
   "reorder.errorRetry": "Opnieuw proberen",
   "reorder.doneNoneHeading": "Geen accounts opnieuw ingelogd",
   "reorder.doneMatchHeading": "Google gebruikt nu jouw volgorde",

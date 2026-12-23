@@ -40,11 +40,11 @@
   "options.colorFor": "{email} 的顏色",
   "options.customColorFor": "{email} 的自訂顏色",
   "options.pinHeading": "釘選",
-  "options.pinIntro": "Google 連結未指定帳戶時，以你的預設帳戶或為該應用程式選擇的帳戶開啟。",
-  "options.pinIntroWithDefault": "Google 連結未指定帳戶時，以你的預設帳戶「{account}」，或為該應用程式選擇的帳戶開啟。",
+  "options.pinIntro": "Google 連結未指定帳戶時，「釘選」會使用預設帳戶開啟。你可以為每個應用程式選擇不同的帳戶。",
+  "options.pinIntroWithDefault": "Google 連結未指定帳戶時，「釘選」會使用 {account} 開啟。你可以為每個應用程式選擇不同的帳戶。",
   "options.labelWithEmail": "{label}（{email}）",
   "options.pinDefault": "釘選預設帳戶",
-  "options.pinOnHint": "已開啟，套用於下方啟用的應用程式。",
+  "options.pinOnHint": "適用於下方已啟用的應用程式。",
   "options.pinOffHint": "已關閉。由 Google 選擇帳戶。",
   "options.colApp": "應用程式",
   "options.colOpensAs": "使用帳戶",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "未設定",
   "shortcuts.unknown": "無法使用",
   "shortcuts.manage": "管理快速鍵",
-  "shortcuts.warning": "部分快速鍵尚未設定。可能是預設組合鍵已被佔用，或快速鍵已被清除。",
+  "shortcuts.warning": "請檢查瀏覽器的快速鍵設定，確認是否有按鍵已被佔用。",
   "shortcuts.openFailed": "無法開啟快速鍵設定。",
   "shortcuts.firefoxSettings": "開啟 about:addons，並從齒輪選單選擇「管理擴充套件快速鍵」。",
   "shortcuts.chromiumSettings": "在瀏覽器中開啟 {url} 即可編輯快速鍵。",
@@ -101,10 +101,10 @@
   "colors.pink": "粉紅色",
   "colors.custom": "自訂顏色",
   "backup.heading": "備份",
-  "backup.intro": "將帳戶順序、標籤、顏色和各應用程式的「釘選」設定儲存到本機檔案。您可以在這裡或其他電腦上還原該檔案。",
+  "backup.intro": "備份你的帳戶順序、標籤、顏色，以及各應用程式的「釘選」選項。還原備份時，「釘選」會維持目前的開啟或關閉狀態。",
   "backup.export": "下載備份",
   "backup.import": "還原備份",
-  "backup.exported": "備份已準備好。",
+  "backup.exported": "已開始下載備份。",
   "backup.imported": {
     "other": "已還原 {count} 個帳戶的設定。"
   },
@@ -157,7 +157,7 @@
   "popup.signIn": "登入 Google",
   "popup.pinTitle": "釘選預設帳戶",
   "popup.pinOnDesc": "未指定帳戶的連結會以 {name} 開啟。",
-  "popup.pinOffDesc": "由 Google 決定開啟連結的帳戶。",
+  "popup.pinOffDesc": "由 Google 決定每個連結要使用哪個帳戶開啟。",
   "popup.refreshFailed": "無法重新整理。{error}",
   "popup.retry": "重試",
   "popup.captionSwitch": "選擇帳戶來重新開啟此 {service} 分頁。",
@@ -185,7 +185,7 @@
   "popup.movedLabeled": "{label}（{email}）已移至第 {position} 順位，共 {total} 個。",
   "popup.accountSignedOut": "此帳戶已登出。",
   "popup.openGoogleFirst": "請先開啟 Google 頁面，再選擇帳戶。",
-  "popup.alreadyThisTab": "此分頁已使用 {email}。",
+  "popup.alreadyThisTab": "此分頁已經在使用 {email}。",
   "popup.cantSwitch": "此頁面無法切換帳戶。",
   "popup.pinIsOn": "「釘選」已開啟。",
   "popup.pinIsOff": "「釘選」已關閉。",
@@ -214,8 +214,8 @@
   "ask.feedbackInstead": "改為傳送意見回饋",
   "ask.sorry": "很抱歉這次不太順利。",
   "ask.sendFeedback": "傳送意見回饋",
-  "stats.pinnedLinks": "透過「釘選」以正確帳戶開啟的連結",
-  "stats.tabSwitches": "已切換至其他帳戶的分頁",
+  "stats.pinnedLinks": "透過「釘選」開啟的連結",
+  "stats.tabSwitches": "分頁切換帳戶次數",
   "stats.reordersFinished": {
     "other": "已完成的重新排序"
   },
@@ -223,10 +223,10 @@
     "other": "{reorders}（{count} 個帳戶）"
   },
   "stats.pinLine": {
-    "other": "目前已開啟 {count} 個。"
+    "other": "已透過「釘選」開啟 {count} 個連結。"
   },
   "stats.shareText": {
-    "other": "Uzero 已經幫我用正確的帳戶開啟 {count} 個 Google 連結，再也不會進錯收件匣了。"
+    "other": "Uzero 已用我指定的帳戶開啟 {count} 個 Google 連結。"
   },
   "ui.starsLabel": "評分",
   "ui.starValue": {
@@ -311,12 +311,12 @@
   "reorder.expiredLede": "繼續登入此帳戶，或先略過。",
   "reorder.expiredRetry": "繼續",
   "reorder.outOfOrderHeading": "這個帳戶順序不正確",
-  "reorder.outOfOrderDetail": "{email} 已登入，但 Google 將該帳戶排在第 {position} 位。第 {step} 個帳戶應該是 {email}。",
+  "reorder.outOfOrderDetail": "Google 將 {email} 排在第 {position} 個，但在你的順序中是第 {step} 個。",
   "reorder.outOfOrderLede": "選擇「再試一次」即可登出並重新開始，或略過此帳戶。",
   "reorder.wrongAccountHeading": "登入了不同的帳戶",
-  "reorder.wrongAccountDetail": "目前登入的是 {other}，但應該登入 {email}。第 {step} 個帳戶應該是 {email}。",
+  "reorder.wrongAccountDetail": "你登入的是 {other}。第 {step} 個帳戶請使用 {email}。",
   "reorder.wrongAccountDetailUnknown": "Google 顯示的是不同的帳戶。第 {step} 個帳戶應該是 {email}。",
-  "reorder.wrongAccountLede": "密碼管理工具可能會填入不同的電子郵件地址。「再試一次」會登出並重新開始，因此輸入密碼前請先確認 Google 頁面上的電子郵件地址。",
+  "reorder.wrongAccountLede": "登入前請先確認 Google 分頁中的電子郵件地址。密碼管理工具可能會填入其他電子郵件。「再試一次」會登出所有 Google 帳戶並重新開始。",
   "reorder.errorRetry": "再試一次",
   "reorder.doneNoneHeading": "沒有重新登入任何帳戶",
   "reorder.doneMatchHeading": "Google 現已採用你的順序",

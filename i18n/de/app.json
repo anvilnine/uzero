@@ -40,11 +40,11 @@
   "options.colorFor": "Farbe für {email}",
   "options.customColorFor": "Eigene Farbe für {email}",
   "options.pinHeading": "Anpinnen",
-  "options.pinIntro": "Wenn ein Google-Link kein Konto angibt, öffnet er sich mit deinem Standardkonto oder mit dem Konto, das du für die jeweilige App wählst.",
-  "options.pinIntroWithDefault": "Wenn ein Google-Link kein Konto angibt, öffnet er sich mit deinem Standardkonto, {account}, oder mit dem Konto, das du für die jeweilige App wählst.",
+  "options.pinIntro": "Anpinnen öffnet Google-Links mit deinem Standardkonto, wenn im Link kein Konto angegeben ist. Du kannst für jede App ein anderes Konto wählen.",
+  "options.pinIntroWithDefault": "Anpinnen öffnet Google-Links mit {account}, wenn im Link kein Konto angegeben ist. Du kannst für jede App ein anderes Konto wählen.",
   "options.labelWithEmail": "{label} ({email})",
   "options.pinDefault": "Standardkonto anpinnen",
-  "options.pinOnHint": "Ein für die unten aktivierten Apps.",
+  "options.pinOnHint": "Gilt für die unten aktivierten Apps.",
   "options.pinOffHint": "Aus. Google wählt das Konto.",
   "options.colApp": "App",
   "options.colOpensAs": "Öffnet mit",
@@ -61,7 +61,7 @@
   "shortcuts.unassigned": "Nicht festgelegt",
   "shortcuts.unknown": "Nicht verfügbar",
   "shortcuts.manage": "Tastenkombinationen verwalten",
-  "shortcuts.warning": "Einige Tastenkombinationen sind nicht festgelegt. Möglicherweise ist die Standardbelegung schon vergeben oder die Kombinationen wurden entfernt.",
+  "shortcuts.warning": "Prüfe in den Browser-Einstellungen für Tastenkombinationen, ob Tasten bereits belegt sind.",
   "shortcuts.openFailed": "Die Einstellungen für Tastenkombinationen konnten nicht geöffnet werden.",
   "shortcuts.firefoxSettings": "Öffne about:addons und wähle im Zahnradmenü „Tastenkombinationen für Erweiterungen verwalten“.",
   "shortcuts.chromiumSettings": "Öffne {url} in deinem Browser, um Tastenkombinationen zu bearbeiten.",
@@ -101,10 +101,10 @@
   "colors.pink": "Pink",
   "colors.custom": "Eigene Farbe",
   "backup.heading": "Backup",
-  "backup.intro": "Speichern Sie Kontoreihenfolge, Labels, Farben und Einstellungen zum Anpinnen pro App in einer lokalen Datei. Sie können diese Datei hier oder auf einem anderen Computer wiederherstellen.",
+  "backup.intro": "Sichere die Reihenfolge deiner Konten, deine Bezeichnungen, Farben und die Anpinnen-Auswahl für jede App. Beim Wiederherstellen eines Backups bleibt Anpinnen wie bisher ein- oder ausgeschaltet.",
   "backup.export": "Backup herunterladen",
   "backup.import": "Backup wiederherstellen",
-  "backup.exported": "Das Backup ist bereit.",
+  "backup.exported": "Backup-Download gestartet.",
   "backup.imported": {
     "one": "Einstellungen für {count} Konto wiederhergestellt.",
     "other": "Einstellungen für {count} Konten wiederhergestellt."
@@ -159,7 +159,7 @@
   "popup.signIn": "Bei Google anmelden",
   "popup.pinTitle": "Standardkonto anpinnen",
   "popup.pinOnDesc": "Links ohne Kontoangabe werden mit {name} geöffnet.",
-  "popup.pinOffDesc": "Google wählt das Konto für Links aus.",
+  "popup.pinOffDesc": "Google entscheidet, mit welchem Konto Links geöffnet werden.",
   "popup.refreshFailed": "Aktualisieren fehlgeschlagen. {error}",
   "popup.retry": "Wiederholen",
   "popup.captionSwitch": "Wähle ein Konto, um diesen {service}-Tab neu zu öffnen.",
@@ -187,7 +187,7 @@
   "popup.movedLabeled": "{label} ({email}) auf Position {position} von {total} verschoben.",
   "popup.accountSignedOut": "Dieses Konto ist abgemeldet.",
   "popup.openGoogleFirst": "Öffne zuerst eine Google-Seite und wähle dann ein Konto.",
-  "popup.alreadyThisTab": "In diesem Tab ist bereits {email} aktiv.",
+  "popup.alreadyThisTab": "Dieser Tab nutzt bereits {email}.",
   "popup.cantSwitch": "Auf dieser Seite lässt sich das Konto nicht wechseln.",
   "popup.pinIsOn": "Anpinnen ist an.",
   "popup.pinIsOff": "Anpinnen ist aus.",
@@ -216,8 +216,8 @@
   "ask.feedbackInstead": "Lieber Feedback senden",
   "ask.sorry": "Das tut uns leid.",
   "ask.sendFeedback": "Feedback senden",
-  "stats.pinnedLinks": "Links, die per Anpinnen im richtigen Konto geöffnet wurden",
-  "stats.tabSwitches": "Tabs, in denen du zu einem anderen Konto gewechselt hast",
+  "stats.pinnedLinks": "Mit Anpinnen geöffnete Links",
+  "stats.tabSwitches": "Kontowechsel in Tabs",
   "stats.reordersFinished": {
     "one": "Neuordnung abgeschlossen",
     "other": "Neuordnungen abgeschlossen"
@@ -227,12 +227,12 @@
     "other": "{reorders} ({count} Konten)"
   },
   "stats.pinLine": {
-    "one": "Bisher {count} Link geöffnet.",
-    "other": "Bisher {count} Links geöffnet."
+    "one": "{count} Link mit Anpinnen geöffnet.",
+    "other": "{count} Links mit Anpinnen geöffnet."
   },
   "stats.shareText": {
-    "one": "Uzero hat für mich {count} Google-Link im richtigen Konto geöffnet. Ich lande nicht mehr im falschen Posteingang.",
-    "other": "Uzero hat für mich {count} Google-Links im richtigen Konto geöffnet. Ich lande nicht mehr im falschen Posteingang."
+    "one": "Uzero hat {count} Google-Link mit dem Konto geöffnet, das ich gewählt habe.",
+    "other": "Uzero hat {count} Google-Links mit den Konten geöffnet, die ich gewählt habe."
   },
   "ui.starsLabel": "Bewertung",
   "ui.starValue": {
@@ -320,12 +320,12 @@
   "reorder.expiredLede": "Mach mit diesem Konto weiter oder überspringe es vorerst.",
   "reorder.expiredRetry": "Weiter",
   "reorder.outOfOrderHeading": "Konto an der falschen Stelle",
-  "reorder.outOfOrderDetail": "{email} ist schon angemeldet, steht bei Google aber auf Platz {position}. Konto {step} sollte {email} sein.",
+  "reorder.outOfOrderDetail": "Bei Google steht {email} auf Position {position}. In deiner Reihenfolge steht es auf Position {step}.",
   "reorder.outOfOrderLede": "Wähle „Erneut versuchen“, um dich abzumelden und neu zu starten, oder überspringe dieses Konto.",
   "reorder.wrongAccountHeading": "Das ist ein anderes Konto",
-  "reorder.wrongAccountDetail": "Angemeldet als {other}, erwartet wurde {email}. Konto {step} sollte {email} sein.",
+  "reorder.wrongAccountDetail": "Du hast dich als {other} angemeldet. Nutze {email} für Konto {step}.",
   "reorder.wrongAccountDetailUnknown": "Google zeigt ein anderes Konto an. Konto {step} sollte {email} sein.",
-  "reorder.wrongAccountLede": "Ein Passwortmanager kann eine andere E-Mail-Adresse eintragen. „Erneut versuchen“ meldet dich ab und startet neu. Prüfe also die Adresse auf der Google-Seite, bevor du ein Passwort eingibst.",
+  "reorder.wrongAccountLede": "Prüfe die E-Mail-Adresse im Google-Tab, bevor du dich anmeldest. Ein Passwortmanager trägt möglicherweise eine andere ein. „Erneut versuchen“ meldet alle Google-Konten ab und startet von vorn.",
   "reorder.errorRetry": "Erneut versuchen",
   "reorder.doneNoneHeading": "Kein Konto wieder angemeldet",
   "reorder.doneMatchHeading": "Google nutzt jetzt deine Reihenfolge",
