@@ -5,43 +5,44 @@
 //          | in-progress (popup: a reorder is running)
 //   tab  = none (active tab is not a Google page)
 import type { Api } from './api';
-import type { Account, AppState, Prefs, Request, ServiceInfo, WizardState } from './types';
+import { SERVICES, toServiceInfo } from './services';
+import type { Account, AppState, Prefs, Request, WizardState } from './types';
 import { reorderQueue } from './wizard';
 
 type Listener = (s: AppState) => void;
 
 const ACCOUNTS: Account[] = [
   {
-    email: 'me@zonilyjame.dev',
-    name: 'Zonily Jame',
+    email: 'mira@uzero.app',
+    name: 'Mira Santos',
     photo: '',
     index: 0,
     signedOut: false,
   },
   {
-    email: 'zonily@anvilnine.com',
-    name: 'Zonily Jame',
+    email: 'eli@anvilnine.com',
+    name: 'Eli Navarro',
     photo: '',
     index: 1,
     signedOut: false,
   },
   {
-    email: 'hello@critalarm.app',
-    name: 'Crit Alarm',
+    email: 'lena@critalarm.app',
+    name: 'Lena Cruz',
     photo: '',
     index: 2,
     signedOut: false,
   },
   {
-    email: 'team@namescout.app',
-    name: 'Namescout',
+    email: 'nia@namescout.app',
+    name: 'Nia Reyes',
     photo: '',
     index: 3,
     signedOut: false,
   },
   {
-    email: 'old@zonilyjame.dev',
-    name: 'Zonily Jame',
+    email: 'river@mobrev.app',
+    name: 'River Lim',
     photo: '',
     index: -1,
     signedOut: true,
@@ -50,38 +51,23 @@ const ACCOUNTS: Account[] = [
 
 const PREFS: Prefs = {
   order: [
-    'zonily@anvilnine.com',
-    'me@zonilyjame.dev',
-    'hello@critalarm.app',
-    'team@namescout.app',
-    'old@zonilyjame.dev',
+    'eli@anvilnine.com',
+    'mira@uzero.app',
+    'lena@critalarm.app',
+    'nia@namescout.app',
+    'river@mobrev.app',
   ],
   meta: {
-    'zonily@anvilnine.com': { label: 'Work', color: 'blue' },
-    'me@zonilyjame.dev': { label: 'Personal', color: 'green' },
-    'hello@critalarm.app': { label: 'Support', color: 'orange' },
-    'team@namescout.app': { label: 'Team', color: 'violet' },
+    'eli@anvilnine.com': { label: 'Work', color: 'blue' },
+    'mira@uzero.app': { label: 'Personal', color: 'green' },
+    'lena@critalarm.app': { label: 'Support', color: 'orange' },
+    'nia@namescout.app': { label: 'Team', color: 'violet' },
   },
   pinEnabled: true,
-  serviceDefaults: { youtube: 'me@zonilyjame.dev', photos: 'me@zonilyjame.dev' },
+  serviceDefaults: { youtube: 'mira@uzero.app', photos: 'mira@uzero.app' },
   disabledServices: ['maps'],
   safariGuideMode: 'window',
 };
-
-const SERVICES: ServiceInfo[] = [
-  { id: 'gmail', name: 'Gmail', home: 'https://mail.google.com/mail/' },
-  { id: 'calendar', name: 'Calendar', home: 'https://calendar.google.com/calendar/' },
-  { id: 'drive', name: 'Drive', home: 'https://drive.google.com/drive/' },
-  { id: 'docs', name: 'Docs', home: 'https://docs.google.com/document/' },
-  { id: 'sheets', name: 'Sheets', home: 'https://docs.google.com/spreadsheets/' },
-  { id: 'slides', name: 'Slides', home: 'https://docs.google.com/presentation/' },
-  { id: 'meet', name: 'Meet', home: 'https://meet.google.com/' },
-  { id: 'photos', name: 'Photos', home: 'https://photos.google.com/' },
-  { id: 'youtube', name: 'YouTube', home: 'https://www.youtube.com/' },
-  { id: 'maps', name: 'Maps', home: 'https://www.google.com/maps' },
-  { id: 'cloud', name: 'Cloud Console', home: 'https://console.cloud.google.com/' },
-  { id: 'myaccount', name: 'Google Account', home: 'https://myaccount.google.com/' },
-];
 
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const scenario = params.get('mock') ?? '';
@@ -246,11 +232,11 @@ async function handle(req: Request): Promise<unknown> {
     case 'openService':
       return { ok: true };
     case 'listServices':
-      return clone(SERVICES);
+      return SERVICES.map(toServiceInfo);
     case 'activeTabService':
       return tabNone
         ? { serviceId: null, email: null }
-        : { serviceId: 'gmail', email: 'me@zonilyjame.dev' };
+        : { serviceId: 'gmail', email: 'mira@uzero.app' };
     case 'wizardOpen': {
       const cur = state.wizard;
       if (cur && (cur.phase === 'signing-out' || cur.phase === 'signing-in' || cur.phase === 'error')) return clone(cur);

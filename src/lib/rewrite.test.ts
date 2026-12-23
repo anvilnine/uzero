@@ -75,7 +75,11 @@ describe('toAccount', () => {
     ['https://drive.google.com/uc?export=download&id=1'],
     ['https://docs.google.com/document/create'],
     ['https://docs.google.com/'],
-    ['https://play.google.com/store/apps'],
+    ['https://docs.google.com/drawings/'],
+    ['https://docs.google.com/drawings/u/1/'],
+    ['https://docs.google.com/videos/u/0/create'],
+    ['https://translate.google.com/translate?u=https%3A%2F%2Fexample.com'],
+    ['https://news.google.com/rss'],
     ['https://www.youtube.com/logout'],
     ['https://lh3.googleusercontent.com/a/x'],
     ['chrome://extensions'],
@@ -93,8 +97,25 @@ describe('toAccount', () => {
 describe('switchableServiceId', () => {
   it('names catalog services, "other" for extra hosts, null otherwise', () => {
     expect(switchableServiceId('https://mail.google.com/mail/u/0/')).toBe('gmail');
-    expect(switchableServiceId('https://groups.google.com/')).toBe(OTHER_SERVICE_ID);
+    expect(switchableServiceId('https://voice.google.com/')).toBe(OTHER_SERVICE_ID);
     expect(switchableServiceId('https://accounts.google.com/')).toBeNull();
+  });
+
+  it.each([
+    ['https://play.google.com/store/apps?hl=en', 'play-store', 'https://play.google.com/store/apps?hl=en&authuser=1'],
+    ['https://play.google.com/books?authuser=0', 'play-books', 'https://play.google.com/books?authuser=1'],
+    ['https://docs.google.com/drawings/d/X/edit', 'drawings', 'https://docs.google.com/drawings/u/1/d/X/edit'],
+    ['https://docs.google.com/videos/u/0/d/X/edit', 'vids', 'https://docs.google.com/videos/u/1/d/X/edit'],
+    ['https://groups.google.com/g/example', 'groups', 'https://groups.google.com/g/example?authuser=1'],
+    ['https://one.google.com/storage', 'google-one', 'https://one.google.com/storage?authuser=1'],
+    ['https://aistudio.google.com/prompts/X', 'ai-studio', 'https://aistudio.google.com/u/1/prompts/X'],
+    ['https://colab.research.google.com/drive/X', 'colab', 'https://colab.research.google.com/drive/X?authuser=1'],
+    ['https://shell.cloud.google.com/?show=terminal', 'cloud-shell', 'https://shell.cloud.google.com/?show=terminal&authuser=1'],
+    ['https://news.google.com/', 'google-news', 'https://news.google.com/?authuser=1'],
+    ['https://translate.google.com/?sl=en&tl=es', 'translate', 'https://translate.google.com/?sl=en&tl=es&authuser=1'],
+  ])('switches %s', (input, service, output) => {
+    expect(switchableServiceId(input)).toBe(service);
+    expect(toAccount(input, 1)).toBe(output);
   });
 });
 
@@ -109,6 +130,8 @@ describe('currentEmail', () => {
     ['https://mail.google.com/mail/', 'a@x.com'],
     ['https://meet.google.com/x?authuser=1', 'b@x.com'],
     ['https://meet.google.com/x?authuser=B%40x.com', 'b@x.com'],
+    ['https://play.google.com/store/apps', null],
+    ['https://play.google.com/books?authuser=1', 'b@x.com'],
     ['https://gemini.google.com/u/1/app', 'b@x.com'],
     ['https://mail.google.com/chat/u/1/', 'b@x.com'],
     ['https://mail.google.com/chat/u/0/#chat/home', 'a@x.com'],

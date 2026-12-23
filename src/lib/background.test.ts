@@ -108,6 +108,25 @@ describe('background router', () => {
     expect((await send({ type: 'activeTabService' })).data).toEqual({ serviceId: 'meet', email: 'b@x.com' });
   });
 
+  it('offers Play in the launcher and switches without assuming its active account', async () => {
+    await send({ type: 'refresh' });
+    const tab = await fakeBrowser.tabs.create({ url: 'https://play.google.com/store/apps', active: true });
+    vi.spyOn(fakeBrowser.tabs, 'query').mockImplementation(async () => [tab]);
+    expect((await send({ type: 'listServices' })).data).toContainEqual({
+      id: 'play-store', name: 'Google Play Store', home: 'https://play.google.com/store/apps', switchOnly: true,
+    });
+    expect((await send({ type: 'activeTabService' })).data).toEqual({ serviceId: 'play-store', email: null });
+    expect((await send({ type: 'switchActiveTab', email: 'b@x.com' })).data).toEqual({ ok: true });
+    expect((await fakeBrowser.tabs.get(tab.id!)).url).toBe('https://play.google.com/store/apps?authuser=1');
+  });
+
+  it('opens Drawings in the selected account without creating a file', async () => {
+    await send({ type: 'refresh' });
+    const create = vi.spyOn(fakeBrowser.tabs, 'create');
+    expect((await send({ type: 'openService', serviceId: 'drawings', email: 'b@x.com' })).data).toEqual({ ok: true });
+    expect(create).toHaveBeenCalledWith({ url: 'https://drive.google.com/drive/u/1/search?q=type%3Adrawing' });
+  });
+
   it('runs the wizard: open, begin (sign out), sign in, done', async () => {
     await send({ type: 'refresh' });
     const opened = await send({ type: 'wizardOpen', queue: ['b@x.com', 'a@x.com'] });

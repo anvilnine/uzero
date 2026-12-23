@@ -19,7 +19,7 @@ case "$PLATFORM" in
  *) echo 'Expected macos, ios or simulator' >&2; exit 2;;
 esac
 VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")"
-ARGS=(-project safari/Uzero.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" -sdk "$SDK" -destination "$DEST" -derivedDataPath ".output/xcode-$PLATFORM" "MARKETING_VERSION=$VERSION" CURRENT_PROJECT_VERSION=1)
+ARGS=(-project safari/Uzero.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" -sdk "$SDK" -destination "$DEST" -derivedDataPath ".output/xcode-$PLATFORM" "MARKETING_VERSION=$VERSION")
 if $SIGN; then ARGS+=(DEVELOPMENT_TEAM=N358LNAWS2 CODE_SIGN_STYLE=Automatic); else ARGS+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO); fi
 if $DRY; then printf '%s\n' "xcodebuild ${ARGS[*]} build"; exit 0; fi
 node_modules/.bin/wxt build -b safari --mv3
@@ -27,12 +27,12 @@ node_modules/.bin/wxt build -b safari --mv3
 RES='safari/Shared (Extension)/Resources'
 mkdir -p "$RES"
 rsync -a --delete .output/safari-mv3/ "$RES/"
-# The project is JSON (Xcode 27). Persist the version for all four native targets.
+# The project is JSON (Xcode 27). Sync the marketing version; keep the Xcode build number across releases.
 node --input-type=module - "$VERSION" <<'JS'
 import fs from 'node:fs';
 const path='safari/Uzero.xcodeproj/project.xcproj';
 let text=fs.readFileSync(path,'utf8');
-text=text.replace(/"MARKETING_VERSION": "[^"]+"/g,`"MARKETING_VERSION": "${process.argv[2]}"`).replace(/"CURRENT_PROJECT_VERSION": "[^"]+"/g,'"CURRENT_PROJECT_VERSION": "1"');
+text=text.replace(/"MARKETING_VERSION": "[^"]+"/g,`"MARKETING_VERSION": "${process.argv[2]}"`);
 fs.writeFileSync(path,text);
 JS
 xcodebuild "${ARGS[@]}" build

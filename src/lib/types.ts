@@ -78,6 +78,8 @@ export interface ServiceInfo {
   name: string;
   /** Example landing URL used for "Open in account" shortcuts. */
   home: string;
+  /** The website remembers account switches across tabs, so Pin is unavailable. */
+  switchOnly?: boolean;
 }
 
 // ---- Real reorder wizard ----------------------------------------------------
