@@ -30,6 +30,8 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm i18n:check
+      - name: Test the Safari payment-link check
+        run: python3 -B scripts/tests/test_safari_payments.py
       - name: Build every browser
         run: |
           pnpm build

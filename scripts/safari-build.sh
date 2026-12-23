@@ -21,7 +21,10 @@ esac
 VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")"
 ARGS=(-project safari/Uzero.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" -sdk "$SDK" -destination "$DEST" -derivedDataPath ".output/xcode-$PLATFORM" "MARKETING_VERSION=$VERSION")
 if $SIGN; then ARGS+=(DEVELOPMENT_TEAM=N358LNAWS2 CODE_SIGN_STYLE=Automatic); else ARGS+=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO); fi
-if $DRY; then printf '%s\n' "xcodebuild ${ARGS[*]} build"; exit 0; fi
+PRODUCTS=".output/xcode-$PLATFORM/Build/Products/$CONFIG"
+if [ "$PLATFORM" != macos ]; then PRODUCTS="$PRODUCTS-$SDK"; fi
+APP="$PRODUCTS/Uzero.app"
+if $DRY; then printf '%s\n' "xcodebuild ${ARGS[*]} build" "python3 scripts/safari_payments.py bundle $PLATFORM $APP"; exit 0; fi
 node_modules/.bin/wxt build -b safari --mv3
 # Only this generated resource tree is synchronized. Remove stale build assets.
 RES='safari/Shared (Extension)/Resources'
@@ -36,4 +39,5 @@ text=text.replace(/"MARKETING_VERSION": "[^"]+"/g,`"MARKETING_VERSION": "${proce
 fs.writeFileSync(path,text);
 JS
 xcodebuild "${ARGS[@]}" build
+python3 scripts/safari_payments.py bundle "$PLATFORM" "$APP"
 echo "Built locally: .output/xcode-$PLATFORM/Build/Products/ (signing requested: $SIGN)"
