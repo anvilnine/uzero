@@ -1,0 +1,12 @@
+{
+  "store.web.summary": "Chrome Web Store summary, Firefox Add-ons summary and Edge short description. Max 132 characters.",
+  "store.web.description": "Full store description for Chrome, Edge and Firefox. Plain text. Keep the line breaks, the bullet characters and the ALL CAPS section headings (translate the headings, keep them in capitals where the script has capitals). {shortcutsHelp} is replaced by one sentence telling where to change shortcuts. Never list Google product names as a long run: Chrome rejects that as keyword spam.",
+  "store.web.shortcutsChrome": "Sentence inserted into the description for Chrome. Keep the chrome:// address exactly.",
+  "store.web.shortcutsEdge": "Sentence inserted into the description for Edge. Keep the edge:// address exactly.",
+  "store.web.shortcutsFirefox": "Sentence inserted into the description for Firefox. Keep about:addons exactly. Gear and Manage Extension Shortcuts are Firefox menu items: use the names Firefox shows in this language.",
+  "store.appStore.subtitle": "App Store subtitle. Max 30 characters including spaces. Apple rejects trademarks of other companies in the app name, but Google may appear here.",
+  "store.appStore.keywords": "App Store keywords. Comma separated, no spaces after commas, max 100 characters. Translate into search terms people in this language would type. Keep gmail and safari.",
+  "store.appStore.description": "App Store description for the Safari app on Mac, iPhone and iPad. Plain text, keep the line breaks and the ALL CAPS headings. Never mention tips, donations, prices or other stores.",
+  "store.aiNotice": "Last line of every non-English store listing.",
+  "store.releaseNotes": "What's new text for this version in every store. Max 500 characters."
+}

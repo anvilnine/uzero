@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero : compte par défaut et ordre sur Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Choisissez votre compte Google par défaut. Ouvrez Gmail, Drive et Agenda dans le bon compte ou réorganisez vraiment /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Choisissez votre compte Google par défaut et l'ordre de vos comptes Google connectés."
+  },
+  "guideFrameTitle": {
+    "message": "Guide de réorganisation Uzero"
+  },
+  "switchCommand1": {
+    "message": "Basculer cet onglet vers le compte n° 1 dans votre ordre"
+  },
+  "switchCommand2": {
+    "message": "Basculer cet onglet vers le compte n° 2 dans votre ordre"
+  },
+  "switchCommand3": {
+    "message": "Basculer cet onglet vers le compte n° 3 dans votre ordre"
+  },
+  "switchCommand4": {
+    "message": "Basculer cet onglet vers le compte n° 4 dans votre ordre"
+  }
+}

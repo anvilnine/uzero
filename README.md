@@ -50,6 +50,7 @@ Google numbers your accounts by the order you signed in. Your work account is `/
 - **Switch this tab.** Move the current Gmail, Drive, Docs or Calendar tab to another account in one click, or with <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd>.
 - **Reorder for real.** A guide signs you out, then helps you sign back in, one account at a time. Google's own numbers then match your order.
 - **Password-manager friendly.** Each step shows the email to use, with a Copy button, in case your password manager fills in a different one.
+- **15 languages.** English plus 14 AI-generated translations made with Google Gemini models. Pick one in Settings or follow your browser, and report a line that reads wrong from there.
 - **Light and dark.** A calm, Google-style look that follows your system theme.
 - **Light on your browser.** Chrome, Edge and Firefox add nothing to the pages you visit. Safari uses an existing normal Google tab to read accounts and offers an optional sign-in overlay during a reorder. It reads your account list when you open it or sign in, and every 15 minutes only while Pin is on.
 
@@ -214,8 +215,10 @@ Built with [WXT](https://wxt.dev), [Svelte 5](https://svelte.dev) and TypeScript
 | Store zips | `pnpm zip` / `pnpm zip:edge` / `pnpm zip:firefox` |
 | Tests | `pnpm test` |
 | Type checks | `pnpm typecheck` and `pnpm check` |
+| String table checks | `pnpm i18n:check` ([docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)) |
 
 ```
+i18n/         every user-facing string, one file per language (docs/TRANSLATIONS.md)
 src/
   lib/          logic: accounts, link rules, URL rewrites, reorder state machine
   entrypoints/  background, popup, options, reorder page, side panel

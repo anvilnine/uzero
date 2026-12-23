@@ -1,18 +1,24 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getApi, type Api } from '../../lib/api';
-  import { SAFARI_PRIVATE_LIMITATION, safariPinFeedback } from '../../lib/safariPin';
+  import { safariPinFeedback, safariPrivateLimitation } from '../../lib/safariPin';
   import { pinEmail } from '../../lib/accounts';
   import type { AppState, LabelColor, Prefs, ServiceInfo } from '../../lib/types';
+  import { isCustomColor, isPresetColor } from '../../lib/labels';
   import Avatar from '../../ui/Avatar.svelte';
+  import ColorPicker from '../../ui/ColorPicker.svelte';
   import Toggle from '../../ui/Toggle.svelte';
   import SiteLinks from '../../ui/SiteLinks.svelte';
-  import { COLOR_NAMES, LABEL_COLORS, LABEL_MAX, cleanLabel, lineup, toneOf } from '../../ui/model';
-  import { errorText } from '../../ui/nav';
+  import ShortcutCard from '../../ui/ShortcutCard.svelte';
+  import { COLOR_NAMES, LABEL_COLORS, LABEL_MAX, cleanLabel, lineup, toneOf, toneStyle } from '../../ui/model';
+  import { errorText, pinErrorText } from '../../ui/nav';
+  import { filterPinServices } from '../../ui/pinSearch';
+  import { currentLanguage, formatNumber, t } from '../../lib/i18n';
   import { exportPrefs, parsePrefs } from '../../ui/prefsFile';
   import { FEATURE_REQUEST_URL, formLink, pageContext } from '../../lib/feedback';
   import { FEEDBACK_URL, REVIEW_URLS, STORE_NAMES, detectStore, loadAsk, rate, route, saveAsk, type AskState } from '../../lib/ask';
   import Stars from '../../ui/Stars.svelte';
+  import LanguageCard from '../../ui/LanguageCard.svelte';
 
   // No stars in Safari: Apple wants apps to use its own review prompt.
   const safariBuild = import.meta.env.BROWSER === 'safari';
@@ -34,19 +40,24 @@
   let api: Api | null = null;
   let app = $state<AppState | null>(null);
   let services = $state<ServiceInfo[]>([]);
+  let pinQuery = $state('');
   let loadError = $state<string | null>(null);
   let pinVerified = $state(true);
+  let savingPin = $state(false);
+  let pinSaveError = $state('');
   let notice = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
   let fileInput = $state<HTMLInputElement | null>(null);
   const labelTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** What's typed in a label field that has focus. Shown instead of the saved (trimmed) label. */
   let drafts = $state<Record<string, string>>({});
   let stats = $state<Stats>({ ...EMPTY_STATS });
-  const locale = typeof navigator === 'undefined' ? undefined : navigator.language;
+  const locale = currentLanguage();
   const statList = $derived(statRows(stats, locale));
 
   const pinAttention = $derived(import.meta.env.BROWSER === 'safari' && (!pinVerified || app?.pinError !== null)
     ? safariPinFeedback(app?.prefs.pinEnabled ?? false, app?.pinError, pinVerified) : null);
+  const pinServices = $derived(app ? filterPinServices(services, app.prefs, app.accounts, pinQuery) : []);
+  const noPinMatches = $derived(pinQuery.trim().length > 0 && pinServices.length === 0);
   const rows = $derived(app ? lineup(app) : []);
   const active = $derived(rows.filter((r) => !r.inactive));
   // Same rule as the pin redirects: the first signed-in account in your order.
@@ -77,14 +88,14 @@
   });
 
   async function resetStats() {
-    if (!confirm('Set your numbers back to zero?')) return;
+    if (!confirm(t('options.resetStatsConfirm'))) return;
     stats = { ...EMPTY_STATS };
     await saveStats(stats);
   }
 
-  async function save(patch: Partial<Prefs>) {
-    if (!app || !api) return;
-    app = { ...app, prefs: { ...app.prefs, ...patch } };
+  async function save(patch: Partial<Prefs>, optimistic = true): Promise<boolean> {
+    if (!app || !api) return false;
+    if (optimistic) app = { ...app, prefs: { ...app.prefs, ...patch } };
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
     try {
       await api.send({ type: 'savePrefs', patch });
@@ -92,9 +103,23 @@
         app = await api.send({ type: 'getState' });
         pinVerified = true;
       }
+      return true;
     } catch (e) {
       if (import.meta.env.BROWSER === 'safari') pinVerified = false;
-      notice = { kind: 'error', text: errorText(e) };
+      const text = errorText(e);
+      if ('pinEnabled' in patch) pinSaveError = text;
+      else notice = { kind: 'error', text };
+      return false;
+    }
+  }
+
+  async function togglePin(enabled: boolean) {
+    savingPin = true;
+    pinSaveError = '';
+    try {
+      await save({ pinEnabled: enabled }, false);
+    } finally {
+      savingPin = false;
     }
   }
 
@@ -153,7 +178,7 @@
     a.download = `uzero-settings-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notice = { kind: 'ok', text: 'Settings exported.' };
+    notice = { kind: 'ok', text: t('backup.exported') };
   }
 
   async function onFile(e: Event) {
@@ -162,7 +187,7 @@
     input.value = '';
     if (!file) return;
     if (file.size > 200_000) {
-      notice = { kind: 'error', text: 'That file is too large to be a Uzero backup.' };
+      notice = { kind: 'error', text: t('backup.tooLarge') };
       return;
     }
     const res = parsePrefs(await file.text());
@@ -172,19 +197,15 @@
     }
     // Importing never turns Pin on (or off): that stays the user's call on this computer.
     const { pinEnabled: _keep, ...imported } = res.prefs;
-    await save(imported);
-    const n = res.prefs.order.length;
-    notice = {
-      kind: 'ok',
-      text:
-        `Imported settings for ${n} ${n === 1 ? 'account' : 'accounts'}.` +
-        (res.skipped ? ` Skipped ${res.skipped} invalid ${res.skipped === 1 ? 'entry' : 'entries'}.` : ''),
-    };
+    if (!(await save(imported, false))) return;
+    const done = t('backup.imported', { count: res.prefs.order.length });
+    // Two whole sentences, each translated on its own.
+    notice = { kind: 'ok', text: res.skipped ? `${done} ${t('backup.skipped', { count: res.skipped })}` : done };
   }
 
   function short(email: string) {
     const r = rows.find((x) => x.email === email);
-    return r?.meta.label ? `${r.meta.label} (${email})` : email;
+    return r?.meta.label ? t('options.labelWithEmail', { label: r.meta.label, email }) : email;
   }
 </script>
 
@@ -194,72 +215,85 @@
 </header>
 
 <main class="page">
-  <h1>Settings</h1>
+  <h1>{t('options.title')}</h1>
 
   {#if import.meta.env.BROWSER === 'safari'}
-    <aside class="card pad small" aria-label="Safari limitation">
-      <p>{SAFARI_PRIVATE_LIMITATION}</p>
-      {#if app?.pinError}<p class="error" role="status">{app.pinError}</p>{/if}
+    <aside class="card pad small" aria-label={t('safari.limitationLabel')}>
+      <p>{safariPrivateLimitation()}</p>
+      {#if app?.pinError}<p class="error" role="status">{pinErrorText(app.pinError, app.pinErrorParams)}</p>{/if}
     </aside>
   {/if}
 
+  <LanguageCard where="Settings" />
+
   {#if loadError}
     <div class="card pad" role="alert">
-      <p class="error">Couldn’t load your settings. {loadError}</p>
+      <p class="error">{t('options.loadError', { detail: loadError })}</p>
     </div>
   {:else if !app}
-    <p class="muted center" aria-busy="true">Loading your accounts…</p>
+    <p class="muted center" aria-busy="true">{t('options.loading')}</p>
   {:else}
     <section class="card" aria-labelledby="h-accounts">
       <div class="card-head">
-        <h2 id="h-accounts">Accounts</h2>
-        <p>In your order. To reorder, use the Uzero button in your toolbar.</p>
+        <h2 id="h-accounts">{t('options.accountsHeading')}</h2>
+        <p>{t('options.accountsIntro')}</p>
       </div>
 
       {#if rows.length === 0}
-        <p class="pad muted">No Google accounts found. Sign in to Google, then come back.</p>
+        <p class="pad muted">{t('options.noAccounts')}</p>
       {:else}
         <ol class="accounts">
           {#each rows as r (r.email)}
+            {@const tone = toneOf(r)}
             <li class="acct" class:inactive={r.inactive}>
-              <span class="slot" aria-hidden="true">{r.slot}</span>
+              <span class="slot" aria-hidden="true">{formatNumber(r.slot)}</span>
               <Avatar
                 name={r.name}
                 email={r.email}
                 photo={r.account?.photo}
-                tone={toneOf(r)}
+                {tone}
                 dim={r.inactive}
               />
               <div class="who">
                 <span class="name">{r.name}</span>
-                <span class="email">{r.inactive ? `${r.email} · Signed out` : r.email}</span>
+                <span class="email">{r.inactive ? t('options.emailSignedOut', { email: r.email }) : r.email}</span>
               </div>
               <label class="label-field">
-                <span class="sr-only">Label for {r.email}</span>
+                <span class="sr-only">{t('options.labelFor', { email: r.email })}</span>
                 <input
                   class="field"
                   type="text"
                   value={drafts[r.email] ?? r.meta.label ?? ''}
                   maxlength={LABEL_MAX}
-                  placeholder="Add a label"
+                  placeholder={t('options.labelPlaceholder')}
                   oninput={(e) => onLabel(r.email, (e.currentTarget as HTMLInputElement).value)}
                   onblur={() => commitLabel(r.email)}
                 />
               </label>
-              <label class="color-field tone-{toneOf(r)}">
-                <span class="sr-only">Color for {r.email}</span>
-                <span class="dot" aria-hidden="true"></span>
-                <select
-                  class="field"
-                  value={toneOf(r)}
-                  onchange={(e) =>
-                    setMeta(r.email, { color: (e.currentTarget as HTMLSelectElement).value as LabelColor })}
-                >
-                  {#each LABEL_COLORS as c (c)}
-                    <option value={c}>{COLOR_NAMES[c]}</option>
-                  {/each}
-                </select>
-              </label>
+              <div class="color-field" style:--tone={toneStyle(tone)}>
+                <label>
+                  <span class="sr-only">{t('options.colorFor', { email: r.email })}</span>
+                  <span class="dot" aria-hidden="true"></span>
+                  <select
+                    class="field"
+                    value={tone}
+                    onchange={(e) => {
+                      const color = e.currentTarget.value;
+                      if (isPresetColor(color)) setMeta(r.email, { color });
+                    }}
+                  >
+                    {#if isCustomColor(tone)}<option value={tone} disabled>{t('colors.custom')}</option>{/if}
+                    {#each LABEL_COLORS as c (c)}
+                      <option value={c}>{COLOR_NAMES[c]}</option>
+                    {/each}
+                  </select>
+                </label>
+                <ColorPicker
+                  value={tone}
+                  label={t('options.customColorFor', { email: r.email })}
+                  onchange={(color) => setMeta(r.email, { color })}
+                />
+              </div>
             </li>
           {/each}
         </ol>
@@ -268,39 +302,47 @@
 
     <section class="card" aria-labelledby="h-pin">
       <div class="card-head">
-        <h2 id="h-pin">Pin</h2>
+        <h2 id="h-pin">{t('options.pinHeading')}</h2>
         <p>
-          When a Google link doesn’t name an account, open it as your default account{first
-            ? `, ${short(first.email)}`
-            : ''}, or as the account you choose for that app.
+          {first ? t('options.pinIntroWithDefault', { account: short(first.email) }) : t('options.pinIntro')}
         </p>
       </div>
 
       <div class="pin-row">
         <div>
-          <span class="strong" id="pin-l">Pin default account</span>
+          <span class="strong" id="pin-l">{t('options.pinDefault')}</span>
           <span class="muted small" id="pin-d">
-            {pinAttention ?? (app.prefs.pinEnabled ? 'On for the apps turned on below.' : 'Off. Google picks the account.')}
+            {pinAttention ?? (app.prefs.pinEnabled ? t('options.pinOnHint') : t('options.pinOffHint'))}
           </span>
+          <span class="error small" id="pin-save-error" role="status">{pinSaveError}</span>
         </div>
         <Toggle
           checked={app.prefs.pinEnabled}
-          label="Pin default account"
-          describedby="pin-d"
-          onchange={(v) => save({ pinEnabled: v })}
+          disabled={savingPin}
+          label={t('options.pinDefault')}
+          describedby="pin-d pin-save-error"
+          onchange={togglePin}
         />
       </div>
 
-      <table class="services" class:off={!app.prefs.pinEnabled}>
+      <div class="pin-search">
+        <label class="small">
+          {t('options.pinSearch')}
+          <input class="field" type="search" bind:value={pinQuery} autocomplete="off" spellcheck={false} />
+        </label>
+        <p class="pin-search-status muted small" role="status">{noPinMatches ? t('options.pinSearchEmpty') : ''}</p>
+      </div>
+
+      <table class="services" class:off={!app.prefs.pinEnabled} hidden={noPinMatches}>
         <thead>
           <tr>
-            <th scope="col">App</th>
-            <th scope="col">Opens as</th>
-            <th scope="col" class="r">Pin</th>
+            <th scope="col">{t('options.colApp')}</th>
+            <th scope="col">{t('options.colOpensAs')}</th>
+            <th scope="col" class="r">{t('options.colPin')}</th>
           </tr>
         </thead>
         <tbody>
-          {#each services.filter((service) => !service.switchOnly) as s (s.id)}
+          {#each pinServices as s (s.id)}
             {@const on = !app.prefs.disabledServices.includes(s.id)}
             {@const picked = app.prefs.serviceDefaults[s.id]}
             <tr class:disabled={!on}>
@@ -308,22 +350,22 @@
               <td>
                 <select
                   class="field"
-                  aria-label="{s.name} opens as"
+                  aria-label={t('options.serviceOpensAs', { service: s.name })}
                   value={app.prefs.serviceDefaults[s.id] ?? ''}
                   disabled={!on}
                   onchange={(e) => setServiceDefault(s.id, (e.currentTarget as HTMLSelectElement).value)}
                 >
-                  <option value="">Default{first ? ` (${first.meta.label ?? first.email})` : ''}</option>
+                  <option value="">{first ? t('options.defaultOptionWith', { account: first.meta.label ?? first.email }) : t('options.defaultOption')}</option>
                   {#each active as r (r.email)}
-                    <option value={r.email}>{r.meta.label ? `${r.meta.label}: ${r.email}` : r.email}</option>
+                    <option value={r.email}>{r.meta.label ? t('options.accountOption', { label: r.meta.label, email: r.email }) : r.email}</option>
                   {/each}
                   {#if picked && !active.some((r) => r.email === picked)}
-                    <option value={picked}>{picked} (signed out, opens as default)</option>
+                    <option value={picked}>{t('options.signedOutOption', { email: picked })}</option>
                   {/if}
                 </select>
               </td>
               <td class="r">
-                <Toggle checked={on} label="Pin {s.name}" onchange={(v) => toggleService(s.id, v)} />
+                <Toggle checked={on} label={t('options.pinService', { service: s.name })} onchange={(v) => toggleService(s.id, v)} />
               </td>
             </tr>
           {/each}
@@ -334,28 +376,30 @@
     {#if import.meta.env.BROWSER === 'safari'}
       <section class="card" aria-labelledby="h-guide">
         <div class="card-head">
-          <h2 id="h-guide">Reorder guide</h2>
-          <p>Choose where Safari shows the steps while you sign in to Google.</p>
+          <h2 id="h-guide">{t('safari.guideHeading')}</h2>
+          <p>{t('safari.guideIntro')}</p>
         </div>
         <div class="pad">
           <label>
-            Guide location
+            {t('safari.guideLocation')}
             <select
               value={app.prefs.safariGuideMode}
               onchange={(e) => void save({ safariGuideMode: e.currentTarget.value === 'overlay' ? 'overlay' : 'window' })}
             >
-              <option value="window">Guide window</option>
-              <option value="overlay">Sign-in overlay</option>
+              <option value="window">{t('safari.guideWindow')}</option>
+              <option value="overlay">{t('safari.guideOverlay')}</option>
             </select>
           </label>
         </div>
       </section>
     {/if}
 
+    <ShortcutCard />
+
     <section class="card stats" aria-labelledby="h-stats">
       <div class="card-head">
-        <h2 id="h-stats">Your numbers</h2>
-        <p>Uzero counts these on this computer and never sends them anywhere.</p>
+        <h2 id="h-stats">{t('options.statsHeading')}</h2>
+        <p>{t('options.statsIntro')}</p>
       </div>
       {#if statList.length}
         <dl>
@@ -367,22 +411,22 @@
           {/each}
         </dl>
         <div class="actions">
-          <button type="button" class="btn btn-text" onclick={resetStats}>Reset numbers</button>
+          <button type="button" class="btn btn-text" onclick={resetStats}>{t('options.statsReset')}</button>
         </div>
       {:else}
-        <p class="pad muted empty">Nothing yet. Once Pin opens a link or you switch a tab, the count starts here.</p>
+        <p class="pad muted empty">{t('options.statsEmpty')}</p>
       {/if}
     </section>
 
     <section class="card" aria-labelledby="h-backup">
       <div class="card-head">
-        <h2 id="h-backup">Backup</h2>
-        <p>Save your order, labels and Pin choices to a file, or load them on another computer.</p>
+        <h2 id="h-backup">{t('backup.heading')}</h2>
+        <p>{t('backup.intro')}</p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-outlined" onclick={download}>Export settings</button>
+        <button type="button" class="btn btn-outlined" onclick={download}>{t('backup.export')}</button>
         <button type="button" class="btn btn-outlined" onclick={() => fileInput?.click()}>
-          Import settings
+          {t('backup.import')}
         </button>
         <input
           bind:this={fileInput}
@@ -401,60 +445,53 @@
 
     <section class="card" aria-labelledby="h-feedback">
       <div class="card-head">
-        <h2 id="h-feedback">Feedback</h2>
-        <p>{stars && !safariBuild ? `You gave Uzero ${stars} of 5.` : 'How is Uzero working for you?'}</p>
+        <h2 id="h-feedback">{t('options.feedbackHeading')}</h2>
+        <p>{stars && !safariBuild ? t('options.feedbackRated', { stars }) : t('options.feedbackAsk')}</p>
       </div>
       {#if !safariBuild}
         <div class="rate">
-          <Stars value={stars} label="Rate Uzero" onpick={pickStars} />
+          <Stars value={stars} label={t('options.rateUzero')} onpick={pickStars} />
         </div>
       {/if}
       <div class="actions">
         {#if path === 'review' && reviewUrl}
-          <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">Write a review</a>
-          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">Send feedback</a>
+          <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">{t('options.writeReview')}</a>
+          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
         {:else if path === 'feedback'}
-          <a class="btn btn-filled" href={feedbackUrl} target="_blank" rel="noreferrer">Send feedback</a>
+          <a class="btn btn-filled" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
         {:else}
-          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">Send feedback</a>
+          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
         {/if}
         {#if featureUrl}
-          <a class="btn btn-outlined" href={featureUrl} target="_blank" rel="noreferrer">Suggest a feature</a>
+          <a class="btn btn-outlined" href={featureUrl} target="_blank" rel="noreferrer">{t('options.suggestFeature')}</a>
         {/if}
       </div>
     </section>
 
     <section class="card how" aria-labelledby="h-how">
       <div class="card-head">
-        <h2 id="h-how">How it works</h2>
+        <h2 id="h-how">{t('options.howHeading')}</h2>
       </div>
       <dl>
         <div>
-          <dt>Your order</dt>
-          <dd>Drag accounts in the toolbar popup. The first one is your default.</dd>
+          <dt>{t('options.howOrderTerm')}</dt>
+          <dd>{t('options.howOrder')}</dd>
         </div>
         <div>
-          <dt>Switch a tab</dt>
-          <dd>
-            Click an account in the popup to reopen the Google page you’re on as that account.
-            Alt+1 to Alt+4 switch to your first four.
-          </dd>
+          <dt>{t('options.howSwitchTerm')}</dt>
+          <dd>{t('options.howSwitch')}</dd>
         </div>
         <div>
-          <dt>Pin</dt>
-          <dd>Links that don’t name an account open as your default. You stay signed in to everything.</dd>
+          <dt>{t('options.howPinTerm')}</dt>
+          <dd>{t('options.howPin')}</dd>
         </div>
         <div>
-          <dt>Reorder in Google</dt>
-          <dd>
-            Google numbers accounts in the order you signed in (/u/0, /u/1…). Reorder signs you out of
-            all of them, then guides you through signing back in, in your order. You type every
-            password yourself.
-          </dd>
+          <dt>{t('options.howReorderTerm')}</dt>
+          <dd>{t('options.howReorder', { first: '/u/0', second: '/u/1' })}</dd>
         </div>
         <div>
-          <dt>Privacy</dt>
-          <dd>Your order, labels and settings are stored in this browser only.</dd>
+          <dt>{t('options.howPrivacyTerm')}</dt>
+          <dd>{t('options.howPrivacy')}</dd>
         </div>
       </dl>
     </section>
@@ -537,7 +574,7 @@
   }
   .acct {
     display: grid;
-    grid-template-columns: 16px 32px minmax(0, 1fr) 160px 132px;
+    grid-template-columns: 16px 32px minmax(0, 1fr) 160px 184px;
     align-items: center;
     gap: 16px;
     min-height: 64px;
@@ -573,6 +610,12 @@
     font-weight: 400;
   }
   .color-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .color-field label {
     position: relative;
     display: block;
   }
@@ -601,6 +644,20 @@
   }
   .strong {
     font-weight: 500;
+  }
+
+  .pin-search {
+    padding: 4px 24px 12px;
+  }
+  .pin-search > label {
+    display: grid;
+    gap: 4px;
+  }
+  .pin-search-status {
+    margin: 0;
+  }
+  .pin-search-status:not(:empty) {
+    margin-top: 12px;
   }
 
   .services {
@@ -674,7 +731,7 @@
     color: var(--error);
   }
 
-  /* Your numbers -------------------------------------------------------- */
+  /* Activity ------------------------------------------------------------ */
   .stats dl {
     margin: 0;
   }
@@ -731,6 +788,7 @@
     }
     .card-head,
     .pin-row,
+    .pin-search,
     .how dl > div,
     .stats dl > div {
       padding-left: 16px;

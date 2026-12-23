@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: výchozí účet a pořadí pro Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Vyberte výchozí účet Google. Otevírejte odkazy na Gmail, Disk a Kalendář ve správném účtu nebo opravdu přeuspořádejte /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Vyberte si výchozí účet Google a pořadí přihlášených účtů Google."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero: průvodce přeuspořádáním"
+  },
+  "switchCommand1": {
+    "message": "Přepnout tuto kartu na 1. účet ve vašem pořadí"
+  },
+  "switchCommand2": {
+    "message": "Přepnout tuto kartu na 2. účet ve vašem pořadí"
+  },
+  "switchCommand3": {
+    "message": "Přepnout tuto kartu na 3. účet ve vašem pořadí"
+  },
+  "switchCommand4": {
+    "message": "Přepnout tuto kartu na 4. účet ve vašem pořadí"
+  }
+}

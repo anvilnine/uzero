@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { LabelColor } from '../lib/types';
+  import type { LabelColor, PresetColor } from '../lib/types';
+  import { isPresetColor } from '../lib/labels';
   import { COLOR_NAMES, LABEL_COLORS } from './model';
 
   let {
@@ -9,14 +10,17 @@
     legend,
   }: {
     value: LabelColor;
-    onchange: (c: LabelColor) => void;
+    onchange: (c: PresetColor) => void;
     /** Radio group name, unique per account. */
     name: string;
     legend: string;
   } = $props();
 
+  const tabStop = $derived(isPresetColor(value) ? value : LABEL_COLORS[0]);
+
   function onkey(e: KeyboardEvent) {
-    const i = LABEL_COLORS.indexOf(value);
+    const focused = (e.target as HTMLElement).dataset.color;
+    const i = LABEL_COLORS.findIndex((c) => c === (focused ?? tabStop));
     let next = i;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % LABEL_COLORS.length;
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
@@ -40,7 +44,7 @@
       aria-checked={value === c}
       aria-label={COLOR_NAMES[c]}
       title={COLOR_NAMES[c]}
-      tabindex={value === c ? 0 : -1}
+      tabindex={tabStop === c ? 0 : -1}
       name={name}
       onclick={() => onchange(c)}
     ></button>

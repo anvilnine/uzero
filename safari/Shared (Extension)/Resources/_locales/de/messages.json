@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: Standardkonto & Reihenfolge für Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Wähle dein Google-Standardkonto. Öffne Links zu Gmail, Drive und Kalender im richtigen Konto oder ordne /u/0, /u/1 wirklich neu."
+  },
+  "extDescriptionSafari": {
+    "message": "Wähle dein Google-Standardkonto und die Reihenfolge deiner angemeldeten Google-Konten."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero-Anleitung zum Neuordnen"
+  },
+  "switchCommand1": {
+    "message": "In diesem Tab zu Konto #1 in deiner Reihenfolge wechseln"
+  },
+  "switchCommand2": {
+    "message": "In diesem Tab zu Konto #2 in deiner Reihenfolge wechseln"
+  },
+  "switchCommand3": {
+    "message": "In diesem Tab zu Konto #3 in deiner Reihenfolge wechseln"
+  },
+  "switchCommand4": {
+    "message": "In diesem Tab zu Konto #4 in deiner Reihenfolge wechseln"
+  }
+}

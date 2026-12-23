@@ -1,16 +1,29 @@
 // Account label rules: pure, storage-free, shared by the background (store.ts) and the UI.
-import type { LabelColor } from './types';
+import type { CustomColor, LabelColor, PresetColor } from './types';
 
 export const LABEL_MAX = 24;
 
 /** Label colors, in the order the UI offers them. */
-export const LABEL_COLORS: readonly LabelColor[] = [
+export const LABEL_COLORS: readonly PresetColor[] = [
   'slate', 'red', 'orange', 'amber', 'green', 'teal', 'blue', 'violet', 'pink',
 ];
 const COLORS: ReadonlySet<string> = new Set(LABEL_COLORS);
 
-export function isLabelColor(v: unknown): v is LabelColor {
+export function isPresetColor(v: unknown): v is PresetColor {
   return typeof v === 'string' && COLORS.has(v);
+}
+
+export function isCustomColor(v: unknown): v is CustomColor {
+  return typeof v === 'string' && v.length === 7 && /^#[0-9a-f]{6}$/i.test(v);
+}
+
+export function isLabelColor(v: unknown): v is LabelColor {
+  return isPresetColor(v) || isCustomColor(v);
+}
+
+export function sanitizeLabelColor(v: unknown): LabelColor | undefined {
+  if (isPresetColor(v)) return v;
+  if (isCustomColor(v)) return v.toLowerCase() as CustomColor;
 }
 
 // Control chars plus zero-width and bidi overrides (they can spoof how a label reads).

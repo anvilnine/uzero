@@ -1,14 +1,16 @@
 // Safari presentation only. Wizard state and Google navigation remain background-owned.
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
-import type { SafariGuideMode, WizardState } from './types';
+import { manifestMessage } from './i18nCore';
+import { KeyedError, type SafariGuideMode, type WizardState } from './types';
 import { inProgress, lastActivity, WIZARD_TTL_MS } from './wizard';
 
 export const GUIDE_AUTHORIZE = 'safariGuideAuthorize';
 export const GUIDE_REMOVE = 'safariGuideRemove';
+/** Gives the injected overlay its frame title, in the user's language. Text only, no account data. */
+export const GUIDE_TITLE = 'safariGuideTitle';
 export const overlayUrl = () => browser.runtime.getURL('/reorder.html') + '?guide=overlay';
 const windowUrl = () => browser.runtime.getURL('/reorder.html') + '?guide=window';
-const WINDOW_UNAVAILABLE = 'Safari could not open a guide window. Open Uzero options and choose Sign-in overlay, then reopen the reorder.';
 
 export function guideRunning(w: WizardState | null): boolean {
   return !!w && inProgress(w) && w.errorKind !== 'expired' && w.errorKind !== 'tab-closed'
@@ -147,6 +149,11 @@ export function showSafariGuide(mode: SafariGuideMode, wizard: WizardState | nul
       const tab = await normalTab(wizard.tabId);
       if (tab?.id !== undefined && isAccountsPage(tab.url) && (!tab.pendingUrl || isAccountsPage(tab.pendingUrl))) {
         await browser.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, files: ['/content-scripts/safari-guide.js' as Extract<PublicPath, `${string}.js`>] });
+        // The content script loads no strings of its own (it would bundle every language), so the
+        // title comes from here. Reading the language each time picks up a change.
+        // The background must not import the string tables (see i18nCore.ts).
+        const title = await manifestMessage('guideFrameTitle');
+        await browser.tabs.sendMessage(tab.id, { type: GUIDE_TITLE, title }, { frameId: 0 }).catch(() => undefined);
       }
       return undefined;
     }
@@ -172,7 +179,7 @@ export function showSafariGuide(mode: SafariGuideMode, wizard: WizardState | nul
     const created = win?.tabs?.[0];
     if (win?.incognito !== false || !id(win.id) || created?.id === undefined || !id(created.id)) {
       await restorePlacement();
-      throw new Error(WINDOW_UNAVAILABLE);
+      throw new KeyedError('guide.windowUnavailable');
     }
     pageTabId = created.id;
     owned = { version: 1, tabId: pageTabId, windowId: win.id, url: windowUrl(), incognito: false };

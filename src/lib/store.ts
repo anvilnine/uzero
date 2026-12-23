@@ -11,10 +11,11 @@ import {
   type AccountMeta,
   type FetchStatus,
   type Prefs,
+  type StoredMessage,
   type WizardState,
 } from './types';
 import { MAX_ACCOUNTS, normalizeEmail, sanitizeEmails } from './accounts';
-import { isLabelColor, sanitizeLabel } from './labels';
+import { sanitizeLabel, sanitizeLabelColor } from './labels';
 import { SERVICE_IDS } from './services';
 
 const storedPrefsItem = storage.defineItem<Prefs>(KEY_PREFS, { fallback: DEFAULT_PREFS });
@@ -26,7 +27,8 @@ export const prefsItem = {
   },
 };
 export const accountsItem = storage.defineItem<Account[]>(KEY_ACCOUNTS, { fallback: [] });
-export const pinErrorItem = storage.defineItem<string | null>('session:pinError', { fallback: null });
+/** A StoredMessage. A plain string is English saved by an older version. */
+export const pinErrorItem = storage.defineItem<StoredMessage | string | null>('session:pinError', { fallback: null });
 export const statusItem = storage.defineItem<FetchStatus>(KEY_STATUS, { fallback: { kind: 'idle' } });
 export const wizardItem = storage.defineItem<WizardState | null>(KEY_WIZARD, { fallback: null });
 export const loopPausesItem = storage.defineItem<Record<string, number>>(KEY_LOOP_PAUSES, { fallback: {} });
@@ -44,7 +46,8 @@ function sanitizeMeta(input: unknown): Record<string, AccountMeta> {
     const meta: AccountMeta = {};
     const label = sanitizeLabel(raw.label);
     if (label) meta.label = label;
-    if (isLabelColor(raw.color)) meta.color = raw.color;
+    const color = sanitizeLabelColor(raw.color);
+    if (color) meta.color = color;
     if (meta.label || meta.color) out[email] = meta;
   }
   return out;

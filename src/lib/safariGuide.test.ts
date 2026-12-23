@@ -13,9 +13,11 @@ beforeEach(async () => {
   vi.spyOn(fakeBrowser.windows, 'get').mockResolvedValue({ id: 1, incognito: false, type: 'normal', left: 100, top: 50, width: 1000, height: 800 } as any);
   vi.spyOn(fakeBrowser.windows, 'getAll').mockResolvedValue([{ id: 1, incognito: false, type: 'normal' }] as any);
   vi.spyOn(fakeBrowser.windows, 'update').mockResolvedValue({} as any);
+  // The frame title comes from the shipped _locales/en/messages.json.
+  vi.stubGlobal('fetch', vi.fn(async () => ({ json: async () => ({ guideFrameTitle: { message: 'Uzero reorder guide' } }) })));
   guide = await import('./safariGuide');
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 it('authorizes only current normal accounts top frame and exact extension overlay frame', async () => {
   expect(await guide.authorizeSafariGuide(own as any, 'overlay', active())).toBe(true);
   const frame = { ...own, frameId: 2, url: fakeBrowser.runtime.getURL('/reorder.html') + '?guide=overlay' };
@@ -50,7 +52,11 @@ it('opens a deduplicated normal popup only on user launch, positioned beside nor
 it('discloses unsupported popup APIs instead of silently opening a tab', async () => {
   vi.spyOn(fakeBrowser.windows, 'create').mockRejectedValue(new Error('unsupported'));
   const tabs = vi.spyOn(fakeBrowser.tabs, 'create');
-  await expect(guide.showSafariGuide('window', active(), true)).rejects.toThrow(/choose.*overlay/i);
+  // A KeyedError: the page that asked shows it in the user's language.
+  const err = await guide.showSafariGuide('window', active(), true).catch((e: unknown) => e);
+  expect(err).toMatchObject({ name: 'KeyedError', message: 'guide.windowUnavailable' });
+  const { t } = await import('./i18n');
+  expect(t('guide.windowUnavailable')).toMatch(/choose.*overlay/i);
   expect(tabs).not.toHaveBeenCalled();
 });
 it('injects only in the verified current accounts tab and removes the overlay on teardown', async () => {
@@ -58,6 +64,8 @@ it('injects only in the verified current accounts tab and removes the overlay on
   const remove = vi.spyOn(fakeBrowser.tabs, 'sendMessage').mockResolvedValue(undefined);
   await guide.showSafariGuide('overlay', active());
   expect(inject).toHaveBeenCalledWith({ target: { tabId: 10, frameIds: [0] }, files: ['/content-scripts/safari-guide.js'] });
+  // The overlay gets its frame title from here; the content script bundles no strings.
+  expect(remove).toHaveBeenCalledWith(10, { type: 'safariGuideTitle', title: 'Uzero reorder guide' }, { frameId: 0 });
   await guide.removeSafariGuide(active());
   expect(remove).toHaveBeenCalledWith(10, { type: 'safariGuideRemove' }, { frameId: 0 });
   inject.mockClear();

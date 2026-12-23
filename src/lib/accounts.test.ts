@@ -174,6 +174,9 @@ describe('fetchAccounts', () => {
 
   it('throws on HTTP errors', async () => {
     const fetchFn = vi.fn(async () => new Response('', { status: 403 }));
-    await expect(fetchAccounts(fetchFn as unknown as typeof fetch)).rejects.toThrow('403');
+    await expect(fetchAccounts(fetchFn as unknown as typeof fetch)).rejects.toMatchObject({
+      message: 'errors.googleAnswered',
+      params: { status: '403' },
+    });
   });
 });

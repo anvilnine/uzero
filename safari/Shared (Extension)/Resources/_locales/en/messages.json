@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero — default account & order for Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Choose your default Google account. Open Gmail, Drive and Calendar links in the right account, or truly reorder /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Choose your default Google account and the order of your signed-in Google accounts."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero reorder guide"
+  },
+  "switchCommand1": {
+    "message": "Switch this tab to account #1 in your order"
+  },
+  "switchCommand2": {
+    "message": "Switch this tab to account #2 in your order"
+  },
+  "switchCommand3": {
+    "message": "Switch this tab to account #3 in your order"
+  },
+  "switchCommand4": {
+    "message": "Switch this tab to account #4 in your order"
+  }
+}

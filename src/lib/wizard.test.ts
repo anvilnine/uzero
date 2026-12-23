@@ -69,8 +69,8 @@ describe('wizard reducer', () => {
     let s = signingIn();
     s = reduce(s, { type: 'accounts', accounts: signedIn('c@x.com') })!;
     expect(s.phase).toBe('error');
-    expect(s.error).toContain('c@x.com');
-    expect(s.error).toContain('b@x.com');
+    // Only the email that signed in instead is kept; the UI words the message.
+    expect(s.error).toBe('c@x.com');
     expect(s.completed).toEqual(['c@x.com']);
     s = reduce(s, { type: 'skip' })!;
     expect(s).toMatchObject({ phase: 'signing-in', current: 1, error: undefined });
@@ -152,7 +152,9 @@ describe('wizard reducer', () => {
     expect(s).toMatchObject({ phase: 'signing-in', current: 2 });
     const t = reduce({ ...s, completed: ['x@x.com', 'c@x.com'] }, { type: 'accounts', accounts: signedIn('x@x.com', 'c@x.com') })!;
     expect(t).toMatchObject({ phase: 'error', errorKind: 'out-of-order' });
-    expect(t.error).toContain('c@x.com');
+    // The UI shows where Google lists it from `completed`.
+    expect(t.completed.indexOf('c@x.com') + 1).toBe(2);
+    expect(t.error).toBeUndefined();
   });
 
   it('open never resets a reorder in progress', () => {

@@ -24,7 +24,33 @@ class ViewController: PlatformViewController, WKNavigationDelegate, WKScriptMess
         webView.loadFileURL(Bundle.main.url(forResource: "Main", withExtension: "html")!, allowingReadAccessTo: Bundle.main.resourceURL!)
     }
 
+    /// The app's languages, in order. Includes the per-app language chosen in system settings.
+    private func languagesScript(_ platform: String) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: Locale.preferredLanguages)) ?? Data("[]".utf8)
+        let list = String(data: data, encoding: .utf8) ?? "[]"
+        return "setLanguages(\(list), '\(platform)')"
+    }
+
+    /// Links in Main.html (the mistranslation report) open in the default browser, never in the app.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url, url.scheme == "https", navigationAction.navigationType == .linkActivated else {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+#if os(macOS)
+        NSWorkspace.shared.open(url)
+#else
+        UIApplication.shared.open(url)
+#endif
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+#if os(macOS)
+        webView.evaluateJavaScript(languagesScript("mac"))
+#else
+        webView.evaluateJavaScript(languagesScript("ios"))
+#endif
 #if os(iOS) && !targetEnvironment(macCatalyst)
         if #available(iOS 26.2, *) {
             webView.evaluateJavaScript("show('ios', null, true)")

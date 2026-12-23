@@ -1,4 +1,7 @@
 // Small navigation helpers that also work in the plain-browser design preview.
+import en from '../../i18n/en/app.json';
+import { t, type MessageKey } from '../lib/i18n';
+import type { FetchStatus, MessageParams } from '../lib/types';
 
 function ext(): typeof browser | null {
   return typeof browser !== 'undefined' && browser.runtime?.id ? browser : null;
@@ -60,7 +63,32 @@ export function closePanel(): void {
 export const reducedMotion = (): boolean =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const isKey = (s: string): s is MessageKey => Object.hasOwn(en, s);
+
+/**
+ * Text the background sent or stored (see StoredMessage in lib/types): a message key is shown in
+ * the current language, anything else (a raw browser error, English saved by an older version) as is.
+ */
+export function messageText(message: string, params?: MessageParams): string {
+  return isKey(message) ? t(message, params) : message;
+}
+
+/** The account-refresh error line, or null when the last refresh did not fail. */
+export function statusText(status: FetchStatus | null | undefined): string | null {
+  if (status?.kind !== 'error') return null;
+  // 1.3.1 showed no banner for an error with no message. Keep that.
+  return status.message ? messageText(status.message, status.params) : null;
+}
+
+/** Safari's Pin error line (AppState.pinError + pinErrorParams), or null when there is none. */
+export function pinErrorText(pinError: string | null | undefined, params?: MessageParams): string | null {
+  return pinError ? messageText(pinError, params) : null;
+}
+
+/** An error for display. KeyedErrors, and background errors that carried a key, are translated. */
 export function errorText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e ?? '');
-  return m || 'Something went wrong.';
+  if (!m) return t('errors.generic');
+  const params = e instanceof Error ? (e as { params?: MessageParams }).params : undefined;
+  return messageText(m, params);
 }

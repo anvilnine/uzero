@@ -1,5 +1,34 @@
 // Shared contract between background, popup, options and the reorder wizard.
 // Changing a shape here means updating both the background handlers and the UI.
+import type { MessageKey } from './i18n';
+
+/** Values for {name} placeholders in a message. */
+export type MessageParams = Record<string, string | number>;
+
+/**
+ * Text the background keeps for a page to show later. The background has no language loaded, so it
+ * stores a message key from i18n/en/app.json plus its params, and the page renders it with t().
+ * Values saved by older versions hold plain English instead: pages show those as they are.
+ * Read with messageText / statusText / pinErrorText in ui/nav.ts.
+ */
+export interface StoredMessage {
+  /** A MessageKey, or plain text (a raw browser or Google error, or a value saved by an older version). */
+  message: string;
+  params?: MessageParams;
+}
+
+/**
+ * An error whose message is a MessageKey. Crosses the message boundary as Envelope error + params,
+ * and is stored as a StoredMessage, so the UI shows it in the user's language.
+ */
+export class KeyedError extends Error {
+  readonly params?: MessageParams;
+  constructor(key: MessageKey, params?: MessageParams) {
+    super(key);
+    this.name = 'KeyedError';
+    if (params) this.params = params;
+  }
+}
 
 /** One Google account signed in (or remembered) in this browser profile. */
 export interface Account {
@@ -14,7 +43,7 @@ export interface Account {
   signedOut: boolean;
 }
 
-export type LabelColor =
+export type PresetColor =
   | 'slate'
   | 'red'
   | 'orange'
@@ -24,6 +53,9 @@ export type LabelColor =
   | 'blue'
   | 'violet'
   | 'pink';
+
+export type CustomColor = `#${string}`;
+export type LabelColor = PresetColor | CustomColor;
 
 export interface AccountMeta {
   /** Short user label, e.g. "Work". Max 24 chars. */
@@ -60,15 +92,20 @@ export type FetchStatus =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'ok'; at: number }
-  | { kind: 'error'; message: string; at: number };
+  /** `message` is a MessageKey filled with `params`, or plain text (see StoredMessage). */
+  | { kind: 'error'; message: string; params?: MessageParams; at: number };
 
 export interface AppState {
   /** Accounts as Google reports them, sorted by Google index (signed out last). */
   accounts: Account[];
   prefs: Prefs;
   status: FetchStatus;
-  /** Safari Pin eligibility or installation error, separate from account discovery. */
+  /**
+   * Safari Pin eligibility or installation error, separate from account discovery.
+   * A MessageKey filled with `pinErrorParams`, or plain text from an older version (see StoredMessage).
+   */
   pinError?: string | null;
+  pinErrorParams?: MessageParams;
   wizard: WizardState | null;
 }
 
@@ -169,6 +206,7 @@ export interface ResponseMap {
   getState: AppState;
   refresh: AppState;
   savePrefs: Prefs;
+  /** `reason` is a MessageKey (render with messageText in ui/nav.ts). */
   switchActiveTab: { ok: boolean; reason?: string };
   openService: { ok: boolean };
   listServices: ServiceInfo[];
@@ -187,7 +225,7 @@ export interface ResponseMap {
 export type Response<T extends Request['type']> = ResponseMap[T];
 
 /** Envelope the background sends back so errors cross the message boundary. */
-export type Envelope<T> = { ok: true; data: T } | { ok: false; error: string };
+export type Envelope<T> = { ok: true; data: T } | { ok: false; error: string; params?: MessageParams };
 
 /** storage.local keys */
 export const KEY_PREFS = 'local:prefs';
