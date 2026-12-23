@@ -332,8 +332,7 @@ it('accounts-driven wizard advancement cannot create into the focused private wi
   const create = vi.spyOn(fakeBrowser.tabs, 'create');
   // Alarm-driven refresh, while the private window is focused, bypasses message entry points.
   await fakeBrowser.alarms.onAlarm.trigger({ name: 'uzero-refresh' } as any);
-  await new Promise(resolve => setTimeout(resolve, 20));
-  expect(create).toHaveBeenCalledWith(expect.objectContaining({ windowId: 21 }));
+  await vi.waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ windowId: 21 })));
 });
 it('pauses wizard advancement and service creation without a verified normal window', async () => {
   vi.spyOn(fakeBrowser.windows, 'getAll').mockResolvedValue([{ id: 20, incognito: true }] as any);
