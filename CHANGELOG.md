@@ -7,6 +7,10 @@ Add a section for the next version before you run `scripts/release.sh`. The rele
 ## 1.5.0 (Unreleased)
 
 - Choose from 15 languages in Settings, or follow your browser language.
+- Search the Pin list by service name or account email.
+- Pick any color for an account.
+- See your account shortcuts in Settings and find where to change them.
+- Settings and the popup now tell you when Pin could not be saved.
 - Sign up for new tools from Anvil Nine and choose separately whether to get the newsletter.
 - After your first successful reorder in Chrome, Firefox, or Edge, give private feedback or open your browser's store review page.
 - Report a bug on GitHub or email support.

@@ -1,1 +1,0 @@
-import{F as e,R as t,ot as n}from"./nav-t2sH-tEf.js";import{t as r}from"./App-Bu4lRAYS.js";await e(),t(),n(r,{target:document.getElementById(`app`),props:{panel:!0}});

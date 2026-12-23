@@ -43,7 +43,7 @@ export interface Account {
   signedOut: boolean;
 }
 
-export type LabelColor =
+export type PresetColor =
   | 'slate'
   | 'red'
   | 'orange'
@@ -53,6 +53,9 @@ export type LabelColor =
   | 'blue'
   | 'violet'
   | 'pink';
+
+export type CustomColor = `#${string}`;
+export type LabelColor = PresetColor | CustomColor;
 
 export interface AccountMeta {
   /** Short user label, e.g. "Work". Max 24 chars. */

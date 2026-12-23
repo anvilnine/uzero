@@ -10,7 +10,6 @@ import {
   rate,
   showUpdatesInvite,
   sanitizeAsk,
-  shareLinks,
   shouldAsk,
 } from './ask';
 
@@ -55,12 +54,6 @@ describe('detectStore', () => {
   });
   it('has no store for Safari', () => {
     expect(detectStore('safari', '')).toBeNull();
-  });
-});
-
-describe('shareLinks', () => {
-  it('links to uzero.app on every network', () => {
-    for (const l of shareLinks()) expect(decodeURIComponent(l.href)).toContain('https://uzero.app/');
   });
 });
 

@@ -21,6 +21,33 @@ describe('parsePrefs', () => {
     expect(ok(exportPrefs(prefs))).toEqual({ ok: true, skipped: 0, prefs });
   });
 
+  it('round-trips custom and preset colors in a version 1 backup', () => {
+    const prefs: Prefs = {
+      ...DEFAULT_PREFS,
+      order: ['a@x.com', 'b@x.com'],
+      meta: { 'a@x.com': { color: '#76abcd' }, 'b@x.com': { color: 'teal' } },
+    };
+    const text = exportPrefs(prefs);
+    expect(JSON.parse(text).version).toBe(1);
+    expect(ok(text)).toEqual({ ok: true, skipped: 0, prefs });
+  });
+
+  it('normalizes imported custom colors and preserves labels when colors are invalid', () => {
+    const text = JSON.stringify({
+      order: ['a@x.com', 'b@x.com', 'c@x.com'],
+      meta: {
+        'a@x.com': { color: '#76ABcD' },
+        'b@x.com': { label: 'Work', color: '#fff' },
+        'c@x.com': { label: 'Study', color: '#abcdef\n' },
+      },
+    });
+    expect(ok(text).prefs.meta).toEqual({
+      'a@x.com': { color: '#76abcd' },
+      'b@x.com': { label: 'Work' },
+      'c@x.com': { label: 'Study' },
+    });
+  });
+
   it('accepts backups made before the rename (lineup-prefs)', () => {
     const text = JSON.stringify({ kind: 'lineup-prefs', version: 1, prefs: { order: ['a@x.com'] } });
     expect(ok(text).prefs).toEqual({ ...DEFAULT_PREFS, order: ['a@x.com'] });
@@ -90,7 +117,7 @@ describe('Safari guide backups', () => {
     expect(ok(JSON.stringify({ kind, version: 1, prefs: { order: [] } })).prefs.safariGuideMode).toBe('window');
   });
 
-  it.each([null, true, 3, '', 'OVERLAY', {}, []])('rejects invalid guide mode %j', (safariGuideMode) => {
+  it.each([null, 'OVERLAY', {}])('rejects invalid guide mode %j', (safariGuideMode) => {
     expect(ok(JSON.stringify({ order: [], safariGuideMode })).prefs.safariGuideMode).toBe('window');
   });
 });

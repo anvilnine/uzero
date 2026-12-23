@@ -328,8 +328,15 @@
 
   async function turnOnPin() {
     if (!api || !app) return;
-    app = { ...app, prefs: { ...app.prefs, pinEnabled: true } };
-    await api.send({ type: 'savePrefs', patch: { pinEnabled: true } }).catch(() => {});
+    pending = 'savePrefs';
+    actionError = null;
+    try {
+      await api.send({ type: 'savePrefs', patch: { pinEnabled: true } });
+    } catch (e) {
+      actionError = errorText(e);
+    } finally {
+      pending = null;
+    }
   }
 
   // One step to sign out, one per account, then done.
@@ -386,7 +393,7 @@
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
       >
-        <span style:width="{progress * 100}%"></span>
+        <span style:transform="scaleX({progress})"></span>
       </div>
     {/if}
 
@@ -698,7 +705,7 @@
       <div class="actions">
         {#if !safari && targets.length > 0 && !matches && !app.prefs.pinEnabled}
           <button type="button" class="btn btn-text" onclick={close}>{t('reorder.close')}</button>
-          <button type="button" class="btn btn-filled" onclick={turnOnPin}>{t('reorder.turnOnPin')}</button>
+          <button type="button" class="btn btn-filled" onclick={turnOnPin} disabled={!!pending}>{t('reorder.turnOnPin')}</button>
         {:else}
           <span></span>
           <button type="button" class="btn btn-filled" onclick={close}>{t('reorder.close')}</button>
@@ -766,7 +773,8 @@
     display: block;
     height: 100%;
     background: var(--primary);
-    transition: width 200ms var(--ease);
+    transform-origin: left center;
+    transition: transform 200ms var(--ease);
   }
 
   .logo {

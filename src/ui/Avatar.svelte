@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { LabelColor } from '../lib/types';
-  import { initials } from './model';
+  import { isCustomColor } from '../lib/labels';
+  import { initials, toneStyle } from './model';
 
   let {
     name,
@@ -27,8 +28,10 @@
 </script>
 
 <span
-  class="avatar tone-{tone}"
+  class="avatar"
+  class:custom={isCustomColor(tone)}
   class:dim
+  style:--tone={toneStyle(tone)}
   style:width="{size}px"
   style:height="{size}px"
   style:font-size="{Math.round(size * 0.44)}px"
@@ -62,6 +65,9 @@
     font-weight: 500;
     line-height: 1;
     user-select: none;
+  }
+  .custom {
+    color: var(--on-surface);
   }
   img {
     width: 100%;

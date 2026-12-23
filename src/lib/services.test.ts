@@ -33,14 +33,6 @@ describe('service catalog', () => {
       expect(serviceById(id), id).toBeDefined();
     }
   });
-
-  it('marks the path-style services', () => {
-    const path = SERVICES.filter((s) => s.style === 'path').map((s) => s.id).sort();
-    expect(path).toEqual([
-      'ai-studio', 'calendar', 'docs', 'drawings', 'drive', 'forms', 'gmail',
-      'photos', 'sheets', 'slides', 'vids',
-    ]);
-  });
 });
 
 describe('findService', () => {

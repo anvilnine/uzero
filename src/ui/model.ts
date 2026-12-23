@@ -1,14 +1,14 @@
 // UI-only helpers shared by popup, options and the reorder wizard.
-import type { Account, AccountMeta, AppState, LabelColor, Prefs } from '../lib/types';
+import type { Account, AccountMeta, AppState, LabelColor, Prefs, PresetColor } from '../lib/types';
 import { safePhoto } from '../lib/accounts';
-import { LABEL_COLORS, isLabelColor } from '../lib/labels';
+import { LABEL_COLORS, isCustomColor, isLabelColor, isPresetColor, sanitizeLabelColor } from '../lib/labels';
 import { t } from '../lib/i18n';
 
 // Label rules live in lib/labels (the background applies the same ones before storing).
 export { LABEL_COLORS, LABEL_MAX, cleanLabel } from '../lib/labels';
 
 /** Color names in the current language. Getters, because this module loads before the language does. */
-export const COLOR_NAMES: Readonly<Record<LabelColor, string>> = {
+export const COLOR_NAMES: Readonly<Record<PresetColor, string>> = {
   get slate() { return t('colors.slate'); },
   get red() { return t('colors.red'); },
   get orange() { return t('colors.orange'); },
@@ -59,14 +59,19 @@ export function initials(name: string, email: string): string {
 }
 
 /** Stable fallback tone for accounts the user has not colored. */
-export function autoTone(email: string): LabelColor {
+export function autoTone(email: string): PresetColor {
   let h = 0;
   for (let i = 0; i < email.length; i++) h = (h * 31 + email.charCodeAt(i)) >>> 0;
   return LABEL_COLORS[h % LABEL_COLORS.length] ?? 'slate';
 }
 
 export function toneOf(row: { email: string; meta: AccountMeta }): LabelColor {
-  return row.meta.color ?? autoTone(row.email);
+  return sanitizeLabelColor(row.meta.color) ?? autoTone(row.email);
+}
+
+export function toneStyle(tone: LabelColor): string {
+  if (isCustomColor(tone)) return tone;
+  return `var(--tone-${isPresetColor(tone) ? tone : 'slate'})`;
 }
 
 export function move<T>(list: T[], from: number, to: number): T[] {

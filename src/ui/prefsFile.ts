@@ -3,7 +3,7 @@
 import type { AccountMeta, Prefs } from '../lib/types';
 import { MAX_ACCOUNTS, normalizeEmail } from '../lib/accounts';
 import { SERVICE_IDS } from '../lib/services';
-import { isLabelColor, sanitizeLabel } from '../lib/labels';
+import { sanitizeLabel, sanitizeLabelColor } from '../lib/labels';
 import { t } from '../lib/i18n';
 
 export const FILE_KIND = 'uzero-prefs';
@@ -54,7 +54,8 @@ export function parsePrefs(text: string): ImportResult {
       const out: AccountMeta = {};
       const label = sanitizeLabel(m.label);
       if (label) out.label = label;
-      if (isLabelColor(m.color)) out.color = m.color;
+      const color = sanitizeLabelColor(m.color);
+      if (color) out.color = color;
       meta[e] = out;
     }
   }

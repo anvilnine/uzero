@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { LabelColor, ServiceInfo } from '../../lib/types';
   import Avatar from '../../ui/Avatar.svelte';
+  import ColorPicker from '../../ui/ColorPicker.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Swatches from '../../ui/Swatches.svelte';
   import { LABEL_MAX, toneOf, type Row } from '../../ui/model';
@@ -62,6 +63,7 @@
   }
 
   const first = $derived(row.name.split(' ')[0] || row.name);
+  const tone = $derived(toneOf(row));
   const quickAppCount = 9;
   const quickApps = $derived(services.slice(0, quickAppCount));
   const moreApps = $derived(services.slice(quickAppCount));
@@ -83,7 +85,7 @@
         name={row.name}
         email={row.email}
         photo={row.account?.photo}
-        tone={toneOf(row)}
+        {tone}
         size={40}
         dim={row.inactive}
       />
@@ -137,11 +139,12 @@
         }}
       />
       <Swatches
-        value={toneOf(row)}
+        value={tone}
         onchange={oncolor}
         name="color-{row.email}"
         legend={t('sheet.labelColor')}
       />
+      <ColorPicker value={tone} label={t('colors.custom')} showLabel onchange={oncolor} />
     </section>
 
     <footer>

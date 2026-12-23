@@ -4,11 +4,15 @@
   import { safariPinFeedback, safariPrivateLimitation } from '../../lib/safariPin';
   import { pinEmail } from '../../lib/accounts';
   import type { AppState, LabelColor, Prefs, ServiceInfo } from '../../lib/types';
+  import { isCustomColor, isPresetColor } from '../../lib/labels';
   import Avatar from '../../ui/Avatar.svelte';
+  import ColorPicker from '../../ui/ColorPicker.svelte';
   import Toggle from '../../ui/Toggle.svelte';
   import SiteLinks from '../../ui/SiteLinks.svelte';
-  import { COLOR_NAMES, LABEL_COLORS, LABEL_MAX, cleanLabel, lineup, toneOf } from '../../ui/model';
+  import ShortcutCard from '../../ui/ShortcutCard.svelte';
+  import { COLOR_NAMES, LABEL_COLORS, LABEL_MAX, cleanLabel, lineup, toneOf, toneStyle } from '../../ui/model';
   import { errorText, pinErrorText } from '../../ui/nav';
+  import { filterPinServices } from '../../ui/pinSearch';
   import { currentLanguage, formatNumber, t } from '../../lib/i18n';
   import { exportPrefs, parsePrefs } from '../../ui/prefsFile';
   import { FEATURE_REQUEST_URL, ISSUES_URL, SUPPORT_EMAIL_URL, formLink, pageContext } from '../../lib/feedback';
@@ -25,8 +29,11 @@
   let api: Api | null = null;
   let app = $state<AppState | null>(null);
   let services = $state<ServiceInfo[]>([]);
+  let pinQuery = $state('');
   let loadError = $state<string | null>(null);
   let pinVerified = $state(true);
+  let savingPin = $state(false);
+  let pinSaveError = $state('');
   let notice = $state<{ kind: 'ok' | 'error'; text: string } | null>(null);
   let fileInput = $state<HTMLInputElement | null>(null);
   const labelTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -38,6 +45,8 @@
 
   const pinAttention = $derived(import.meta.env.BROWSER === 'safari' && (!pinVerified || app?.pinError !== null)
     ? safariPinFeedback(app?.prefs.pinEnabled ?? false, app?.pinError, pinVerified) : null);
+  const pinServices = $derived(app ? filterPinServices(services, app.prefs, app.accounts, pinQuery) : []);
+  const noPinMatches = $derived(pinQuery.trim().length > 0 && pinServices.length === 0);
   const rows = $derived(app ? lineup(app) : []);
   const active = $derived(rows.filter((r) => !r.inactive));
   // Same rule as the pin redirects: the first signed-in account in your order.
@@ -72,9 +81,9 @@
     await saveStats(stats);
   }
 
-  async function save(patch: Partial<Prefs>) {
-    if (!app || !api) return;
-    app = { ...app, prefs: { ...app.prefs, ...patch } };
+  async function save(patch: Partial<Prefs>, optimistic = true): Promise<boolean> {
+    if (!app || !api) return false;
+    if (optimistic) app = { ...app, prefs: { ...app.prefs, ...patch } };
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
     try {
       await api.send({ type: 'savePrefs', patch });
@@ -82,9 +91,23 @@
         app = await api.send({ type: 'getState' });
         pinVerified = true;
       }
+      return true;
     } catch (e) {
       if (import.meta.env.BROWSER === 'safari') pinVerified = false;
-      notice = { kind: 'error', text: errorText(e) };
+      const text = errorText(e);
+      if ('pinEnabled' in patch) pinSaveError = text;
+      else notice = { kind: 'error', text };
+      return false;
+    }
+  }
+
+  async function togglePin(enabled: boolean) {
+    savingPin = true;
+    pinSaveError = '';
+    try {
+      await save({ pinEnabled: enabled }, false);
+    } finally {
+      savingPin = false;
     }
   }
 
@@ -162,7 +185,7 @@
     }
     // Importing never turns Pin on (or off): that stays the user's call on this computer.
     const { pinEnabled: _keep, ...imported } = res.prefs;
-    await save(imported);
+    if (!(await save(imported, false))) return;
     const done = t('backup.imported', { count: res.prefs.order.length });
     // Two whole sentences, each translated on its own.
     notice = { kind: 'ok', text: res.skipped ? `${done} ${t('backup.skipped', { count: res.skipped })}` : done };
@@ -209,13 +232,14 @@
       {:else}
         <ol class="accounts">
           {#each rows as r (r.email)}
+            {@const tone = toneOf(r)}
             <li class="acct" class:inactive={r.inactive}>
               <span class="slot" aria-hidden="true">{formatNumber(r.slot)}</span>
               <Avatar
                 name={r.name}
                 email={r.email}
                 photo={r.account?.photo}
-                tone={toneOf(r)}
+                {tone}
                 dim={r.inactive}
               />
               <div class="who">
@@ -234,20 +258,30 @@
                   onblur={() => commitLabel(r.email)}
                 />
               </label>
-              <label class="color-field tone-{toneOf(r)}">
-                <span class="sr-only">{t('options.colorFor', { email: r.email })}</span>
-                <span class="dot" aria-hidden="true"></span>
-                <select
-                  class="field"
-                  value={toneOf(r)}
-                  onchange={(e) =>
-                    setMeta(r.email, { color: (e.currentTarget as HTMLSelectElement).value as LabelColor })}
-                >
-                  {#each LABEL_COLORS as c (c)}
-                    <option value={c}>{COLOR_NAMES[c]}</option>
-                  {/each}
-                </select>
-              </label>
+              <div class="color-field" style:--tone={toneStyle(tone)}>
+                <label>
+                  <span class="sr-only">{t('options.colorFor', { email: r.email })}</span>
+                  <span class="dot" aria-hidden="true"></span>
+                  <select
+                    class="field"
+                    value={tone}
+                    onchange={(e) => {
+                      const color = e.currentTarget.value;
+                      if (isPresetColor(color)) setMeta(r.email, { color });
+                    }}
+                  >
+                    {#if isCustomColor(tone)}<option value={tone} disabled>{t('colors.custom')}</option>{/if}
+                    {#each LABEL_COLORS as c (c)}
+                      <option value={c}>{COLOR_NAMES[c]}</option>
+                    {/each}
+                  </select>
+                </label>
+                <ColorPicker
+                  value={tone}
+                  label={t('options.customColorFor', { email: r.email })}
+                  onchange={(color) => setMeta(r.email, { color })}
+                />
+              </div>
             </li>
           {/each}
         </ol>
@@ -268,16 +302,26 @@
           <span class="muted small" id="pin-d">
             {pinAttention ?? (app.prefs.pinEnabled ? t('options.pinOnHint') : t('options.pinOffHint'))}
           </span>
+          <span class="error small" id="pin-save-error" role="status">{pinSaveError}</span>
         </div>
         <Toggle
           checked={app.prefs.pinEnabled}
+          disabled={savingPin}
           label={t('options.pinDefault')}
-          describedby="pin-d"
-          onchange={(v) => save({ pinEnabled: v })}
+          describedby="pin-d pin-save-error"
+          onchange={togglePin}
         />
       </div>
 
-      <table class="services" class:off={!app.prefs.pinEnabled}>
+      <div class="pin-search">
+        <label class="small">
+          {t('options.pinSearch')}
+          <input class="field" type="search" bind:value={pinQuery} autocomplete="off" spellcheck={false} />
+        </label>
+        <p class="pin-search-status muted small" role="status">{noPinMatches ? t('options.pinSearchEmpty') : ''}</p>
+      </div>
+
+      <table class="services" class:off={!app.prefs.pinEnabled} hidden={noPinMatches}>
         <thead>
           <tr>
             <th scope="col">{t('options.colApp')}</th>
@@ -286,7 +330,7 @@
           </tr>
         </thead>
         <tbody>
-          {#each services.filter((service) => !service.switchOnly) as s (s.id)}
+          {#each pinServices as s (s.id)}
             {@const on = !app.prefs.disabledServices.includes(s.id)}
             {@const picked = app.prefs.serviceDefaults[s.id]}
             <tr class:disabled={!on}>
@@ -337,6 +381,8 @@
         </div>
       </section>
     {/if}
+
+    <ShortcutCard />
 
     <section class="card stats" aria-labelledby="h-stats">
       <div class="card-head">
@@ -416,7 +462,7 @@
         </div>
         <div>
           <dt>{t('options.howSwitchTerm')}</dt>
-          <dd>{t('options.howSwitch', { first: 'Alt+1', last: 'Alt+4' })}</dd>
+          <dd>{t('options.howSwitch')}</dd>
         </div>
         <div>
           <dt>{t('options.howPinTerm')}</dt>
@@ -511,7 +557,7 @@
   }
   .acct {
     display: grid;
-    grid-template-columns: 16px 32px minmax(0, 1fr) 160px 132px;
+    grid-template-columns: 16px 32px minmax(0, 1fr) 160px 184px;
     align-items: center;
     gap: 16px;
     min-height: 64px;
@@ -547,6 +593,12 @@
     font-weight: 400;
   }
   .color-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .color-field label {
     position: relative;
     display: block;
   }
@@ -575,6 +627,20 @@
   }
   .strong {
     font-weight: 500;
+  }
+
+  .pin-search {
+    padding: 4px 24px 12px;
+  }
+  .pin-search > label {
+    display: grid;
+    gap: 4px;
+  }
+  .pin-search-status {
+    margin: 0;
+  }
+  .pin-search-status:not(:empty) {
+    margin-top: 12px;
   }
 
   .services {
@@ -643,7 +709,7 @@
     color: var(--error);
   }
 
-  /* Your numbers -------------------------------------------------------- */
+  /* Activity ------------------------------------------------------------ */
   .stats dl {
     margin: 0;
   }
@@ -700,6 +766,7 @@
     }
     .card-head,
     .pin-row,
+    .pin-search,
     .how dl > div,
     .stats dl > div {
       padding-left: 16px;

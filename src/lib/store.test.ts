@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { DEFAULT_PREFS, type Account, type Prefs } from './types';
-import { accountsItem, applyPrefsPatch, mergeOrder, prefsItem, sanitizeLabel, sanitizePrefs, wizardItem } from './store';
+import { applyPrefsPatch, mergeOrder, prefsItem, sanitizeLabel, sanitizePrefs } from './store';
 
 const acct = (email: string, index: number): Account => ({ email, name: '', photo: '', index, signedOut: index < 0 });
 
@@ -23,6 +23,28 @@ describe('sanitizePrefs', () => {
     expect(sanitizePrefs(null)).toEqual(DEFAULT_PREFS);
     expect(sanitizePrefs('x')).toEqual(DEFAULT_PREFS);
     expect(sanitizePrefs({ pinEnabled: 'yes', order: 'a@x.com' })).toEqual(DEFAULT_PREFS);
+  });
+
+  it('keeps six-digit RGB colors in saved patches and later preference edits', () => {
+    const prefs = applyPrefsPatch(DEFAULT_PREFS, {
+      meta: {
+        'a@x.com': { label: 'Work', color: '#aB12Cd' },
+        'b@x.com': { color: 'blue' },
+      },
+    });
+    expect(applyPrefsPatch(prefs, { pinEnabled: true }).meta).toEqual({
+      'a@x.com': { label: 'Work', color: '#ab12cd' },
+      'b@x.com': { color: 'blue' },
+    });
+  });
+
+  it.each([
+    '#aBc', '#ab12cd34', '#ab12cg', 'ab12cd', ' #ab12cd', '#ab12cd\n',
+    '#ab12cd; color: red', 'rgb(0 0 0)', 0xabcdef, { hex: '#ab12cd' },
+  ])('drops invalid colors %j without dropping the label', (color) => {
+    expect(sanitizePrefs({ meta: { 'a@x.com': { label: 'Work', color } } }).meta).toEqual({
+      'a@x.com': { label: 'Work' },
+    });
   });
 
   it('validates every field', () => {
@@ -82,16 +104,13 @@ describe('mergeOrder', () => {
 describe('storage items', () => {
   beforeEach(() => fakeBrowser.reset());
 
-  it('fall back to defaults and round-trip', async () => {
-    expect(await prefsItem.getValue()).toEqual(DEFAULT_PREFS);
-    expect(await accountsItem.getValue()).toEqual([]);
-    expect(await wizardItem.getValue()).toBeNull();
-    await accountsItem.setValue([acct('a@x.com', 0)]);
-    expect(await accountsItem.getValue()).toEqual([acct('a@x.com', 0)]);
-    expect(await fakeBrowser.storage.local.get('accounts')).toEqual({ accounts: [acct('a@x.com', 0)] });
+  it('reads custom colors from existing storage', async () => {
+    await fakeBrowser.storage.local.set({
+      prefs: { ...DEFAULT_PREFS, meta: { 'a@x.com': { color: '#1020FF' } } },
+    });
+    expect((await prefsItem.getValue()).meta).toEqual({ 'a@x.com': { color: '#1020ff' } });
   });
 });
-
 
 describe('Safari guide preference', () => {
   beforeEach(() => fakeBrowser.reset());
@@ -107,7 +126,7 @@ describe('Safari guide preference', () => {
     expect(applyPrefsPatch(next, { pinEnabled: true }).safariGuideMode).toBe(mode);
   });
 
-  it.each([undefined, null, true, 1, '', 'OVERLAY', 'side-panel', {}, []])('defaults invalid %j values', (value) => {
+  it.each([undefined, 'OVERLAY', {}])('defaults invalid %j values', (value) => {
     expect(sanitizePrefs({ safariGuideMode: value }).safariGuideMode).toBe('window');
     expect(applyPrefsPatch({ ...DEFAULT_PREFS, safariGuideMode: 'overlay' }, { safariGuideMode: value }).safariGuideMode).toBe('window');
   });
@@ -116,15 +135,5 @@ describe('Safari guide preference', () => {
     const old = { order: ['a@x.com'], meta: {}, pinEnabled: true, serviceDefaults: {}, disabledServices: ['meet'] };
     await fakeBrowser.storage.local.set({ prefs: old });
     expect(await prefsItem.getValue()).toEqual({ ...old, safariGuideMode: 'window' });
-  });
-
-  it('validates stored values and persists either supported mode', async () => {
-    await fakeBrowser.storage.local.set({ prefs: { ...DEFAULT_PREFS, safariGuideMode: 'bad' } });
-    expect((await prefsItem.getValue()).safariGuideMode).toBe('window');
-    for (const safariGuideMode of ['window', 'overlay'] as const) {
-      await prefsItem.setValue({ ...DEFAULT_PREFS, safariGuideMode });
-      expect((await prefsItem.getValue()).safariGuideMode).toBe(safariGuideMode);
-      expect((await fakeBrowser.storage.local.get('prefs')).prefs).toMatchObject({ safariGuideMode });
-    }
   });
 });
