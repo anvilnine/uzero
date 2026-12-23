@@ -1,7 +1,7 @@
 // Read the signed-in Google accounts from ListAccounts (the endpoint Chromium uses).
 // Row layout follows Chromium's ListAccounts parser; index handling borrows the idea from
 // piro0919/account-switcher-for-google (MIT).
-import type { Account, Prefs } from './types';
+import { KeyedError, type Account, type Prefs } from './types';
 
 export const LIST_ACCOUNTS_URL =
   'https://accounts.google.com/ListAccounts?gpsia=1&source=ChromiumBrowser&json=standard';
@@ -131,7 +131,7 @@ export async function fetchAccounts(fetchFn: typeof fetch = fetch, timeoutMs = 1
       cache: 'no-store',
       signal: ctrl.signal,
     });
-    if (!res.ok) throw new Error(`Google answered ${res.status}`);
+    if (!res.ok) throw new KeyedError('errors.googleAnswered', { status: String(res.status) });
     const body = await res.text();
     return parseListAccounts(body);
   } finally {

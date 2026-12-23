@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHARE_TEXT } from './ask';
+import { defaultShareText } from './ask';
 import {
   EMPTY_STATS,
   SHARE_FROM_LINKS,
@@ -66,12 +66,12 @@ describe('display', () => {
 
   it('writes the popup line only once Pin has opened something', () => {
     expect(pinLine(EMPTY_STATS)).toBeNull();
-    expect(pinLine({ ...EMPTY_STATS, pinnedLinks: 1 })).toBe('1 opened so far.');
-    expect(pinLine({ ...EMPTY_STATS, pinnedLinks: 1500 }, 'en-US')).toBe('1,500 opened so far.');
+    expect(pinLine({ ...EMPTY_STATS, pinnedLinks: 1 })).toBe('1 link opened with Pin.');
+    expect(pinLine({ ...EMPTY_STATS, pinnedLinks: 1500 }, 'en-US')).toBe('1,500 links opened with Pin.');
   });
 
   it('quotes the link count in share text only past the threshold', () => {
-    expect(shareText({ ...EMPTY_STATS, pinnedLinks: SHARE_FROM_LINKS - 1 })).toBe(SHARE_TEXT);
+    expect(shareText({ ...EMPTY_STATS, pinnedLinks: SHARE_FROM_LINKS - 1 })).toBe(defaultShareText());
     expect(shareText({ ...EMPTY_STATS, pinnedLinks: 2048 }, 'en-US')).toContain('2,048 Google links');
   });
 });

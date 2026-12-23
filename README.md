@@ -50,6 +50,7 @@ Google numbers your accounts by the order you signed in. Your work account is `/
 - **Switch this tab.** Move the current Gmail, Drive, Docs or Calendar tab to another account in one click, or with <kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>4</kbd>.
 - **Reorder for real.** A guide signs you out, then helps you sign back in, one account at a time. Google's own numbers then match your order.
 - **Password-manager friendly.** Each step shows the email to use, with a Copy button, in case your password manager fills in a different one.
+- **15 languages.** English plus 14 AI-generated translations made with Google Gemini models. Pick one in Settings or follow your browser, and report a line that reads wrong from there.
 - **Light and dark.** A calm, Google-style look that follows your system theme.
 - **Light on your browser.** Chrome, Edge and Firefox add nothing to the pages you visit. Safari uses an existing normal Google tab to read accounts and offers an optional sign-in overlay during a reorder. It reads your account list when you open it or sign in, and every 15 minutes only while Pin is on.
 
@@ -150,11 +151,11 @@ Change the shortcuts at `chrome://extensions/shortcuts`. On Linux, <kbd>Alt</kbd
 
 ## Privacy
 
-**Uzero runs only in your browser.** It has no servers, no analytics, no ads and no remote code. It talks only to Google, to read your own account list. It never sees your passwords.
+Uzero stores Google account information, settings, usage counts and private ratings on this device. The extension has no analytics, ads or remote code. If you sign up for new-tool emails, Anvil Nine receives the email address and choices you submit. Uzero never sees your passwords.
 
 | Uzero asks for | Uzero does **not** ask for |
 |---|---|
-| Access to listed Google sites only | Access to all websites |
+| Access to the listed Google sites and optional signup host | Access to all websites |
 | Storage on your device; tab access in Safari to find normal Google tabs | Your browsing history |
 | Link rules for Pin mode | Cookies or downloads |
 
@@ -189,7 +190,9 @@ If Chrome itself is signed in with sync, Chrome may move its own account back to
 <details>
 <summary><b>Which Google services work?</b></summary>
 <br>
-30 of them: Gmail, Drive, Docs, Sheets, Slides, Forms, Calendar, Meet, Chat, Keep, Photos, Contacts, Sites, Classroom, Admin console, Gemini, NotebookLM, YouTube, YouTube Studio, Maps, Cloud console, Firebase console, Analytics, Google Ads, AdSense, Search Console, Tag Manager, Play Console, Looker Studio and Google Account. Google's own in-app links are left alone.
+Uzero Pin supports 39 Google services in the [service catalog](src/lib/services.ts). Examples include Vids, Drawings, Google Groups, Google AI Studio, Colab, Cloud Shell, Google News, Google One, Google Translate, and Firebase Console.
+
+Use **Switch this tab** for Google Play Store and Google Play Books, or launch either from **More apps** in the account menu. Google Play remembers the selected account across tabs.
 </details>
 
 <details>
@@ -212,8 +215,10 @@ Built with [WXT](https://wxt.dev), [Svelte 5](https://svelte.dev) and TypeScript
 | Store zips | `pnpm zip` / `pnpm zip:edge` / `pnpm zip:firefox` |
 | Tests | `pnpm test` |
 | Type checks | `pnpm typecheck` and `pnpm check` |
+| String table checks | `pnpm i18n:check` ([docs/TRANSLATIONS.md](docs/TRANSLATIONS.md)) |
 
 ```
+i18n/         every user-facing string, one file per language (docs/TRANSLATIONS.md)
 src/
   lib/          logic: accounts, link rules, URL rewrites, reorder state machine
   entrypoints/  background, popup, options, reorder page, side panel

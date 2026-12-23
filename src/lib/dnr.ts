@@ -72,7 +72,7 @@ export function serviceTargets(prefs: Prefs, accounts: readonly Account[], servi
   const index = indexByEmail(accounts);
   const disabled = new Set(prefs.disabledServices);
   for (const s of services) {
-    if (disabled.has(s.id)) continue;
+    if (s.switchOnly || disabled.has(s.id)) continue;
     // Signed-out picks fall back the same way the UI explains it (first signed-in in your order).
     const email = pinEmail(prefs, accounts, s.id);
     const n = email === undefined ? undefined : index.get(email);
@@ -99,17 +99,15 @@ export function buildRules(prefs: Prefs, accounts: readonly Account[], services 
   const rules: DnrRule[] = [];
   const add = (priority: number, action: DnrAction, condition: DnrCondition) =>
     rules.push({ id: rules.length + 1, priority, action, condition });
-  const allow = (domains: string[], regexFilter: string) =>
-    add(PRIORITY_ALLOW, { type: 'allow' }, {
-      regexFilter, requestDomains: domains, resourceTypes: main, isUrlFilterCaseSensitive: false,
-    });
-
   const allHosts = [...new Set([...targets.keys()].flatMap((s) => s.hosts))].sort();
 
   const allowAny = (domains: string[], prefix: string, filters: readonly string[]) => {
-    // WebKit rejects disjunctions and anchors nested inside groups.
-    if (safari) for (const filter of filters) allow(domains, prefix + filter);
-    else allow(domains, prefix + '(?:' + filters.join('|') + ')');
+    // Combined patterns can exceed Chromium's regex limit. WebKit also needs separate filters.
+    for (const filter of filters) {
+      add(PRIORITY_ALLOW, { type: 'allow' }, {
+        regexFilter: prefix + filter, requestDomains: domains, resourceTypes: main, isUrlFilterCaseSensitive: false,
+      });
+    }
   };
   allowAny(allHosts, '', ['[?&]authuser=', '/u/[0-9]']);
   allowAny(allHosts, '^https?://[^/]+', GLOBAL_NEVER_PATHS);

@@ -1,14 +1,14 @@
 # Uzero Privacy Policy
 
-**Effective date:** 2026-11-18
+**Effective date:** 2026-11-28
 
-> **Short version.** Uzero runs only in your browser. We have no servers, so we never receive your data. Uzero talks only to Google, and only to do what you ask. It never sees your passwords.
+> **Short version.** Uzero keeps your Google account list, settings, usage counts and private rating on your device. It never sees your passwords. If you sign up for new-tool emails, Anvil Nine receives the address and choices you submit.
 
 This policy covers the Uzero browser extension ("Uzero") for Chrome, Edge, Firefox and Safari. "We" and "us" mean anvilnine, the developer of Uzero. "You" means the person who uses it.
 
 ## 1. The data Uzero uses
 
-Uzero uses only the data it needs to show and order your Google accounts.
+Uzero uses the data below to show and order your Google accounts and remember your choices.
 
 | Data | Where it comes from | Why Uzero needs it |
 |---|---|---|
@@ -16,6 +16,7 @@ Uzero uses only the data it needs to show and order your Google accounts.
 | Google tab addresses | Your browser | Switch a tab when you ask. In Safari, find a normal Google tab for account-list requests and the reorder guide. |
 | Your order, labels, colors and settings | You | To remember your choices |
 | Counts of what Uzero did for you: links Pin opened, tabs you switched, reorders you finished | Uzero, as you use it | To show you these numbers in Uzero's settings |
+| Private rating and review prompt status | Your rating, if you give one, and whether the prompt was shown or dismissed | To remember your response on this device |
 
 Uzero does **not** use or collect:
 - passwords, 2-Step Verification codes, or any other sign-in secret;
@@ -27,22 +28,24 @@ Safari exposes tab addresses through its `tabs` permission. Uzero checks them to
 
 ## 2. Where your data is kept
 
-All data stays **on your device**, in the browser's own extension storage:
+Your account information, usage counts, settings and private ratings stay **on your device**, in the browser’s extension storage.
 
-- **Kept until you remove it:** your order, labels, colors, settings, the counts listed above, the star rating you gave Uzero (if any), and a copy of the account list. The Chrome, Edge and Firefox popup keeps one more copy of that list in its own page storage, so it opens fast. Safari does not use that popup cache.
+- **Kept until you remove it:** your order, labels, colors, settings, the counts listed above, your private rating or review prompt status, and a copy of the account list. The Chrome, Edge and Firefox popup keeps one more copy of that list in its own page storage, so it opens fast. Safari does not use that popup cache.
 - **Deleted when the browser closes:** the progress of a reorder, and short-term status.
 
-We have no servers, no database and no account system. **We never receive a copy of your data, so we cannot see, sell or share it.**
+Anvil Nine keeps the email address and consent choices you submit through the optional signup. The extension does not save the signup address.
 
 ## 3. What Uzero sends over the network
 
-Uzero sends requests **only to Google**, and only to do its job:
+Uzero connects to Google for account features.
 
 1. **Your account list.** Uzero asks `accounts.google.com` for the list of accounts that are signed in. Your browser adds your existing Google cookies to this request, the same as when Google's own account menu loads. Uzero does not read or store those cookies.
 2. **Profile photos.** The popup shows each account's photo from Google's image servers. These requests send no referrer.
 3. **Google pages you open.** When you switch accounts, use Pin mode or reorder, Uzero opens or changes Google pages in your browser. Google's own [Privacy Policy](https://policies.google.com/privacy) applies to those pages.
 
-Uzero sends **nothing** to us or to any other party. It has no analytics, no ads, no tracking, no crash reports, and no remote code.
+If you choose **Get new tools by email** and submit the form in Settings, Uzero sends the address you enter, your optional Anvil Nine newsletter choice and the extension signup source over HTTPS to `join.anvilnine.com`. Anvil Nine records the email and your consent choices. On Safari, or if inline signup is unavailable, you can use the [website signup](https://uzero.app/updates/). The form leaves your Google account information, usage counts and private rating on your device.
+
+The extension has no analytics, ads, trackers, crash reports or remote code. The [website privacy policy](https://uzero.app/privacy/) covers the Uzero website.
 
 ## 4. Things that happen only when you click
 
@@ -66,6 +69,7 @@ Chrome, Edge and Firefox do not add scripts to Google's sign-in pages. Safari us
 | `alarms` | Refresh the account list every 15 minutes while Pin mode is on. |
 | `sidePanel` (Chrome) | Show the reorder steps next to Google's sign-in page. |
 | `webRequest`, `webRequestBlocking` (Firefox only) | Let Uzero's own account-list request reach Google. |
+| Optional access to `join.anvilnine.com` (Chrome, Edge and Firefox) | Submit your email and consent choices when you choose to sign up. |
 | `tabs` (Safari only) | Find eligible normal Google tabs and verify that private tabs are excluded. |
 | `scripting` (Safari only) | Request the account list through an existing normal Google tab. Show the optional reorder overlay on the current Google sign-in tab. |
 
@@ -79,20 +83,20 @@ The exact Google sites Uzero can access are listed in the appendix below.
 
 ## 7. How long data is kept, and how to delete it
 
-Your data stays until you delete it. To delete all of it:
+Your local data stays until you delete it.
 - **Remove one label or color:** change it in Uzero's settings.
 - **Clear the counts:** press "Reset numbers" in Uzero's settings.
-- **Delete everything:** uninstall Uzero. The browser deletes all of Uzero's storage.
+- **Delete local extension data:** uninstall Uzero. The browser deletes all of Uzero’s storage.
 
-We hold no copy, so there is nothing for us to delete.
+Uninstalling removes local data. To remove your email signup, contact us at the address below.
 
 ## 8. Your rights
 
-Data protection laws (for example the GDPR in the EU and UK, the CCPA in California, and the Data Privacy Act in the Philippines) give you rights to access, correct, delete and move your data. Because all Uzero data is on your device and under your control, you can use these rights directly in Uzero or by uninstalling it. We do not sell or "share" personal information, as those words are used in the CCPA.
+Data protection laws (for example the GDPR in the EU and UK, the CCPA in California, and the Data Privacy Act in the Philippines) give you rights to access, correct, delete and move your data. You can manage local data directly in Uzero or remove it by uninstalling the extension. To access, correct or remove your email signup data, contact us at the address below. We do not sell or "share" personal information, as those words are used in the CCPA.
 
 ## 9. Children
 
-Uzero is not for children under 13, or under the minimum age in your country. It collects no data from anyone, so it collects none from children.
+Uzero is for people who are at least 13 and meet the minimum age in their country.
 
 ## 10. Security
 
@@ -100,15 +104,15 @@ Uzero asks for as few permissions as it can. It checks every internal message, l
 
 ## 11. Google API data and store policies
 
-Uzero's use of information received from Google follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. On Firefox, the extension tells Mozilla that it collects no data (`data_collection_permissions: none`).
+Uzero's use of information received from Google follows the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. On Firefox, Uzero declares no required data collection. It asks for optional permission to collect personally identifying information when you submit the signup form in Settings.
 
 Uzero is an independent project. It is not made, endorsed or supported by Google. Google, Gmail and Google Drive are trademarks of Google LLC.
 
 ## 12. Tips and purchases
 
-Uzero itself collects nothing, whether you pay or not. If you choose to tip through Gumroad, Polar or Ko-fi, that service handles your payment under its own privacy policy, and we never see your card details. The service shares your name, email address, country and the amount with us. We keep them only for tax records and refunds, and we never sell them or give them to anyone else. To see or delete what we hold, email [hello@anvilnine.com](mailto:hello@anvilnine.com).
+We aren't accepting tips for Uzero. The extension doesn't ask for billing details or send us a purchase history.
 
-If you buy the Safari version on Apple's App Store, Apple handles the purchase under its own privacy policy and does not give us your name or email address.
+Uzero for Safari hasn't launched yet. When it does, Apple will handle App Store purchases. We won't receive your card details.
 
 ## 13. Changes to this policy
 
@@ -120,7 +124,7 @@ Questions or requests: email [hello@anvilnine.com](mailto:hello@anvilnine.com).
 
 ## Appendix: Google sites Uzero can access
 
-Uzero asks for access to these 44 sites only, over HTTPS. It uses them to read your account list (`accounts.google.com`) and to open Google links in the account you pick. `www.google.com` also supports account-list requests through an existing normal Safari tab and sign-out landing-page detection.
+Uzero asks for access to these 45 Google sites over HTTPS. It uses them to read your account list (`accounts.google.com`) and to open Google links in the account you pick. `www.google.com` also supports account-list requests through an existing normal Safari tab and sign-out landing-page detection.
 
 - `accounts.google.com`
 - `admanager.google.com`
@@ -162,6 +166,7 @@ Uzero asks for access to these 44 sites only, over HTTPS. It uses them to read y
 - `studio.youtube.com`
 - `tagmanager.google.com`
 - `tasks.google.com`
+- `translate.google.com`
 - `voice.google.com`
 - `workspace.google.com`
 - `www.google.com`

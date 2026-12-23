@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { accountsItem, loopPausesItem, prefsItem, statusItem, wizardItem } from './store';
 import { LOGOUT_URL, WIZARD_TTL_MS } from './wizard';
+import { ASK_KEY } from './ask';
 
 const dnr = {
   getDynamicRules: vi.fn(async () => [{ id: 7 }]),
@@ -48,6 +49,47 @@ beforeEach(async () => {
 });
 
 describe('background router', () => {
+  const reviewClaim = { type: 'claimReorderReview', startedAt: 1 };
+  const completedWizard = {
+    phase: 'done' as const, startedAt: 1, current: 2,
+    queue: ['a@x.com', 'b@x.com'], completed: ['a@x.com', 'b@x.com'],
+  };
+
+  it('claims a fully verified reorder only once across two tabs and subsequent page loads', async () => {
+    await wizardItem.setValue(completedWizard);
+    const claims = await Promise.all([send(reviewClaim), send(reviewClaim)]);
+    expect(claims.map((claim) => claim.data)).toEqual([true, false]);
+    expect((await fakeBrowser.storage.local.get(ASK_KEY))[ASK_KEY]).toMatchObject({ shown: true });
+    expect((await send(reviewClaim)).data).toBe(false);
+  });
+
+  it.each([
+    { ...completedWizard, phase: 'error' as const },
+    { ...completedWizard, completed: ['a@x.com'] },
+    { ...completedWizard, startedAt: 2 },
+  ])('does not claim an incomplete or different reorder', async (wizard) => {
+    await wizardItem.setValue(wizard);
+    expect((await send(reviewClaim)).data).toBe(false);
+    expect((await fakeBrowser.storage.local.get(ASK_KEY))[ASK_KEY]).toBeUndefined();
+  });
+
+  it('checks the latest Google order before claiming', async () => {
+    await wizardItem.setValue(completedWizard);
+    await send({ type: 'refresh' });
+    rows = [row('b@x.com', 0), row('a@x.com', 1)];
+    expect((await send(reviewClaim)).data).toBe(false);
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }));
+    expect((await send(reviewClaim)).data).toBe(false);
+    rows = [row('a@x.com', 0), row('b@x.com', 1)];
+    expect((await send(reviewClaim)).data).toBe(true);
+  });
+
+  it.each([{ rating: 5, dismissals: 0 }, { dismissals: 1 }, { dismissals: 0, shown: true }])('does not ask again with persisted state', async (ask) => {
+    await wizardItem.setValue(completedWizard);
+    await fakeBrowser.storage.local.set({ [ASK_KEY]: ask });
+    expect((await send(reviewClaim)).data).toBe(false);
+  });
+
   it('rejects untrusted senders and unknown messages', async () => {
     expect(await send({ type: 'getState' }, { id: 'other', url: 'chrome-extension://other/x.html' })).toEqual({
       ok: false, error: 'Forbidden sender',
@@ -75,7 +117,7 @@ describe('background router', () => {
   it('reports fetch errors in status', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 403 }));
     const res = await send({ type: 'refresh' });
-    expect(res.data.status).toMatchObject({ kind: 'error', message: expect.stringContaining('403') });
+    expect(res.data.status).toMatchObject({ kind: 'error', message: 'errors.googleAnswered', params: { status: '403' } });
   });
 
   it('savePrefs validates, then replaces dynamic rules atomically', async () => {
@@ -106,6 +148,25 @@ describe('background router', () => {
     const tab = await fakeBrowser.tabs.create({ url: 'https://meet.google.com/abc?authuser=1', active: true });
     vi.spyOn(fakeBrowser.tabs, 'query').mockImplementation((async () => [tab]) as never);
     expect((await send({ type: 'activeTabService' })).data).toEqual({ serviceId: 'meet', email: 'b@x.com' });
+  });
+
+  it('offers Play in the launcher and switches without assuming its active account', async () => {
+    await send({ type: 'refresh' });
+    const tab = await fakeBrowser.tabs.create({ url: 'https://play.google.com/store/apps', active: true });
+    vi.spyOn(fakeBrowser.tabs, 'query').mockImplementation(async () => [tab]);
+    expect((await send({ type: 'listServices' })).data).toContainEqual({
+      id: 'play-store', name: 'Google Play Store', home: 'https://play.google.com/store/apps', switchOnly: true,
+    });
+    expect((await send({ type: 'activeTabService' })).data).toEqual({ serviceId: 'play-store', email: null });
+    expect((await send({ type: 'switchActiveTab', email: 'b@x.com' })).data).toEqual({ ok: true });
+    expect((await fakeBrowser.tabs.get(tab.id!)).url).toBe('https://play.google.com/store/apps?authuser=1');
+  });
+
+  it('opens Drawings in the selected account without creating a file', async () => {
+    await send({ type: 'refresh' });
+    const create = vi.spyOn(fakeBrowser.tabs, 'create');
+    expect((await send({ type: 'openService', serviceId: 'drawings', email: 'b@x.com' })).data).toEqual({ ok: true });
+    expect(create).toHaveBeenCalledWith({ url: 'https://drive.google.com/drive/u/1/search?q=type%3Adrawing' });
   });
 
   it('runs the wizard: open, begin (sign out), sign in, done', async () => {

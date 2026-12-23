@@ -2,6 +2,9 @@
 // docs/feedback-forms.md at the Anvil Nine root. Opening a link is the only thing that leaves the
 // browser, and only when the user clicks it. Uzero has no accounts, so no user fields are sent.
 
+export const ISSUES_URL = 'https://github.com/anvilnine/uzero/issues';
+export const SUPPORT_EMAIL_URL = 'mailto:hello@anvilnine.com';
+
 /** Feature request form. Set it to '' to hide the link. */
 export const FEATURE_REQUEST_URL = 'https://forms.zonily.cloud/form/9T5PLe7c';
 
@@ -34,4 +37,31 @@ export function pageContext(source: string): FormContext {
     version: manifest?.version,
     locale: typeof navigator === 'undefined' ? undefined : navigator.language,
   };
+}
+
+/** New issue on the public repo, using .github/ISSUE_TEMPLATE/mistranslation.yml. */
+export const MISTRANSLATION_URL = 'https://github.com/anvilnine/uzero/issues/new';
+
+export interface MistranslationContext {
+  /** Tag of the language shown, e.g. `de`. */
+  language: string;
+  /** Where the link sits, e.g. `Settings`. English, so the maintainer can read it. */
+  where: string;
+  version?: string;
+  browser?: string;
+}
+
+/**
+ * Prefilled mistranslation issue. Only the language, place, version and browser go in the URL:
+ * never account emails, names or labels.
+ */
+export function mistranslationLink(ctx: MistranslationContext): string {
+  const u = new URL(MISTRANSLATION_URL);
+  u.searchParams.set('template', 'mistranslation.yml');
+  u.searchParams.set('title', `[${ctx.language}] Mistranslation`);
+  u.searchParams.set('language', ctx.language);
+  u.searchParams.set('where', ctx.where);
+  if (ctx.version) u.searchParams.set('version', ctx.version);
+  if (ctx.browser) u.searchParams.set('browser', ctx.browser);
+  return u.toString();
 }

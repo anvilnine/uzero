@@ -2,10 +2,12 @@
   import { untrack } from 'svelte';
   import type { LabelColor, ServiceInfo } from '../../lib/types';
   import Avatar from '../../ui/Avatar.svelte';
+  import ColorPicker from '../../ui/ColorPicker.svelte';
   import Icon from '../../ui/Icon.svelte';
   import Swatches from '../../ui/Swatches.svelte';
   import { LABEL_MAX, toneOf, type Row } from '../../ui/model';
   import { openOptions } from '../../ui/nav';
+  import { t } from '../../lib/i18n';
 
   let {
     row,
@@ -61,7 +63,10 @@
   }
 
   const first = $derived(row.name.split(' ')[0] || row.name);
-  const shown = $derived(services.slice(0, 9));
+  const tone = $derived(toneOf(row));
+  const quickAppCount = 9;
+  const quickApps = $derived(services.slice(0, quickAppCount));
+  const moreApps = $derived(services.slice(quickAppCount));
 </script>
 
 <dialog
@@ -80,7 +85,7 @@
         name={row.name}
         email={row.email}
         photo={row.account?.photo}
-        tone={toneOf(row)}
+        {tone}
         size={40}
         dim={row.inactive}
       />
@@ -88,34 +93,44 @@
         <h2 id="sheet-title">{row.name}</h2>
         <p>{row.email}</p>
       </div>
-      <button type="button" class="icon-btn" aria-label="Close" onclick={close}>
+      <button type="button" class="icon-btn" aria-label={t('sheet.close')} onclick={close}>
         <Icon name="close" />
       </button>
     </header>
 
     {#if row.inactive}
       <p class="note">
-        Signed out. Sign in again at accounts.google.com to open apps as this account.
+        {t('sheet.signedOut')}
       </p>
-    {:else if shown.length}
+    {:else if quickApps.length}
       <section aria-labelledby="open-h">
-        <h3 id="open-h">Open as {first}</h3>
+        <h3 id="open-h">{t('sheet.openAs', { name: first })}</h3>
         <div class="apps">
-          {#each shown as s (s.id)}
+          {#each quickApps as s (s.id)}
             <button type="button" class="app" onclick={() => onopen(s.id)}>{s.name}</button>
           {/each}
         </div>
+        {#if moreApps.length}
+          <details>
+            <summary>{t('sheet.moreApps')}</summary>
+            <div class="apps">
+              {#each moreApps as s (s.id)}
+                <button type="button" class="app" onclick={() => onopen(s.id)}>{s.name}</button>
+              {/each}
+            </div>
+          </details>
+        {/if}
       </section>
     {/if}
 
     <section aria-labelledby="label-h">
-      <h3 id="label-h">Label</h3>
+      <h3 id="label-h">{t('sheet.label')}</h3>
       <input
         class="field"
         type="text"
         value={label}
         maxlength={LABEL_MAX}
-        placeholder="Work, School, Shop…"
+        placeholder={t('sheet.labelPlaceholder')}
         aria-labelledby="label-h"
         oninput={onInput}
         onchange={commit}
@@ -124,11 +139,12 @@
         }}
       />
       <Swatches
-        value={toneOf(row)}
+        value={tone}
         onchange={oncolor}
         name="color-{row.email}"
-        legend="Label color"
+        legend={t('sheet.labelColor')}
       />
+      <ColorPicker value={tone} label={t('colors.custom')} showLabel onchange={oncolor} />
     </section>
 
     <footer>
@@ -139,7 +155,7 @@
           disabled={row.slot === 1}
           onclick={() => onmove(-1)}
         >
-          Move up
+          {t('sheet.moveUp')}
         </button>
         <button
           type="button"
@@ -147,11 +163,11 @@
           disabled={row.slot === total}
           onclick={() => onmove(1)}
         >
-          Move down
+          {t('sheet.moveDown')}
         </button>
       </div>
       <button type="button" class="btn btn-text" onclick={() => openOptions()}>
-        Settings
+        {t('sheet.settings')}
       </button>
     </footer>
   </div>
@@ -239,6 +255,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+  summary {
+    padding: 8px 0;
+    cursor: pointer;
+    color: var(--on-surface-variant);
+    font-size: var(--t-md);
   }
   .app {
     height: 32px;

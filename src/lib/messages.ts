@@ -43,6 +43,10 @@ export function parseRequest(msg: unknown): Request | null {
     case 'wizardQueue':
       // Empty is fine here: the user may remove everyone, then add some back before starting.
       return Array.isArray(m.queue) ? { type, queue: sanitizeEmails(m.queue) } : null;
+    case 'claimReorderReview':
+      return typeof m.startedAt === 'number' && Number.isFinite(m.startedAt)
+        ? { type, startedAt: m.startedAt }
+        : null;
     default:
       return null;
   }

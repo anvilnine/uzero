@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: domyślne konto i kolejność w Google"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "Wybierz domyślne konto Google. Otwieraj linki (Gmail, Dysk, Kalendarz) na właściwym koncie lub naprawdę zmień kolejność /u/0, /u/1."
+  },
+  "extDescriptionSafari": {
+    "message": "Wybierz domyślne konto Google i kolejność zalogowanych kont Google."
+  },
+  "guideFrameTitle": {
+    "message": "Przewodnik Uzero po zmianie kolejności"
+  },
+  "switchCommand1": {
+    "message": "Przełącz tę kartę na konto nr 1 w twojej kolejności"
+  },
+  "switchCommand2": {
+    "message": "Przełącz tę kartę na konto nr 2 w twojej kolejności"
+  },
+  "switchCommand3": {
+    "message": "Przełącz tę kartę na konto nr 3 w twojej kolejności"
+  },
+  "switchCommand4": {
+    "message": "Przełącz tę kartę na konto nr 4 w twojej kolejności"
+  }
+}

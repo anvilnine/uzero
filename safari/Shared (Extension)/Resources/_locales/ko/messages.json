@@ -1,0 +1,29 @@
+{
+  "extName": {
+    "message": "Uzero: Google 기본 계정 및 순서"
+  },
+  "extNameSafari": {
+    "message": "Uzero"
+  },
+  "extDescription": {
+    "message": "기본 Google 계정을 선택하세요. Gmail, 드라이브, 캘린더 링크를 원하는 계정으로 열거나 /u/0, /u/1 순서를 실제로 변경할 수 있어요."
+  },
+  "extDescriptionSafari": {
+    "message": "기본 Google 계정을 선택하고 로그인된 Google 계정의 순서를 정하세요."
+  },
+  "guideFrameTitle": {
+    "message": "Uzero 순서 변경 가이드"
+  },
+  "switchCommand1": {
+    "message": "이 탭을 내 순서의 1번 계정으로 전환"
+  },
+  "switchCommand2": {
+    "message": "이 탭을 내 순서의 2번 계정으로 전환"
+  },
+  "switchCommand3": {
+    "message": "이 탭을 내 순서의 3번 계정으로 전환"
+  },
+  "switchCommand4": {
+    "message": "이 탭을 내 순서의 4번 계정으로 전환"
+  }
+}

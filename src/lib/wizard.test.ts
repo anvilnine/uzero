@@ -69,8 +69,8 @@ describe('wizard reducer', () => {
     let s = signingIn();
     s = reduce(s, { type: 'accounts', accounts: signedIn('c@x.com') })!;
     expect(s.phase).toBe('error');
-    expect(s.error).toContain('c@x.com');
-    expect(s.error).toContain('b@x.com');
+    // Only the email that signed in instead is kept; the UI words the message.
+    expect(s.error).toBe('c@x.com');
     expect(s.completed).toEqual(['c@x.com']);
     s = reduce(s, { type: 'skip' })!;
     expect(s).toMatchObject({ phase: 'signing-in', current: 1, error: undefined });
@@ -115,10 +115,6 @@ describe('wizard reducer', () => {
     expect(reduce(s, { type: 'begin' })).toBe(s);
   });
 
-  it('records the tab id', () => {
-    expect(reduce(opened(), { type: 'tabOpened', tabId: 9 })?.tabId).toBe(9);
-  });
-
   it('tags errors with their kind, and clears it on the way out', () => {
     let s = reduce(signingIn(), { type: 'accounts', accounts: signedIn('c@x.com') })!;
     expect(s.errorKind).toBe('wrong-account');
@@ -156,7 +152,9 @@ describe('wizard reducer', () => {
     expect(s).toMatchObject({ phase: 'signing-in', current: 2 });
     const t = reduce({ ...s, completed: ['x@x.com', 'c@x.com'] }, { type: 'accounts', accounts: signedIn('x@x.com', 'c@x.com') })!;
     expect(t).toMatchObject({ phase: 'error', errorKind: 'out-of-order' });
-    expect(t.error).toContain('c@x.com');
+    // The UI shows where Google lists it from `completed`.
+    expect(t.completed.indexOf('c@x.com') + 1).toBe(2);
+    expect(t.error).toBeUndefined();
   });
 
   it('open never resets a reorder in progress', () => {
@@ -171,10 +169,6 @@ describe('wizard reducer', () => {
     expect(reduce(done, { type: 'open', queue: ['a@x.com'], now: 9 })).toEqual({
       phase: 'confirm', queue: ['a@x.com'], current: 0, completed: [], startedAt: 9, tabId: 5, pageTabId: 6,
     });
-  });
-
-  it('records the reorder page tab', () => {
-    expect(reduce(opened(), { type: 'pageOpened', tabId: 11 })?.pageTabId).toBe(11);
   });
 
   it('expires an active wizard after 30 idle minutes', () => {

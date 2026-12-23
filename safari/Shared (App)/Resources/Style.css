@@ -17,3 +17,5 @@ button:hover { background: #8C2F0B; }
 .note { font-size: 14px; }
 @media (min-width: 600px) { body { padding-top: 36px; } }
 h1 { color: #D9541E; }
+.ai a { color: #A7380D; font-weight: 600; }
+.ai a:focus-visible { outline: 3px solid #231F1B; outline-offset: 2px; }

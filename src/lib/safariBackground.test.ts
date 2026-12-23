@@ -3,6 +3,10 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { accountsItem, statusItem, prefsItem, wizardItem, loopPausesItem } from './store';
 import { fetchAccountsViaTab, NoGoogleTabError } from './safariAccounts';
 import * as safariPin from './safariPin';
+import { pinErrorText, statusText } from '../ui/nav';
+
+/** The Pin error line a page shows, in English. */
+const pinText = (state: any): string | null => pinErrorText(state.pinError, state.pinErrorParams);
 
 const account = { email: 'a@example.com', name: 'A', photo: '', index: 1, signedOut: false };
 const own = { id: 'test-extension-id', url: 'chrome-extension://test-extension-id/popup.html' };
@@ -71,8 +75,8 @@ it.each([true, undefined, null, 'false', 0, 'throw', 'missing'])('clears legacy 
   else privateAccess.mockResolvedValue(access);
   dynamic.mockClear(); session.mockClear();
   const state = await send({ type: 'getState' });
-  expect(state.data.pinError).toContain('Allow in Private Browsing');
-  expect(state.data.pinError).toContain(access === true ? 'off' : 'verify');
+  expect(pinText(state.data)).toContain('Allow in Private Browsing');
+  expect(pinText(state.data)).toContain(access === true ? 'off' : 'verify');
   expect(dynamic.mock.calls.at(-1)![0]).toMatchObject({ removeRuleIds: [7] });
   expect(dynamic.mock.calls.at(-1)![0].addRules ?? []).toEqual([]);
   expect(session.mock.calls.at(-1)![0]).toMatchObject({ removeRuleIds: [1, 9001] });
@@ -96,7 +100,7 @@ it('recovers saved Pin after private access is disabled, including unchanged pre
   await accountsItem.setValue([account]);
   privateAccess.mockResolvedValue(true);
   await send({ type: 'savePrefs', patch: { pinEnabled: true, order: [account.email] } });
-  expect((await send({ type: 'getState' })).data.pinError).toContain('off');
+  expect(pinText((await send({ type: 'getState' })).data)).toContain('off');
   privateAccess.mockResolvedValue(false);
   await send({ type: 'savePrefs', patch: { pinEnabled: true } });
   expect(dynamic.mock.calls.at(-1)![0].addRules.length).toBeGreaterThan(10);
@@ -119,7 +123,9 @@ it('keeps rule-installation failures visible without replacing account errors', 
   dynamic.mockImplementation(async o => { if (o.addRules?.length) throw new Error('DNR rejected'); });
   await send({ type: 'savePrefs', patch: { pinEnabled: true, order: [account.email] } });
   const state = await send({ type: 'getState' });
-  expect(state.data.pinError).toContain('DNR rejected');
+  expect(state.data.pinError).toBe('safari.pinRulesFailedPaused');
+  expect(state.data.pinErrorParams).toEqual({ detail: 'DNR rejected' });
+  expect(pinText(state.data)).toContain('DNR rejected');
   expect(state.data.status.message).toBe('Google request failed (403).');
   expect(dynamic.mock.calls.at(-1)![0].addRules ?? []).toEqual([]);
   dynamic.mockImplementation(async () => {});
@@ -132,7 +138,7 @@ it('waits for expired-wizard Pin recovery before returning its installation stat
   dynamic.mockImplementation(async o => { if (o.addRules?.length) throw new Error('resume rejected'); });
   const state = await send({ type: 'getState' });
   expect(state.data.wizard.errorKind).toBe('expired');
-  expect(state.data.pinError).toContain('resume rejected');
+  expect(pinText(state.data)).toContain('resume rejected');
   dynamic.mockImplementation(async () => {});
 });
 it('rechecks private access during refresh even when no Google tab exists', async () => {
@@ -208,7 +214,7 @@ it('reports a rejected loop-rule install and clears redirects too', async () => 
   await loopPausesItem.setValue({ 'mail.google.com': Date.now() + 60_000 });
   session.mockImplementation(async o => { if (o.addRules?.length) throw new Error('session rejected'); });
   const state = await send({ type: 'getState' });
-  expect(state.data.pinError).toContain('session rejected');
+  expect(pinText(state.data)).toContain('session rejected');
   expect(dynamic.mock.calls.at(-1)![0].addRules ?? []).toEqual([]);
   session.mockImplementation(async () => {});
 });
@@ -219,8 +225,8 @@ it('does not claim failed rule cleanup succeeded', async () => {
   privateAccess.mockResolvedValue(true);
   dynamic.mockRejectedValue(new Error('removal rejected'));
   const state = await send({ type: 'getState' });
-  expect(state.data.pinError).toContain('could not confirm that existing rules were removed');
-  expect(state.data.pinError).toContain('Allow in Private Browsing off');
+  expect(pinText(state.data)).toContain('could not confirm that existing rules were removed');
+  expect(pinText(state.data)).toContain('Allow in Private Browsing off');
   dynamic.mockImplementation(async () => {});
 });
 it.each([false, true])('does not announce a requested Pin=%s state after cleanup fails', async requestedOn => {
@@ -232,7 +238,7 @@ it.each([false, true])('does not announce a requested Pin=%s state after cleanup
   await send({ type: 'savePrefs', patch: { pinEnabled: requestedOn } });
   const state = (await send({ type: 'getState' })).data;
   expect(state.prefs.pinEnabled).toBe(requestedOn);
-  expect(state.pinError).toContain('could not confirm that existing rules were removed');
+  expect(pinText(state)).toContain('could not confirm that existing rules were removed');
   const feedback = safariPin.safariPinFeedback(state.prefs.pinEnabled, state.pinError, true);
   expect(feedback).toBe('Pin needs attention. Your choices are saved.');
   expect(feedback).not.toMatch(/\b(on|off|paused)\b/);
@@ -311,7 +317,9 @@ it('preserves account errors alongside the visible private-access instruction', 
   privateAccess.mockResolvedValue(true);
   const res = await send({ type: 'getState' });
   expect(res.data.status.message).toContain('Open any Google page');
-  expect(res.data.pinError).toContain('Allow in Private Browsing');
+  // English stored by an older version is shown as it is.
+  expect(statusText(res.data.status)).toBe('Open any Google page, then open Uzero again.');
+  expect(pinText(res.data)).toContain('Allow in Private Browsing');
 });
 it('pins service and overlay confirmation tab creation to a revalidated normal window', async () => {
   await prefsItem.setValue({ ...(await prefsItem.getValue()), safariGuideMode: 'overlay' });
@@ -332,8 +340,7 @@ it('accounts-driven wizard advancement cannot create into the focused private wi
   const create = vi.spyOn(fakeBrowser.tabs, 'create');
   // Alarm-driven refresh, while the private window is focused, bypasses message entry points.
   await fakeBrowser.alarms.onAlarm.trigger({ name: 'uzero-refresh' } as any);
-  await new Promise(resolve => setTimeout(resolve, 20));
-  expect(create).toHaveBeenCalledWith(expect.objectContaining({ windowId: 21 }));
+  await vi.waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ windowId: 21 })));
 });
 it('pauses wizard advancement and service creation without a verified normal window', async () => {
   vi.spyOn(fakeBrowser.windows, 'getAll').mockResolvedValue([{ id: 20, incognito: true }] as any);

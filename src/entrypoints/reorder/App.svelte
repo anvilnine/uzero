@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { getApi, type Api } from '../../lib/api';
-  import { addToQueue, inProgress, reorderQueue, restoreToQueue } from '../../lib/wizard';
+  import { formatNumber, t } from '../../lib/i18n';
+  import { addToQueue, inProgress, reorderQueue, restoreToQueue, WIZARD_TTL_MS } from '../../lib/wizard';
   import type { AppState, Request, WizardState } from '../../lib/types';
   import AskCard from '../../ui/AskCard.svelte';
   import Avatar from '../../ui/Avatar.svelte';
@@ -87,18 +88,18 @@
   // While Google is changing under us, nudge the background to look again.
   $effect(() => {
     if (!live) return;
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       api?.send({ type: 'refresh' }).catch(() => {});
     }, 3000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   });
 
   // Chrome sync can keep its own account signed in, so sign-out never finishes. After a while, offer a way on.
   $effect(() => {
     slowSignOut = false;
     if (!signingOut) return;
-    const t = setTimeout(() => (slowSignOut = true), 15_000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => (slowSignOut = true), 15_000);
+    return () => clearTimeout(timer);
   });
 
   // Move focus to the new step's heading so screen readers hear it.
@@ -158,42 +159,51 @@
 
   // Older saved states have no kind; they could only come from a wrong account.
   const errorKind = $derived(w?.errorKind ?? 'wrong-account');
+  // The wizard stores no text, only `errorKind` (and, for a wrong account, that account's email in
+  // `error`), so the message is worded here in the user's language.
   const errorCopy = $derived.by(() => {
     const email = currentRow?.email ?? '';
-    const n = (w?.current ?? 0) + 1;
+    const step = (w?.current ?? 0) + 1;
+    // Where Google lists the expected account now (the wizard keeps Google's list in `completed`).
+    const position = (w?.completed.indexOf(email) ?? -1) + 1;
+    // Only an email Google actually lists counts; older saved states hold an English sentence here.
+    const other = w?.error && w.completed.includes(w.error) ? w.error : null;
+    const unknown = t('reorder.wrongAccountDetailUnknown', { step, email });
     switch (errorKind) {
       case 'tab-closed':
         return {
-          heading: 'The Google tab was closed',
-          detail: `Account ${n} still needs to sign in.`,
-          lede: 'Reopen the sign-in page, or skip this account for now.',
-          retry: 'Reopen sign-in',
+          heading: t('reorder.tabClosedHeading'),
+          detail: t('reorder.tabClosedDetail', { step }),
+          lede: t('reorder.tabClosedLede'),
+          retry: t('reorder.tabClosedRetry'),
           tone: 'info',
         };
-      case 'expired':
+      case 'expired': {
+        const count = Math.round(WIZARD_TTL_MS / 60_000);
         return {
-          heading: 'Reorder paused',
+          heading: t('reorder.expiredHeading'),
           detail: !safari && app?.prefs.pinEnabled
-            ? 'Nothing happened for 30 minutes, so Pin is back on.'
-            : 'Nothing happened for 30 minutes, so Uzero paused the reorder.',
-          lede: 'Continue with this account, or skip it for now.',
-          retry: 'Continue',
+            ? t('reorder.expiredDetailPin', { count })
+            : t('reorder.expiredDetail', { count }),
+          lede: t('reorder.expiredLede'),
+          retry: t('reorder.expiredRetry'),
           tone: 'info',
         };
+      }
       case 'out-of-order':
         return {
-          heading: 'That account is out of order',
-          detail: `${w?.error ?? ''} Account ${n} should be ${email}.`,
-          lede: 'Try again to sign out and start over, or skip this account.',
-          retry: 'Try again',
+          heading: t('reorder.outOfOrderHeading'),
+          detail: position > 0 ? t('reorder.outOfOrderDetail', { email, position, step }) : unknown,
+          lede: t('reorder.outOfOrderLede'),
+          retry: t('reorder.errorRetry'),
           tone: 'warn',
         };
       default:
         return {
-          heading: 'That’s a different account',
-          detail: `${w?.error ?? 'Google shows a different account.'} Account ${n} should be ${email}.`,
-          lede: 'A password manager can fill in a different email. Try again signs out and starts over, so check the email on Google’s page before you type a password.',
-          retry: 'Try again',
+          heading: t('reorder.wrongAccountHeading'),
+          detail: other ? t('reorder.wrongAccountDetail', { other, email, step }) : unknown,
+          lede: t('reorder.wrongAccountLede'),
+          retry: t('reorder.errorRetry'),
           tone: 'warn',
         };
     }
@@ -234,7 +244,7 @@
 
   function removeFromQueue(email: string) {
     if (!w) return;
-    void editQueue(w.queue.filter((e) => e !== email), `Removed ${email}.`, `[data-restore="${CSS.escape(email)}"]`);
+    void editQueue(w.queue.filter((e) => e !== email), t('reorder.announceRemoved', { email }), `[data-restore="${CSS.escape(email)}"]`);
   }
 
   async function openAdd() {
@@ -256,13 +266,16 @@
     if (!w) return;
     const res = addToQueue(w.queue, draft, everyone);
     if (!res.ok) {
-      addError = res.reason === 'duplicate' ? 'That account is already in the list.' : 'Enter a full email address.';
+      addError = res.reason === 'duplicate' ? t('reorder.addDuplicate') : t('reorder.addInvalid');
       addInput?.focus();
       return;
     }
     addError = null;
     draft = '';
-    await editQueue(res.queue, res.restored ? `Added back ${res.email}.` : `Added ${res.email}.`, '#add-email');
+    const note = res.restored
+      ? t('reorder.announceAddedBack', { email: res.email })
+      : t('reorder.announceAdded', { email: res.email });
+    await editQueue(res.queue, note, '#add-email');
   }
 
   /** Move a typed-in account up or down the list, keeping focus on the same button. */
@@ -272,12 +285,16 @@
     const to = from + by;
     if (from < 0 || to < 0 || to >= w.queue.length) return;
     const dir = by < 0 ? 'up' : 'down';
-    void editQueue(move(w.queue, from, to), `Moved ${email} to ${to + 1}.`, `[data-move-${dir}="${CSS.escape(email)}"]`);
+    void editQueue(
+      move(w.queue, from, to),
+      t('reorder.announceMoved', { email, position: to + 1 }),
+      `[data-move-${dir}="${CSS.escape(email)}"]`,
+    );
   }
 
   function addBack(email: string) {
     if (!w) return;
-    void editQueue(restoreToQueue(w.queue, everyone, email), `Added back ${email}.`, `[data-remove="${CSS.escape(email)}"]`);
+    void editQueue(restoreToQueue(w.queue, everyone, email), t('reorder.announceAddedBack', { email }), `[data-remove="${CSS.escape(email)}"]`);
   }
 
   // Password managers often fill a different email on Google's page; pasting the right one is quickest.
@@ -288,7 +305,7 @@
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => (copied = null), 2000);
     } catch {
-      actionError = 'Couldn’t copy. Select the email and copy it by hand.';
+      actionError = t('reorder.copyFailed');
     }
   }
 
@@ -296,7 +313,7 @@
   const steps = $derived.by(() => {
     if (!w || w.phase === 'confirm' || w.phase === 'done') return [];
     const out: { key: string; label: string; state: 'done' | 'now' | 'todo' | 'skipped' }[] = [
-      { key: 'out', label: 'Sign out of all accounts', state: w.phase === 'signing-out' ? 'now' : 'done' },
+      { key: 'out', label: t('reorder.stepSignOut'), state: w.phase === 'signing-out' ? 'now' : 'done' },
     ];
     queueRows.forEach((r, i) => {
       let state: 'done' | 'now' | 'todo' | 'skipped' = 'todo';
@@ -311,8 +328,15 @@
 
   async function turnOnPin() {
     if (!api || !app) return;
-    app = { ...app, prefs: { ...app.prefs, pinEnabled: true } };
-    await api.send({ type: 'savePrefs', patch: { pinEnabled: true } }).catch(() => {});
+    pending = 'savePrefs';
+    actionError = null;
+    try {
+      await api.send({ type: 'savePrefs', patch: { pinEnabled: true } });
+    } catch (e) {
+      actionError = errorText(e);
+    } finally {
+      pending = null;
+    }
   }
 
   // One step to sign out, one per account, then done.
@@ -327,18 +351,27 @@
 
   // Announced without moving focus (step changes move focus to the heading instead).
   const liveStatus = $derived.by(() => {
-    if (copied) return `Copied ${copied}.`;
+    if (copied) return t('reorder.copiedStatus', { email: copied });
     if (announce && w?.phase === 'confirm') return announce;
-    if (signingOut && slowSignOut) return 'Still waiting for Google. You can continue anyway.';
+    if (signingOut && slowSignOut) return t('reorder.slowSignOutStatus');
     return '';
   });
 
   const prep = [
-    'Every Google account signs out, in every tab. Save any open work in Google first.',
-    'Have each password and 2-Step Verification code ready.',
-    'Password managers (like LastPass) can fill in a different email. Check the email on Google’s page before you type a password.',
-    ...(safari ? [] : ['If Chrome itself is signed in with sync, Chrome may put that account back first. Pin still works.']),
+    t('reorder.prepSignOut'),
+    t('reorder.prepCodes'),
+    t('reorder.prepPasswordManager'),
+    ...(safari ? [] : [t('reorder.prepChromeSync')]),
   ];
+
+  // The email sits in bold inside a translated sentence: split the sentence around a marker
+  // instead of building it from pieces or using {@html} (queue emails can be typed by the user).
+  const MARK = '\u0000';
+  function aroundEmail(text: string): [string, string] {
+    const at = text.indexOf(MARK);
+    return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + MARK.length)];
+  }
+  const checkEmail = aroundEmail(t('reorder.howtoCheckEmail', { email: MARK }));
 </script>
 
 {#snippet chip(r: Row)}
@@ -349,70 +382,65 @@
 {/snippet}
 
 <div class="page" class:panel>
-  {#if embedded}<p class="embedded-label">Uzero guide · Google handles your sign-in</p>{/if}
+  {#if embedded}<p class="embedded-label">{t('reorder.embeddedLabel')}</p>{/if}
   <main class="card">
     {#if w && w.phase !== 'confirm'}
       <div
         class="progress"
         role="progressbar"
-        aria-label="Reorder progress"
+        aria-label={t('reorder.progressLabel')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
       >
-        <span style:width="{progress * 100}%"></span>
+        <span style:transform="scaleX({progress})"></span>
       </div>
     {/if}
 
     <img class="logo" src="/icon/32.png" alt="" width="32" height="32" />
 
     {#if loadError}
-      <h1>Couldn’t load the reorder</h1>
+      <h1>{t('reorder.loadErrorHeading')}</h1>
       <p class="lede">{loadError}</p>
       <div class="actions">
         <span></span>
-        <button type="button" class="btn btn-filled" onclick={() => location.reload()}>Try again</button>
+        <button type="button" class="btn btn-filled" onclick={() => location.reload()}>{t('reorder.loadRetry')}</button>
       </div>
     {:else if !app}
-      <p class="lede" aria-busy="true">Loading…</p>
+      <p class="lede" aria-busy="true">{t('reorder.loading')}</p>
     {:else if !w}
       <h1 tabindex="-1" bind:this={heading}>
-        {cancelled ? 'Reorder cancelled' : 'No reorder running'}
+        {cancelled ? t('reorder.cancelledHeading') : t('reorder.idleHeading')}
       </h1>
       <p class="lede">
-        {cancelled
-          ? 'Accounts you already signed back in to stay signed in. Sign in to the rest at accounts.google.com.'
-          : 'Put Google’s account order in your order by signing out and back in.'}
+        {cancelled ? t('reorder.cancelledLede') : t('reorder.idleLede')}
       </p>
       <div class="actions">
-        <button type="button" class="btn btn-text" onclick={close}>Close</button>
+        <button type="button" class="btn btn-text" onclick={close}>{t('reorder.close')}</button>
         <button type="button" class="btn btn-filled" onclick={startFresh} disabled={!!pending}>
-          Start with my order
+          {t('reorder.startWithMyOrder')}
         </button>
       </div>
     {:else if w.phase === 'confirm'}
-      <h1 tabindex="-1" bind:this={heading}>Reorder your Google accounts</h1>
-      <p class="lede">
-        Google numbers accounts in the order you sign in. You’ll sign out of every account, then sign
-        back in one at a time, in this order.
-      </p>
+      <h1 tabindex="-1" bind:this={heading}>{t('reorder.confirmHeading')}</h1>
+      <p class="lede">{t('reorder.confirmLede')}</p>
       {#if queueRows.length > 0}
-        <ol class="order" aria-label="Accounts to sign back in">
+        <ol class="order" aria-label={t('reorder.queueLabel')}>
           {#each queueRows as r, i (r.email)}
             <li>
-              <span class="n">{i + 1}</span>
+              <span class="n">{formatNumber(i + 1)}</span>
               <Avatar name={r.name} email={r.email} photo={r.account?.photo} tone={toneOf(r)} size={24} />
               {#if w.added?.includes(r.email)}
                 <span class="who">
                   <span class="who-name wrap">{r.email.split('@')[0]}<wbr />@{r.email.split('@').slice(1).join('@')}</span>
-                  <span class="who-note">New</span>
+                  <span class="who-note">{t('reorder.newNote')}</span>
                 </span>
                 <span class="moves">
                   <button
                     type="button"
                     class="icon-btn"
                     data-move-up={r.email}
-                    aria-label="Move {r.email} up"
+                    aria-label={t('reorder.moveUpLabel', { email: r.email })}
                     onclick={() => shift(r.email, -1)}
                     disabled={!!pending || i === 0}
                   >
@@ -422,7 +450,7 @@
                     type="button"
                     class="icon-btn"
                     data-move-down={r.email}
-                    aria-label="Move {r.email} down"
+                    aria-label={t('reorder.moveDownLabel', { email: r.email })}
                     onclick={() => shift(r.email, 1)}
                     disabled={!!pending || i === queueRows.length - 1}
                   >
@@ -434,7 +462,7 @@
                   <span class="who-name">{r.meta.label ?? r.name}</span>
                   <span class="who-email">{r.email}</span>
                   {#if r.account?.signedOut}
-                    <span class="who-note">Signed out</span>
+                    <span class="who-note">{t('reorder.signedOutNote')}</span>
                   {/if}
                 </span>
               {/if}
@@ -442,21 +470,21 @@
                 type="button"
                 class="btn btn-text row-btn"
                 data-remove={r.email}
-                aria-label="Remove {r.email}"
+                aria-label={t('reorder.removeLabel', { email: r.email })}
                 onclick={() => removeFromQueue(r.email)}
                 disabled={!!pending}
               >
-                Remove
+                {t('reorder.remove')}
               </button>
             </li>
           {/each}
         </ol>
       {:else}
-        <p class="empty">No accounts yet.</p>
+        <p class="empty">{t('reorder.empty')}</p>
       {/if}
       {#if adding}
         <form class="add" onsubmit={addEmail} novalidate>
-          <label for="add-email">Email address</label>
+          <label for="add-email">{t('reorder.emailLabel')}</label>
           <div class="add-row">
             <input
               id="add-email"
@@ -464,26 +492,26 @@
               type="email"
               autocomplete="off"
               spellcheck="false"
-              placeholder="name@example.com"
+              placeholder={t('reorder.emailPlaceholder')}
               bind:value={draft}
               bind:this={addInput}
               aria-invalid={addError ? 'true' : undefined}
               aria-describedby={addError ? 'add-error' : undefined}
               onkeydown={(e) => e.key === 'Escape' && closeAdd()}
             />
-            <button type="submit" class="btn btn-tonal" disabled={!!pending}>Add</button>
+            <button type="submit" class="btn btn-tonal" disabled={!!pending}>{t('reorder.add')}</button>
           </div>
           {#if addError}<p class="add-error" id="add-error">{addError}</p>{/if}
-          <button type="button" class="btn btn-text add-done" onclick={closeAdd}>Done</button>
+          <button type="button" class="btn btn-text add-done" onclick={closeAdd}>{t('reorder.addDone')}</button>
         </form>
       {:else}
         <button type="button" class="btn btn-text add-open" data-open-add onclick={openAdd} disabled={!!pending}>
           <Icon name="plus" size={18} />
-          Add an account
+          {t('reorder.addAccount')}
         </button>
       {/if}
       {#if removedRows.length > 0}
-        <h2 id="removed-heading">Removed</h2>
+        <h2 id="removed-heading">{t('reorder.removedHeading')}</h2>
         <ul class="order removed" aria-labelledby="removed-heading">
           {#each removedRows as r (r.email)}
             <li>
@@ -496,62 +524,60 @@
                 type="button"
                 class="btn btn-text row-btn"
                 data-restore={r.email}
-                aria-label="Add back {r.email}"
+                aria-label={t('reorder.addBackLabel', { email: r.email })}
                 onclick={() => addBack(r.email)}
                 disabled={!!pending}
               >
-                Add back
+                {t('reorder.addBack')}
               </button>
             </li>
           {/each}
         </ul>
       {/if}
-      <h2>Before you start</h2>
+      <h2>{t('reorder.prepHeading')}</h2>
       <ul class="prep">
         {#each prep as p (p)}
           <li>{p}</li>
         {/each}
       </ul>
       <div class="actions">
-        <button type="button" class="btn btn-text" onclick={notNow} disabled={!!pending}>Not now</button>
+        <button type="button" class="btn btn-text" onclick={notNow} disabled={!!pending}>{t('reorder.notNow')}</button>
         <button
           type="button"
           class="btn btn-filled"
           onclick={() => act('wizardBegin')}
           disabled={!!pending || w.queue.length === 0}
         >
-          Sign out and start
+          {t('reorder.signOutAndStart')}
         </button>
       </div>
     {:else if w.phase === 'signing-out'}
-      <h1 tabindex="-1" bind:this={heading}>Signing out</h1>
-      <p class="lede">
-        A Google tab is signing you out of every account. This page continues when Google is done.
-      </p>
+      <h1 tabindex="-1" bind:this={heading}>{t('reorder.signingOutHeading')}</h1>
+      <p class="lede">{t('reorder.signingOutLede')}</p>
       <div class="status">
         <span class="spinner" aria-hidden="true"></span>
-        <span>Waiting for Google</span>
+        <span>{t('reorder.waitingForGoogle')}</span>
       </div>
       {#if slowSignOut}
         <p class="tip">
           <Icon name="alert" size={18} />
-          <span>Still signed in? Chrome sync can keep its own account. Continue, and it stays where Google puts it.</span>
+          <span>{t('reorder.slowSignOutTip')}</span>
         </p>
       {/if}
       <div class="actions">
         {#if slowSignOut}
           <button type="button" class="btn btn-text" onclick={() => act('wizardContinue')} disabled={!!pending}>
-            Continue anyway
+            {t('reorder.continueAnyway')}
           </button>
         {:else}
           <span></span>
         {/if}
         <button type="button" class="btn btn-filled" onclick={goToGoogleTab} disabled={!!pending}>
-          Go to the Google tab
+          {t('reorder.goToGoogleTab')}
         </button>
       </div>
     {:else if (w.phase === 'signing-in' || w.phase === 'error') && currentRow}
-      <p class="step">Account {w.current + 1} of {w.queue.length}</p>
+      <p class="step">{t('reorder.stepCount', { step: w.current + 1, total: w.queue.length })}</p>
       {#if w.phase === 'error'}
         <h1 tabindex="-1" bind:this={heading}>{errorCopy.heading}</h1>
         {@render chip(currentRow)}
@@ -559,14 +585,14 @@
         <p class="lede left">{errorCopy.lede}</p>
         <div class="actions">
           <button type="button" class="btn btn-text" onclick={() => act('wizardSkip')} disabled={!!pending}>
-            Skip this account
+            {t('reorder.skipAccount')}
           </button>
           <button type="button" class="btn btn-filled" onclick={() => act('wizardRetry')} disabled={!!pending}>
             {errorCopy.retry}
           </button>
         </div>
       {:else}
-        <h1 tabindex="-1" bind:this={heading}>Sign in as</h1>
+        <h1 tabindex="-1" bind:this={heading}>{t('reorder.signInAsHeading')}</h1>
         <div class="target">
           <Avatar
             name={currentRow.name}
@@ -585,106 +611,117 @@
             type="button"
             class="btn btn-text copy"
             onclick={() => copyEmail(currentRow.email)}
-            aria-label="Copy {currentRow.email}"
+            aria-label={t('reorder.copyLabel', { email: currentRow.email })}
           >
             <Icon name={copied === currentRow.email ? 'check' : 'copy'} size={18} />
-            {copied === currentRow.email ? 'Copied' : 'Copy'}
+            {copied === currentRow.email ? t('reorder.copied') : t('reorder.copy')}
           </button>
         </div>
         <ol class="howto">
-          <li>In the Google tab, check that the email is <strong>{currentRow.email}</strong>.</li>
-          <li>Type its password. Do 2-Step Verification if Google asks.</li>
-          <li>Uzero goes to the next account by itself.</li>
+          <li>{checkEmail[0]}<strong>{currentRow.email}</strong>{checkEmail[1]}</li>
+          <li>{t('reorder.howtoPassword')}</li>
+          <li>{t('reorder.howtoNext')}</li>
         </ol>
         <p class="tip">
           <Icon name="key" size={18} />
-          <span>Did a password manager fill in a different email? Clear the email field, then paste this one.</span>
+          <span>{t('reorder.pasteTip')}</span>
         </p>
         <div class="status">
           <span class="spinner" aria-hidden="true"></span>
-          <span class="status-text">Waiting for you to sign in</span>
+          <span class="status-text">{t('reorder.waitingForSignIn')}</span>
           <button type="button" class="btn btn-text" onclick={() => act('wizardReopen')} disabled={!!pending}>
-            Reopen sign-in
+            {t('reorder.reopenSignIn')}
           </button>
         </div>
         <div class="actions">
           <button type="button" class="btn btn-text" onclick={() => act('wizardSkip')} disabled={!!pending}>
-            Skip this account
+            {t('reorder.skipAccount')}
           </button>
           <button type="button" class="btn btn-filled" onclick={goToGoogleTab} disabled={!!pending}>
-            Go to the Google tab
+            {t('reorder.goToGoogleTab')}
           </button>
         </div>
       {/if}
     {:else if w.phase === 'done'}
       <h1 tabindex="-1" bind:this={heading}>
-        {targets.length === 0 ? 'No accounts signed back in' : matches ? 'Google now uses your order' : 'Almost in order'}
+        {targets.length === 0
+          ? t('reorder.doneNoneHeading')
+          : matches
+            ? t('reorder.doneMatchHeading')
+            : t('reorder.doneAlmostHeading')}
       </h1>
       <p class="lede">
         {#if targets.length === 0}
-          You skipped every account. Sign in to them again at accounts.google.com.
+          {t('reorder.doneNoneLede')}
         {:else if matches}
-          Your first account is now Google’s default.
+          {t('reorder.doneMatchLede')}
         {:else}
-          {firstOff === 0
-            ? `Google put ${googleNow[0]?.email ?? 'another account'} first. Chrome sync can do this.`
-            : 'Some accounts aren’t where you put them.'}
-          {safari ? 'Pin is unavailable in Safari until private-window isolation can be guaranteed.' : app.prefs.pinEnabled
-            ? 'Pin is on, so links still open as your default.'
-            : 'Turn on Pin so links open as your default anyway.'}
+          <!-- Two whole sentences side by side, each translated on its own. -->
+          {firstOff !== 0
+            ? t('reorder.doneMisplaced')
+            : googleNow[0]
+              ? t('reorder.doneFirstOther', { email: googleNow[0].email })
+              : t('reorder.doneFirstUnknown')}
+          {safari
+            ? t('reorder.donePinSafari')
+            : app.prefs.pinEnabled
+              ? t('reorder.donePinOn')
+              : t('reorder.donePinOff')}
         {/if}
       </p>
 
-      <ol class="order" aria-label="Your order compared with Google’s order now">
+      <ol class="order" aria-label={t('reorder.compareLabel')}>
         {#each w.queue as email, i (email)}
           {@const j = targets.indexOf(email)}
           {@const g = j < 0 ? undefined : googleNow[j]}
           {@const ok = g?.email === email}
           <li>
-            <span class="n">{i + 1}</span>
+            <span class="n">{formatNumber(i + 1)}</span>
             <span class="who">
               <span class="who-name">{email}</span>
               {#if j < 0}
-                <span class="who-email">Skipped</span>
+                <span class="who-email">{t('reorder.skipped')}</span>
               {:else if !ok}
-                <span class="who-email">Google now: {g ? g.email : 'not signed in'}</span>
+                <span class="who-email">{g ? t('reorder.googleNow', { email: g.email }) : t('reorder.googleNowNone')}</span>
               {/if}
             </span>
             {#if j < 0}
               <span class="mark"></span>
             {:else if ok}
-              <span class="mark ok"><Icon name="check" size={18} /><span class="sr-only">Matches</span></span>
+              <span class="mark ok"><Icon name="check" size={18} /><span class="sr-only">{t('reorder.matches')}</span></span>
             {:else}
-              <span class="mark no"><Icon name="alert" size={18} /><span class="sr-only">Different</span></span>
+              <span class="mark no"><Icon name="alert" size={18} /><span class="sr-only">{t('reorder.different')}</span></span>
             {/if}
           </li>
         {/each}
       </ol>
 
-      {#if !safari && matches}
-        <AskCard />
+      {#if !safari && matches && targets.length === w.queue.length}
+        {#key w.startedAt}
+          <AskCard startedAt={w.startedAt} />
+        {/key}
       {/if}
 
       <div class="actions">
         {#if !safari && targets.length > 0 && !matches && !app.prefs.pinEnabled}
-          <button type="button" class="btn btn-text" onclick={close}>Close</button>
-          <button type="button" class="btn btn-filled" onclick={turnOnPin}>Turn on Pin</button>
+          <button type="button" class="btn btn-text" onclick={close}>{t('reorder.close')}</button>
+          <button type="button" class="btn btn-filled" onclick={turnOnPin} disabled={!!pending}>{t('reorder.turnOnPin')}</button>
         {:else}
           <span></span>
-          <button type="button" class="btn btn-filled" onclick={close}>Close</button>
+          <button type="button" class="btn btn-filled" onclick={close}>{t('reorder.close')}</button>
         {/if}
       </div>
     {/if}
 
     {#if steps.length > 0}
-      <ol class="steps" aria-label="Steps">
+      <ol class="steps" aria-label={t('reorder.stepsLabel')}>
         {#each steps as st (st.key)}
           <li class={st.state} aria-current={st.state === 'now' ? 'step' : undefined}>
             <span class="dot" aria-hidden="true">
               {#if st.state === 'done'}<Icon name="check" size={14} />{/if}
             </span>
             <span class="step-label">{st.label}</span>
-            {#if st.state === 'skipped'}<span class="who-email">Skipped</span>{/if}
+            {#if st.state === 'skipped'}<span class="who-email">{t('reorder.skipped')}</span>{/if}
           </li>
         {/each}
       </ol>
@@ -699,7 +736,7 @@
   {#if w && w.phase !== 'done' && w.phase !== 'confirm'}
     <div class="below">
       <button type="button" class="btn btn-text" onclick={() => act('wizardCancel')} disabled={!!pending}>
-        Cancel reorder
+        {t('reorder.cancel')}
       </button>
     </div>
   {/if}
@@ -736,7 +773,8 @@
     display: block;
     height: 100%;
     background: var(--primary);
-    transition: width 200ms var(--ease);
+    transform-origin: left center;
+    transition: transform 200ms var(--ease);
   }
 
   .logo {

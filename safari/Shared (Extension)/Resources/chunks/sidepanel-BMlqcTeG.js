@@ -1,0 +1,1 @@
+import{H as e,ut as t,z as n}from"./nav-C4Mh-0pP.js";import{t as r}from"./App-BV2iylKM.js";await n(),e(),t(r,{target:document.getElementById(`app`),props:{panel:!0}});
