@@ -30,13 +30,13 @@
     "i18n:check": "node scripts/i18n.mjs check"
   },
   "devDependencies": {
-    "@tsconfig/svelte": "^5.0.8",
+    "@tsconfig/svelte": "^5.0.9",
     "@wxt-dev/module-svelte": "^2.0.4",
-    "svelte": "^5.53.7",
+    "svelte": "^5.62.0",
     "svelte-check": "^4.4.4",
     "tslib": "^2.8.1",
-    "typescript": "^5.9.3",
-    "vite": "^8.1.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
     "vitest": "^5.1.0",
     "web-ext": "^10.5.0",
     "wxt": "^0.21.3"
