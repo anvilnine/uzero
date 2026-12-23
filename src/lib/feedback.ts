@@ -2,6 +2,9 @@
 // docs/feedback-forms.md at the Anvil Nine root. Opening a link is the only thing that leaves the
 // browser, and only when the user clicks it. Uzero has no accounts, so no user fields are sent.
 
+export const ISSUES_URL = 'https://github.com/anvilnine/uzero/issues';
+export const SUPPORT_EMAIL_URL = 'mailto:hello@anvilnine.com';
+
 /** Feature request form. Set it to '' to hide the link. */
 export const FEATURE_REQUEST_URL = 'https://forms.zonily.cloud/form/9T5PLe7c';
 

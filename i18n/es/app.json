@@ -357,5 +357,20 @@
   "reorder.stepsLabel": "Pasos",
   "reorder.stepSignOut": "Cerrar sesión en todas las cuentas",
   "guide.frameTitle": "Guía de Uzero para reordenar",
-  "guide.windowUnavailable": "Safari no pudo abrir una ventana de la guía. Abre los Ajustes de Uzero, elige Panel flotante de inicio de sesión y vuelve a abrir la pantalla para reordenar."
+  "guide.windowUnavailable": "Safari no pudo abrir una ventana de la guía. Abre los Ajustes de Uzero, elige Panel flotante de inicio de sesión y vuelve a abrir la pantalla para reordenar.",
+  "signup.title": "Nuevas herramientas por correo",
+  "signup.description": "Recibe un correo cuando Anvil Nine lance una nueva herramienta.",
+  "signup.email": "Correo electrónico",
+  "signup.newsletter": "Enviarme también el boletín de Anvil Nine",
+  "signup.submit": "Avísame",
+  "signup.submitting": "Registrando…",
+  "signup.success": "Ya estás en la lista.",
+  "signup.duplicate": "Ya estabas en la lista.",
+  "signup.error": "No pudimos registrarte. Inténtalo de nuevo.",
+  "signup.invalid": "Escribe un correo electrónico válido.",
+  "signup.hosted": "Abrir registro en uzero.app",
+  "signup.permission": "Usa el sitio web para registrarte.",
+  "options.reportBug": "Reportar un error en GitHub",
+  "options.emailSupport": "Soporte por correo",
+  "ask.ratingSaved": "Gracias por tu valoración privada."
 }

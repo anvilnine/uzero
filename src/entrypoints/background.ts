@@ -4,6 +4,7 @@ import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { KeyedError, type Account, type AppState, type Envelope, type Prefs, type Request, type ResponseMap, type StoredMessage, type WizardState } from '@/lib/types';
 import { fetchAccounts, indexByEmail } from '@/lib/accounts';
+import { ASK_KEY, hasFullReorderMatch, isFullReorder, sanitizeAsk, shouldAsk } from '@/lib/ask';
 import { fetchAccountsViaTab, isGoogleTabUrl, NoGoogleTabError } from '@/lib/safariAccounts';
 import {
   LOOP_MAX_HOSTS, LOOP_PAUSE_MS, LOOP_RULE_BASE_ID, buildRules, loopAllowRules, namesAccount, originRule,
@@ -99,6 +100,7 @@ const wizardLock = serial();
 const rulesLock = serial();
 const loopLock = serial();
 const statsLock = serial();
+const reviewLock = serial();
 
 function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
@@ -764,6 +766,26 @@ async function wizardContinue(): Promise<WizardState> {
   return state;
 }
 
+async function claimReorderReview(startedAt: number): Promise<boolean> {
+  if (IS_SAFARI) return false;
+  return reviewLock(async () => {
+    const ask = sanitizeAsk((await browser.storage.local.get(ASK_KEY))[ASK_KEY]);
+    if (!shouldAsk(ask)) return false;
+    const w = await wizardItem.getValue();
+    if (!isFullReorder(w) || w.startedAt !== startedAt) return false;
+
+    await refresh();
+    return wizardLock(async () => {
+      const [wizard, status, accounts] = await Promise.all([
+        wizardItem.getValue(), statusItem.getValue(), accountsItem.getValue(),
+      ]);
+      if (status.kind !== 'ok' || wizard?.startedAt !== startedAt || !hasFullReorderMatch(wizard, accounts)) return false;
+      await browser.storage.local.set({ [ASK_KEY]: { ...ask, shown: true } });
+      return true;
+    });
+  });
+}
+
 /** "Reopen sign-in": send the Google tab back to the current step's page, even if the step didn't change. */
 async function wizardReopen(): Promise<WizardState> {
   const state = await wizardStep({ type: 'touch', now: Date.now() }, { reopen: true });
@@ -802,6 +824,8 @@ async function handle(req: Request, sender: Browser.runtime.MessageSender): Prom
     if (tab?.incognito !== false) throw new KeyedError('errors.privateWindow');
   }
   switch (req.type) {
+    case 'claimReorderReview':
+      return claimReorderReview(req.startedAt);
     case 'getState':
       return getState();
     case 'refresh':

@@ -366,5 +366,20 @@
   "reorder.stepsLabel": "Kroki",
   "reorder.stepSignOut": "Wyloguj się ze wszystkich kont",
   "guide.frameTitle": "Przewodnik Uzero po zmianie kolejności",
-  "guide.windowUnavailable": "Przeglądarka Safari nie mogła otworzyć okna przewodnika. Otwórz ustawienia Uzero i wybierz opcję Nakładka logowania, a następnie uruchom ponownie zmianę kolejności."
+  "guide.windowUnavailable": "Przeglądarka Safari nie mogła otworzyć okna przewodnika. Otwórz ustawienia Uzero i wybierz opcję Nakładka logowania, a następnie uruchom ponownie zmianę kolejności.",
+  "signup.title": "Nowe narzędzia e-mailem",
+  "signup.description": "Otrzymasz e-mail, gdy Anvil Nine wyda nowe narzędzie.",
+  "signup.email": "Adres e-mail",
+  "signup.newsletter": "Wysyłaj mi też newsletter Anvil Nine",
+  "signup.submit": "Informuj mnie",
+  "signup.submitting": "Zapisywanie…",
+  "signup.success": "Jesteś na liście.",
+  "signup.duplicate": "Już jesteś na liście.",
+  "signup.error": "Nie udało się zapisać. Spróbuj ponownie.",
+  "signup.invalid": "Wpisz poprawny adres e-mail.",
+  "signup.hosted": "Otwórz zapisy na uzero.app",
+  "signup.permission": "Zapisz się przez stronę.",
+  "options.reportBug": "Zgłoś błąd w serwisie GitHub",
+  "options.emailSupport": "Napisz e-mail do wsparcia",
+  "ask.ratingSaved": "Dziękujemy za prywatną ocenę."
 }

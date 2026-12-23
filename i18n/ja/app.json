@@ -339,5 +339,20 @@
   "reorder.stepsLabel": "手順",
   "reorder.stepSignOut": "すべてのアカウントからログアウト",
   "guide.frameTitle": "Uzero 並べ替えガイド",
-  "guide.windowUnavailable": "Safariでガイドウィンドウを開けませんでした。Uzeroの設定を開き、「ログイン画面のオーバーレイ」を選んでから、並べ替えを開き直してください。"
+  "guide.windowUnavailable": "Safariでガイドウィンドウを開けませんでした。Uzeroの設定を開き、「ログイン画面のオーバーレイ」を選んでから、並べ替えを開き直してください。",
+  "signup.title": "新着ツールをメールで受け取る",
+  "signup.description": "Anvil Nineが新しいツールをリリースするとメールでお知らせします。",
+  "signup.email": "メールアドレス",
+  "signup.newsletter": "Anvil Nineのニュースレターも受け取る",
+  "signup.submit": "お知らせを受け取る",
+  "signup.submitting": "登録中…",
+  "signup.success": "登録が完了しました。",
+  "signup.duplicate": "すでに登録済みです。",
+  "signup.error": "登録できませんでした。もう一度お試しください。",
+  "signup.invalid": "有効なメールアドレスを入力してください。",
+  "signup.hosted": "uzero.appで登録ページを開く",
+  "signup.permission": "Webサイトから登録してください。",
+  "options.reportBug": "GitHubでバグを報告",
+  "options.emailSupport": "サポートにメールする",
+  "ask.ratingSaved": "非公開でのご評価ありがとうございます。"
 }

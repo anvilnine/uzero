@@ -20,6 +20,20 @@ export function changelogSection(version) {
   return (end >= 0 ? rest.slice(0, end) : rest).join('\n').trim();
 }
 
+function firefoxReleaseNotes(version) {
+  const number = version.replace(/^v/, '');
+  if (!/^\d+\.\d+\.\d+$/.test(number)) return '';
+  let notes;
+  try {
+    notes = readFileSync(new URL(`../docs/store/${number}.md`, import.meta.url), 'utf8');
+  } catch {
+    return '';
+  }
+  const heading = /^## Firefox Add-ons\r?$/m.exec(notes);
+  if (!heading) return '';
+  return notes.slice(heading.index + heading[0].length).split(/^## /m, 1)[0].trim();
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [version, flag] = process.argv.slice(2);
   if (!version) {
@@ -28,7 +42,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const body = changelogSection(version);
   if (flag === '--amo') {
-    const notes = body.replace(/`/g, '') || 'Bug fixes and improvements.';
+    const notes = (firefoxReleaseNotes(version) || body).replace(/`/g, '') || 'Bug fixes and improvements.';
     const approval =
       'Source attached. Build with Node 22 and pnpm 9: pnpm install --frozen-lockfile, then pnpm zip:firefox. ' +
       'The zip in .output matches this upload. No remote code.';

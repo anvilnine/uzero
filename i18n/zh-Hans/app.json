@@ -339,5 +339,20 @@
   "reorder.stepsLabel": "步骤",
   "reorder.stepSignOut": "退出所有账号",
   "guide.frameTitle": "Uzero 重新排序引导",
-  "guide.windowUnavailable": "Safari 无法打开引导窗口。请打开 Uzero 设置并选择“登录浮层”，然后再次打开“重新排序”。"
+  "guide.windowUnavailable": "Safari 无法打开引导窗口。请打开 Uzero 设置并选择“登录浮层”，然后再次打开“重新排序”。",
+  "signup.title": "通过邮件获取新工具",
+  "signup.description": "Anvil Nine 发布新工具时发送邮件通知。",
+  "signup.email": "邮箱地址",
+  "signup.newsletter": "同时接收 Anvil Nine 简报",
+  "signup.submit": "通知我",
+  "signup.submitting": "正在订阅…",
+  "signup.success": "订阅成功。",
+  "signup.duplicate": "已在订阅名单中。",
+  "signup.error": "无法完成订阅，请重试。",
+  "signup.invalid": "请输入有效的邮箱地址。",
+  "signup.hosted": "在 uzero.app 打开订阅页面",
+  "signup.permission": "请前往网站完成订阅。",
+  "options.reportBug": "在 GitHub 上报告 Bug",
+  "options.emailSupport": "邮件联系支持",
+  "ask.ratingSaved": "感谢提交非公开评分。"
 }

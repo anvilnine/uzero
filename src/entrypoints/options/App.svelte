@@ -15,27 +15,16 @@
   import { filterPinServices } from '../../ui/pinSearch';
   import { currentLanguage, formatNumber, t } from '../../lib/i18n';
   import { exportPrefs, parsePrefs } from '../../ui/prefsFile';
-  import { FEATURE_REQUEST_URL, formLink, pageContext } from '../../lib/feedback';
-  import { FEEDBACK_URL, REVIEW_URLS, STORE_NAMES, detectStore, loadAsk, rate, route, saveAsk, type AskState } from '../../lib/ask';
-  import Stars from '../../ui/Stars.svelte';
+  import { FEATURE_REQUEST_URL, ISSUES_URL, SUPPORT_EMAIL_URL, formLink, pageContext } from '../../lib/feedback';
+  import { FEEDBACK_URL, REVIEW_URLS, detectStore } from '../../lib/ask';
   import LanguageCard from '../../ui/LanguageCard.svelte';
+  import SignupCard from '../../ui/SignupCard.svelte';
+  import { EMPTY_STATS, loadStats, saveStats, statRows, type Stats } from '../../lib/stats';
 
-  // No stars in Safari: Apple wants apps to use its own review prompt.
-  const safariBuild = import.meta.env.BROWSER === 'safari';
   const featureUrl = formLink(FEATURE_REQUEST_URL, pageContext('options'));
   const feedbackUrl = formLink(FEEDBACK_URL, pageContext('options')) || 'https://uzero.app/support/';
   const store = detectStore(import.meta.env.BROWSER, typeof navigator === 'undefined' ? '' : navigator.userAgent);
   const reviewUrl = store ? REVIEW_URLS[store] : '';
-  // Same rating the reorder screen asks for. Here it is always reachable and can be changed.
-  let ask = $state<AskState | null>(null);
-  const stars = $derived(ask?.rating ?? 0);
-  const path = $derived(stars ? route(stars) : null);
-
-  async function pickStars(n: number) {
-    ask = rate(ask ?? (await loadAsk()), n);
-    await saveAsk(ask);
-  }
-  import { EMPTY_STATS, loadStats, saveStats, statRows, type Stats } from '../../lib/stats';
 
   let api: Api | null = null;
   let app = $state<AppState | null>(null);
@@ -67,7 +56,6 @@
   });
 
   onMount(() => {
-    void loadAsk().then((a) => (ask = a));
     let unsub = () => {};
     void loadStats().then((s) => (stats = s));
     (async () => {
@@ -443,25 +431,20 @@
       {/if}
     </section>
 
+    <SignupCard />
+
     <section class="card" aria-labelledby="h-feedback">
       <div class="card-head">
         <h2 id="h-feedback">{t('options.feedbackHeading')}</h2>
-        <p>{stars && !safariBuild ? t('options.feedbackRated', { stars }) : t('options.feedbackAsk')}</p>
+        <p>{t('options.feedbackAsk')}</p>
       </div>
-      {#if !safariBuild}
-        <div class="rate">
-          <Stars value={stars} label={t('options.rateUzero')} onpick={pickStars} />
-        </div>
-      {/if}
       <div class="actions">
-        {#if path === 'review' && reviewUrl}
+        {#if reviewUrl}
           <a class="btn btn-filled" href={reviewUrl} target="_blank" rel="noreferrer">{t('options.writeReview')}</a>
-          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
-        {:else if path === 'feedback'}
-          <a class="btn btn-filled" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
-        {:else}
-          <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
         {/if}
+        <a class="btn btn-outlined" href={ISSUES_URL} target="_blank" rel="noreferrer">{t('options.reportBug')}</a>
+        <a class="btn btn-outlined" href={SUPPORT_EMAIL_URL}>{t('options.emailSupport')}</a>
+        <a class="btn btn-outlined" href={feedbackUrl} target="_blank" rel="noreferrer">{t('options.sendFeedback')}</a>
         {#if featureUrl}
           <a class="btn btn-outlined" href={featureUrl} target="_blank" rel="noreferrer">{t('options.suggestFeature')}</a>
         {/if}
@@ -708,11 +691,6 @@
   .empty {
     margin: 0;
     padding-top: 0;
-  }
-
-  /* Feedback ------------------------------------------------------------ */
-  .rate {
-    padding: 0 18px 4px;
   }
 
   /* Backup -------------------------------------------------------------- */
