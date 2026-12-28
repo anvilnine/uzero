@@ -103,6 +103,8 @@
   "errors.openFromToolbar": "Any Uzero page opened outside the extension. Uzero is the product name.",
   "errors.googleAnswered": "Toolbar popup and Settings page, refresh error. {status} is an HTTP status number such as 403. Short.",
   "errors.googleNoAnswer": "Toolbar popup, refresh error when Google sent no answer at all. Short.",
+  "errors.googleAccessDenied": "Toolbar popup. The browser confirmed that Uzero lacks site access. Keep the instruction short.",
+  "errors.invalidAccountList": "Toolbar popup. Google replied, but Uzero could not read the account list. Short.",
   "errors.noGoogleTab": "Toolbar popup in Safari, refresh error. Gmail and Drive are product names, google.com an address (not translated).",
   "errors.notGooglePage": "Toolbar popup, message when the current tab cannot switch accounts because it is not a Google page.",
   "errors.accountSignedOut": "Toolbar popup, message when switching to an account that is signed out.",

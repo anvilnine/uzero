@@ -135,6 +135,8 @@
   "errors.openFromToolbar": "ブラウザのツールバーからUzeroを開いてください。",
   "errors.googleAnswered": "Googleが{status}を返しました",
   "errors.googleNoAnswer": "Googleから応答がありません",
+  "errors.googleAccessDenied": "ブラウザの拡張機能の設定で、Uzeroに Google サイトへのアクセスを許可してください。",
+  "errors.invalidAccountList": "Uzeroで Google アカウントの一覧を読み取れませんでした。",
   "errors.noGoogleTab": "Googleのページ（Gmail、ドライブ、google.comなど）を開いてから、Uzeroを開き直してください。",
   "errors.notGooglePage": "このタブはGoogleのページではありません。",
   "errors.accountSignedOut": "そのアカウントはログインしていません。",

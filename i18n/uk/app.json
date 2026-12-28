@@ -141,6 +141,8 @@
   "errors.openFromToolbar": "Відкрийте Uzero з панелі інструментів браузера.",
   "errors.googleAnswered": "Google відповів: {status}",
   "errors.googleNoAnswer": "Немає відповіді від Google",
+  "errors.googleAccessDenied": "У налаштуваннях розширень браузера дозвольте Uzero доступ до сайтів Google.",
+  "errors.invalidAccountList": "Uzero не вдалося прочитати список акаунтів Google.",
   "errors.noGoogleTab": "Відкрийте будь-яку сторінку Google (Gmail, Drive, google.com), а потім знову відкрийте Uzero.",
   "errors.notGooglePage": "У цій вкладці відкрито не сторінку Google.",
   "errors.accountSignedOut": "Ви не увійшли в цей акаунт.",

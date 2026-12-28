@@ -114,6 +114,26 @@ describe('background router', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps the last list on a bad response and clears the error on retry', async () => {
+    const before = await send({ type: 'refresh' });
+    fetchMock.mockResolvedValueOnce(new Response('<html>private detail</html>'));
+    const failed = await send({ type: 'refresh' });
+    expect(failed.data.status).toMatchObject({ kind: 'error', message: 'errors.invalidAccountList' });
+    expect(failed.data.accounts).toEqual(before.data.accounts);
+    expect((await send({ type: 'refresh' })).data.status.kind).toBe('ok');
+  });
+
+  it('checks site access on a failed fetch without storing browser details', async () => {
+    const access = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true).mockRejectedValueOnce(new Error('unavailable'));
+    Object.assign(fakeBrowser.permissions, { contains: access });
+    for (const message of ['errors.googleAccessDenied', 'errors.googleNoAnswer', 'errors.googleNoAnswer']) {
+      fetchMock.mockRejectedValueOnce(new Error('private detail'));
+      const res = await send({ type: 'refresh' });
+      expect(res.data.status).toEqual({ kind: 'error', message, at: expect.any(Number) });
+    }
+    expect(access).toHaveBeenCalledWith({ origins: ['https://accounts.google.com/*'] });
+  });
+
   it('reports fetch errors in status', async () => {
     fetchMock.mockResolvedValueOnce(new Response('', { status: 403 }));
     const res = await send({ type: 'refresh' });

@@ -6,10 +6,16 @@ import { STATS_KEY } from './stats';
 
 type Listener = (state: AppState) => void;
 
+interface SubscriptionOptions {
+  /** Record writes immediately, then read the latest state once the popup finishes refreshing. */
+  after: Promise<void>;
+  onError: (error: unknown) => void;
+}
+
 export interface Api {
   send<T extends Request['type']>(req: Extract<Request, { type: T }>): Promise<Response<T>>;
   /** Fires whenever prefs, accounts, status or wizard change in storage. */
-  subscribe(fn: Listener): () => void;
+  subscribe(fn: Listener, options?: SubscriptionOptions): () => void;
 }
 
 function inExtension(): boolean {
@@ -24,7 +30,7 @@ const real: Api = {
     if (!res.ok) throw Object.assign(new Error(res.error), res.params ? { params: res.params } : {});
     return res.data;
   },
-  subscribe(fn) {
+  subscribe(fn, options) {
     // A burst of storage writes (refresh writes accounts, prefs, status...) becomes one getState,
     // and a slow answer never overwrites a newer one.
     let scheduled = false;
@@ -32,6 +38,8 @@ const real: Api = {
     let seq = 0;
     let applied = 0;
     const pull = async () => {
+      if (options) await options.after;
+      if (closed) return;
       scheduled = false;
       const mine = ++seq;
       try {
@@ -39,8 +47,8 @@ const real: Api = {
         if (closed || mine < applied) return;
         applied = mine;
         fn(state);
-      } catch {
-        /* the next change tries again */
+      } catch (e) {
+        if (!closed && mine >= applied) options?.onError(e);
       }
     };
     const onChange = (changes: Record<string, unknown>) => {

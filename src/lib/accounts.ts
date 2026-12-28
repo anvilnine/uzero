@@ -50,17 +50,21 @@ export const MAX_INDEX = MAX_ACCOUNTS - 1;
 
 const isIndex = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_INDEX;
 
-/** Parse a ListAccounts body. Never throws: garbage gives an empty list. */
-export function parseListAccounts(body: unknown): Account[] {
-  if (typeof body !== 'string') return [];
+/** A live lookup must distinguish a bad response from a confirmed sign-out. */
+export function parseListAccounts(body: unknown, strict = false): Account[] {
+  function invalid(): Account[] {
+    if (strict) throw new KeyedError('errors.invalidAccountList');
+    return [];
+  }
+  if (typeof body !== 'string') return invalid();
   const text = body.trimStart().replace(/^\)\]\}'[^\n]*\n?/, '');
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return [];
+    return invalid();
   }
-  if (!Array.isArray(data) || !Array.isArray(data[1])) return [];
+  if (!Array.isArray(data) || !Array.isArray(data[1]) || (strict && data[0] !== 'gaia.l.a.r')) return invalid();
 
   const out: Account[] = [];
   const seen = new Set<string>();
@@ -84,6 +88,7 @@ export function parseListAccounts(body: unknown): Account[] {
     });
   }
 
+  if (data[1].length && !out.length) return invalid();
   return out.sort((a, b) => {
     if (a.signedOut !== b.signedOut) return a.signedOut ? 1 : -1;
     return a.index - b.index;
@@ -133,7 +138,7 @@ export async function fetchAccounts(fetchFn: typeof fetch = fetch, timeoutMs = 1
     });
     if (!res.ok) throw new KeyedError('errors.googleAnswered', { status: String(res.status) });
     const body = await res.text();
-    return parseListAccounts(body);
+    return parseListAccounts(body, true);
   } finally {
     clearTimeout(timer);
   }

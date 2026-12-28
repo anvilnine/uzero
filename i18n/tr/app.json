@@ -137,6 +137,8 @@
   "errors.openFromToolbar": "Uzero'yu tarayıcı araç çubuğundan açın.",
   "errors.googleAnswered": "Google {status} yanıtı verdi",
   "errors.googleNoAnswer": "Google'dan yanıt alınamadı",
+  "errors.googleAccessDenied": "Tarayıcınızın uzantı ayarlarında Uzero'nun Google sitelerine erişmesine izin verin.",
+  "errors.invalidAccountList": "Uzero, Google hesap listesini okuyamadı.",
   "errors.noGoogleTab": "Herhangi bir Google sayfası (Gmail, Drive, google.com) açın, ardından Uzero'yu tekrar açın.",
   "errors.notGooglePage": "Bu sekme bir Google sayfası değil.",
   "errors.accountSignedOut": "Bu hesapta oturum açık değil.",

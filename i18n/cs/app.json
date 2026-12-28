@@ -141,6 +141,8 @@
   "errors.openFromToolbar": "Otevřete Uzero z lišty nástrojů prohlížeče.",
   "errors.googleAnswered": "Google odpověděl kódem {status}",
   "errors.googleNoAnswer": "Google neodpovídá",
+  "errors.googleAccessDenied": "V nastavení rozšíření prohlížeče povolte aplikaci Uzero přístup k webům Google.",
+  "errors.invalidAccountList": "Uzero nedokázalo přečíst seznam účtů Google.",
   "errors.noGoogleTab": "Otevřete libovolnou stránku Google (Gmail, Disk Google, google.com) a pak znovu otevřete Uzero.",
   "errors.notGooglePage": "Na této kartě není stránka Google.",
   "errors.accountSignedOut": "Tento účet není přihlášený.",
