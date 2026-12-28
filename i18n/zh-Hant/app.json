@@ -135,6 +135,8 @@
   "errors.openFromToolbar": "請從瀏覽器工具列開啟 Uzero。",
   "errors.googleAnswered": "Google 回應 {status}",
   "errors.googleNoAnswer": "Google 沒有回應",
+  "errors.googleAccessDenied": "請在瀏覽器的擴充功能設定中允許 Uzero 存取 Google 網站。",
+  "errors.invalidAccountList": "Uzero 無法讀取 Google 帳戶清單。",
   "errors.noGoogleTab": "請開啟任一 Google 頁面（Gmail、雲端硬碟、google.com），然後再次開啟 Uzero。",
   "errors.notGooglePage": "這個分頁不是 Google 頁面。",
   "errors.accountSignedOut": "這個帳戶尚未登入。",

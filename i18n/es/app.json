@@ -139,6 +139,8 @@
   "errors.openFromToolbar": "Abre Uzero desde la barra de herramientas del navegador.",
   "errors.googleAnswered": "Google respondió con {status}",
   "errors.googleNoAnswer": "Sin respuesta de Google",
+  "errors.googleAccessDenied": "En los ajustes de extensiones del navegador, permite que Uzero acceda a los sitios de Google.",
+  "errors.invalidAccountList": "Uzero no pudo leer la lista de cuentas de Google.",
   "errors.noGoogleTab": "Abre cualquier página de Google (Gmail, Drive, google.com) y vuelve a abrir Uzero.",
   "errors.notGooglePage": "Esta pestaña no es una página de Google.",
   "errors.accountSignedOut": "Esa cuenta no tiene la sesión iniciada.",

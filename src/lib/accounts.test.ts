@@ -172,6 +172,12 @@ describe('fetchAccounts', () => {
     expect(init.credentials).toBe('include');
   });
 
+  it('accepts an empty list but rejects an unreadable reply without exposing the body', async () => {
+    await expect(fetchAccounts(async () => new Response(body([])))).resolves.toEqual([]);
+    await expect(fetchAccounts(async () => new Response('<html>private detail</html>')))
+      .rejects.toMatchObject({ message: 'errors.invalidAccountList' });
+  });
+
   it('throws on HTTP errors', async () => {
     const fetchFn = vi.fn(async () => new Response('', { status: 403 }));
     await expect(fetchAccounts(fetchFn as unknown as typeof fetch)).rejects.toMatchObject({

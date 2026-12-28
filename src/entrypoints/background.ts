@@ -3,7 +3,8 @@
 import { browser, type Browser, type PublicPath } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { KeyedError, type Account, type AppState, type Envelope, type Prefs, type Request, type ResponseMap, type StoredMessage, type WizardState } from '@/lib/types';
-import { fetchAccounts, indexByEmail } from '@/lib/accounts';
+import { fetchAccounts, indexByEmail, LIST_ACCOUNTS_URL } from '@/lib/accounts';
+import { accountRequestError } from '@/lib/accountAccess';
 import { ASK_KEY, hasFullReorderMatch, isFullReorder, sanitizeAsk, shouldAsk } from '@/lib/ask';
 import { fetchAccountsViaTab, isGoogleTabUrl, NoGoogleTabError } from '@/lib/safariAccounts';
 import {
@@ -413,7 +414,10 @@ async function doRefresh(): Promise<void> {
       if (status.kind !== 'ok') await statusItem.setValue({ kind: 'ok', at: Date.now() });
       return;
     }
-    await statusItem.setValue({ kind: 'error', ...storedError(e), at: Date.now() });
+    const reason = e instanceof KeyedError ? e : IS_SAFARI
+      ? new KeyedError('errors.googleNoAnswer')
+      : await accountRequestError(LIST_ACCOUNTS_URL);
+    await statusItem.setValue({ kind: 'error', ...storedError(reason), at: Date.now() });
     return;
   }
 

@@ -30,17 +30,20 @@
     openSidePanel,
     pinErrorText,
     reducedMotion,
-    statusText,
   } from '../../ui/nav';
+  import { accountView, requestFailure, type RequestFailure } from '../../ui/popupAccounts';
   import { formatNumber, t } from '../../lib/i18n';
 
   // ---- State ---------------------------------------------------------------
   let api: Api | null = null;
   let app = $state<AppState | null>(readCache());
-  let fatal = $state<string | null>(null);
+  let failure = $state<RequestFailure | null>(null);
   let pinVerified = $state(true);
   let savingPin = $state(false);
-  let busy = $state(true);
+  let fetching = $state(false);
+  let closed = false;
+  let attempt = 0;
+  let unsubscribe = () => {};
   let tab = $state<{ serviceId: string | null; email: string | null } | null>(null);
   let services = $state<ServiceInfo[]>([]);
   let sheetFor = $state<string | null>(null);
@@ -67,7 +70,8 @@
     tab?.serviceId ? (services.find((s) => s.id === tab!.serviceId)?.name ?? 'Google') : null,
   );
   const canSwitch = $derived(!!tab?.serviceId);
-  const statusError = $derived(statusText(app?.status));
+  const view = $derived(accountView(app?.status, rows.length, fetching, failure));
+  const busy = $derived(view.busy);
   const pinAttention = $derived(import.meta.env.BROWSER === 'safari' && (!pinVerified || app?.pinError !== null)
     ? safariPinFeedback(app?.prefs.pinEnabled ?? false, app?.pinError, pinVerified) : null);
   const activeCount = $derived(rows.filter((r) => !r.inactive).length);
@@ -80,6 +84,17 @@
   let queued: AppState | null = null;
 
   function accept(s: AppState) {
+    if (closed || failure === 'errors.privateWindow') return;
+    if (api && !tab) {
+      tab = { serviceId: null, email: null };
+      const pending = tab;
+      api.send({ type: 'activeTabService' }).then((t) => {
+        if (!closed && tab === pending) tab = t;
+      }).catch(() => {});
+      api.send({ type: 'listServices' }).then((s) => {
+        if (!closed && api) services = s;
+      }).catch(() => {});
+    }
     if (dragging) {
       queued = s; // never yank the list from under the pointer
       return;
@@ -87,49 +102,76 @@
     queued = null;
     app = s;
     pinVerified = true;
-    fatal = null;
     writeCache(s);
+  }
+
+  function acceptUpdate(s: AppState) {
+    // A preferences write can carry an older lookup status. Keep the newer result.
+    const status = (queued ?? app)?.status;
+    if (status && 'at' in status && 'at' in s.status && status.at > s.status.at) {
+      s = { ...s, status };
+    }
+    accept(s);
   }
 
   let pinCount = $state<string | null>(null);
 
   onMount(() => {
-    let unsub = () => {};
     void loadStats().then((s) => (pinCount = pinLine(s)));
     if (typeof browser !== 'undefined' && browser.windows) {
       browser.windows.getCurrent().then((w) => (windowId = w.id), () => {});
     }
-    (async () => {
-      api = await getApi();
-      unsub = api.subscribe(accept);
-      api
-        .send({ type: 'activeTabService' })
-        .then((t) => (tab = t))
-        .catch(() => (tab = { serviceId: null, email: null }));
-      api
-        .send({ type: 'listServices' })
-        .then((s) => (services = s))
-        .catch(() => {});
-      try {
-        accept(await api.send({ type: 'getState' }));
-      } catch (e) {
-        if (!app) fatal = errorText(e);
-      }
-      await refresh();
-    })();
-    return () => unsub();
+    void refresh();
+    return () => {
+      closed = true;
+      unsubscribe();
+    };
   });
 
+  function blockPrivateWindow(e: unknown) {
+    if (closed || requestFailure(e) !== 'errors.privateWindow') return;
+    failure = 'errors.privateWindow';
+    attempt++;
+    fetching = false;
+    unsubscribe();
+    api = null;
+    app = null;
+    queued = null;
+    tab = null;
+    sheetFor = null;
+    toast = '';
+    announce = '';
+  }
+
   async function refresh() {
-    if (!api) return;
-    busy = true;
+    if (closed || fetching) return;
+    const current = ++attempt;
+    fetching = true;
+    failure = null;
+    // Cancel reads from before this attempt, but keep listening for writes during it.
+    unsubscribe();
+    let resume = () => {};
+    const after = new Promise<void>((resolve) => { resume = resolve; });
     try {
-      accept(await api.send({ type: 'refresh' }));
+      const first = !api;
+      const client = api ?? (await getApi());
+      if (closed) return;
+      api = client;
+      unsubscribe = client.subscribe(acceptUpdate, { after, onError: blockPrivateWindow });
+      if (first) {
+        const initial = await client.send({ type: 'getState' });
+        if (closed || current !== attempt) return;
+        accept(initial);
+      }
+      const refreshed = await client.send({ type: 'refresh' });
+      if (current === attempt) accept(refreshed);
     } catch (e) {
-      if (!app) fatal = errorText(e);
-      else say(errorText(e));
+      if (closed || current !== attempt) return;
+      failure = requestFailure(e);
+      blockPrivateWindow(e);
     } finally {
-      busy = false;
+      if (current === attempt) fetching = false;
+      resume();
     }
   }
 
@@ -141,18 +183,27 @@
 
   async function save(patch: Partial<AppState['prefs']>, optimistic = true) {
     if (!app || !api) return;
+    const current = attempt;
     if (optimistic) {
       app = { ...app, prefs: { ...app.prefs, ...patch } };
       writeCache(app);
     }
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
+    let verifying = false;
     try {
       await api.send({ type: 'savePrefs', patch });
-      if (import.meta.env.BROWSER === 'safari') accept(await api.send({ type: 'getState' }));
+      if (import.meta.env.BROWSER === 'safari' && !closed && current === attempt) {
+        verifying = true;
+        const state = await api.send({ type: 'getState' });
+        if (current === attempt) acceptUpdate(state);
+      }
       return true;
     } catch (e) {
+      if (closed || !app || (verifying && current !== attempt)) return false;
       if (import.meta.env.BROWSER === 'safari') pinVerified = false;
-      say(errorText(e));
+      if (current === attempt) blockPrivateWindow(e);
+      if (verifying) failure ??= requestFailure(e);
+      else if (app) say(errorText(e));
       return false;
     }
   }
@@ -213,6 +264,7 @@
     announce = '';
     try {
       const saved = await save({ pinEnabled: on }, false);
+      if (closed || !app) return;
       if (import.meta.env.BROWSER === 'safari') {
         announce = safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, saved === true && pinVerified);
       } else if (saved) {
@@ -369,7 +421,6 @@
         const q = queued;
         queued = null;
         app = { ...q, prefs: { ...q.prefs, order } };
-        fatal = null;
       }
       setOrder(order);
       const r = rows.find((x) => x.email === email);
@@ -424,15 +475,15 @@
     </aside>
   {/if}
 
-  {#if fatal && !app}
-    <div class="state">
+  {#if view.kind === 'failed'}
+    <div class="state" role="status">
       <h2>{t('popup.loadFailed')}</h2>
-      <p>{fatal}</p>
+      <p>{view.reason}</p>
       <button type="button" class="btn btn-filled" onclick={refresh} disabled={busy}>
-        {t('popup.tryAgain')}
+        {t('popup.retry')}
       </button>
     </div>
-  {:else if !app || (rows.length === 0 && busy)}
+  {:else if !app || view.kind === 'loading'}
     <div class="card list skeleton-list" aria-busy="true" aria-label={t('popup.loading')}>
       {#each [0, 1, 2] as i (i)}
         <div class="row skeleton">
@@ -441,7 +492,7 @@
         </div>
       {/each}
     </div>
-  {:else if rows.length === 0}
+  {:else if view.kind === 'empty'}
     <div class="state">
       <h2>{t('popup.noAccounts')}</h2>
       <p>{t('popup.noAccountsHint')}</p>
@@ -473,9 +524,9 @@
       />
     </section>
 
-    {#if statusError}
+    {#if view.reason}
       <div class="banner" role="status">
-        <span>{t('popup.refreshFailed', { error: statusError })}</span>
+        <span>{t('popup.refreshFailed', { error: view.reason })}</span>
         <button type="button" class="btn btn-text" onclick={refresh} disabled={busy}>{t('popup.retry')}</button>
       </div>
     {/if}

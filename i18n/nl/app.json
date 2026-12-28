@@ -137,6 +137,8 @@
   "errors.openFromToolbar": "Open Uzero via de werkbalk van je browser.",
   "errors.googleAnswered": "Google antwoordde met {status}",
   "errors.googleNoAnswer": "Geen reactie van Google",
+  "errors.googleAccessDenied": "Geef Uzero in de extensie-instellingen van je browser toegang tot Google-sites.",
+  "errors.invalidAccountList": "Uzero kon de accountlijst van Google niet lezen.",
   "errors.noGoogleTab": "Open een Google-pagina (Gmail, Drive, google.com) en open Uzero daarna opnieuw.",
   "errors.notGooglePage": "Dit tabblad is geen Google-pagina.",
   "errors.accountSignedOut": "Dat account is niet ingelogd.",

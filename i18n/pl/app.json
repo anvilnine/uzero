@@ -141,6 +141,8 @@
   "errors.openFromToolbar": "Otwórz Uzero z paska narzędzi przeglądarki.",
   "errors.googleAnswered": "Odpowiedź Google: {status}",
   "errors.googleNoAnswer": "Brak odpowiedzi od Google",
+  "errors.googleAccessDenied": "W ustawieniach rozszerzeń przeglądarki zezwól Uzero na dostęp do witryn Google.",
+  "errors.invalidAccountList": "Uzero nie może odczytać listy kont Google.",
   "errors.noGoogleTab": "Otwórz dowolną stronę Google (Gmail, Dysk, google.com), a potem otwórz ponownie Uzero.",
   "errors.notGooglePage": "To nie jest strona Google.",
   "errors.accountSignedOut": "To konto jest wylogowane.",

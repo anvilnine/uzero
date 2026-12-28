@@ -303,6 +303,27 @@ it('reads a completed normal Google tab, preferring accounts.google.com and excl
   expect(script).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 12 } }));
 });
 
+it('reports a missing Google tab for a first lookup and only checks access to a failed tab', async () => {
+  const first = await send({ type: 'refresh' });
+  expect(first.data.status.message).toBe('errors.noGoogleTab');
+  expect(script).not.toHaveBeenCalled();
+
+  vi.mocked(fakeBrowser.tabs.query).mockResolvedValue([
+    { id: 11, incognito: false, url: 'https://mail.google.com/', status: 'complete' },
+  ] as any);
+  const access = vi.fn().mockResolvedValueOnce(false);
+  Object.assign(fakeBrowser.permissions, { contains: access });
+  script.mockRejectedValueOnce(new Error('private detail'));
+  const denied = await send({ type: 'refresh' });
+  expect(denied.data.status).toEqual({ kind: 'error', message: 'errors.googleAccessDenied', at: expect.any(Number) });
+  expect(access).toHaveBeenCalledWith({ origins: ['https://mail.google.com/*'] });
+
+  const retry = await send({ type: 'refresh' });
+  expect(retry.data.status.kind).toBe('ok');
+  expect(retry.data.accounts).toEqual([]);
+  expect(script).toHaveBeenCalledTimes(2);
+});
+
 it('rejects empty or unknown active context and unknown sender privacy', async () => {
   for (const tabs of [[], [{ id: 1 }]]) {
     vi.mocked(fakeBrowser.tabs.query).mockResolvedValue(tabs as any);
