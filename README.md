@@ -97,9 +97,9 @@ The guide window, overlay, clipboard access and iOS layout still need live Safar
 
 | Browser | Store |
 |---|---|
-| Chrome | Chrome Web Store (coming soon) |
-| Firefox | Firefox Add-ons (coming soon) |
-| Edge | Edge Add-ons (coming soon) |
+| Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/fcgcjgjmhpccbklbpgjnainbkebfleac) |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/uzero/) |
+| Edge | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/ohklpkoabcjbilhokicmlngefdggnjgf) |
 
 ### From source
 
