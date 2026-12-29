@@ -47,6 +47,16 @@ it('keeps cached accounts and clears a previous error when no normal Google tab 
   vi.mocked(fakeBrowser.tabs.query).mockResolvedValue([{ id: 1, incognito: false, url: 'https://example.com/' }] as any);
   const res = await send({ type: 'refresh' });
   expect(res.data.accounts).toEqual([account]); expect(res.data.status.kind).toBe('ok');
+  expect(res.data.accountsRead).toBe(false);
+  expect((await send({ type: 'refresh' })).data.accountsRead).toBe(false);
+  expect(script).not.toHaveBeenCalled();
+});
+it('distinguishes a successful read in a normal Google tab from the cached list', async () => {
+  vi.mocked(fakeBrowser.tabs.query).mockResolvedValue([{ id: 1, incognito: false, url: 'https://mail.google.com/', status: 'complete' }] as any);
+  const res = await send({ type: 'refresh' });
+  expect(script).toHaveBeenCalledOnce();
+  expect(res.data.accountsRead).toBe(true);
+  expect((await send({ type: 'getState' })).data).not.toHaveProperty('accountsRead');
 });
 it('rejects private sender messages and private active-window popup actions', async () => {
   await accountsItem.setValue([account]);

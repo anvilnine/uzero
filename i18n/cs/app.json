@@ -164,6 +164,8 @@
   "popup.pinTitle": "Připnout výchozí účet",
   "popup.pinOnDesc": "Odkazy bez určeného účtu se otevírají jako {name}.",
   "popup.pinOffDesc": "Google vybírá, ve kterém účtu se odkaz otevře.",
+  "popup.pinOffer": "Otevírat odkazy Google ve výchozím nastavení v prvním přihlášeném účtu?",
+  "popup.enablePin": "Zapnout připnutí",
   "popup.refreshFailed": "Obnovení se nezdařilo. {error}",
   "popup.retry": "Opakovat",
   "popup.captionSwitch": "Vyberte účet, pod kterým se tato karta {service} znovu otevře.",

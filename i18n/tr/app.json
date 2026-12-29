@@ -160,6 +160,8 @@
   "popup.pinTitle": "Varsayılan hesabı sabitle",
   "popup.pinOnDesc": "Hesap belirtilmeyen bağlantılar {name} ile açılır.",
   "popup.pinOffDesc": "Her bağlantının hangi hesapta açılacağını Google seçer.",
+  "popup.pinOffer": "Google bağlantıları listenizdeki ilk etkin hesapla açılsın mı?",
+  "popup.enablePin": "Sabitlemeyi aç",
   "popup.refreshFailed": "Yenilenemedi. {error}",
   "popup.retry": "Yeniden dene",
   "popup.captionSwitch": "Bu {service} sekmesini yeniden açmak için bir hesap seçin.",

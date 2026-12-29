@@ -158,6 +158,8 @@
   "popup.pinTitle": "기본 계정 고정",
   "popup.pinOnDesc": "계정이 지정되지 않은 링크는 {name} 계정으로 열려요.",
   "popup.pinOffDesc": "링크마다 어떤 계정으로 열지 Google에서 정해요.",
+  "popup.pinOffer": "Google 링크를 열 때 로그인한 계정 중 맨 위의 계정을 기본으로 사용할까요?",
+  "popup.enablePin": "고정 켜기",
   "popup.refreshFailed": "새로고침하지 못했어요. {error}",
   "popup.retry": "다시 시도",
   "popup.captionSwitch": "이 {service} 탭을 다시 열 계정을 선택하세요.",

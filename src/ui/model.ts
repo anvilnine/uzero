@@ -1,6 +1,7 @@
 // UI-only helpers shared by popup, options and the reorder wizard.
 import type { Account, AccountMeta, AppState, LabelColor, Prefs, PresetColor } from '../lib/types';
-import { safePhoto } from '../lib/accounts';
+import { pinEmail, safePhoto } from '../lib/accounts';
+import { serviceTargets } from '../lib/dnr';
 import { LABEL_COLORS, isCustomColor, isLabelColor, isPresetColor, sanitizeLabelColor } from '../lib/labels';
 import { t } from '../lib/i18n';
 
@@ -48,6 +49,28 @@ export function lineup(state: Pick<AppState, 'accounts' | 'prefs'>): Row[] {
       inactive: !account || account.signedOut,
     };
   });
+}
+
+export function sameOrder(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((email, i) => email === b[i]);
+}
+
+/** A sign-out can change the target even when the saved order still matches. */
+export function samePinOrder(shown: AppState, saved: AppState): boolean {
+  return sameOrder(shown.prefs.order, saved.prefs.order) &&
+    pinEmail(shown.prefs, shown.accounts) === pinEmail(saved.prefs, saved.accounts);
+}
+
+/** Offer Pin only when a link would switch to the first signed-in account in this order. */
+export function canOfferPin(state: AppState, safari = import.meta.env.BROWSER === 'safari'): boolean {
+  const { prefs, accounts, wizard, status, pinError } = state;
+  if (prefs.pinEnabled || status.kind !== 'ok' || (wizard && wizard.phase !== 'done')) return false;
+  if (pinError || (safari && pinError !== null)) return false;
+  const first = pinEmail(prefs, accounts);
+  const index = accounts.find((a) => a.email === first)?.index;
+  if (index === undefined || index <= 0 || !accounts.some((a) => !a.signedOut && a.index === 0)) return false;
+  const targets = serviceTargets({ ...prefs, pinEnabled: true }, accounts);
+  return [...targets.values()].includes(index);
 }
 
 export function initials(name: string, email: string): string {

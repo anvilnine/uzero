@@ -164,6 +164,8 @@
   "popup.pinTitle": "Закріпити основний акаунт",
   "popup.pinOnDesc": "Посилання без указаного акаунта відкриваються в акаунті {name}.",
   "popup.pinOffDesc": "Google вибирає, в якому акаунті відкривати кожне посилання.",
+  "popup.pinOffer": "Відкривати посилання Google в першому активному акаунті?",
+  "popup.enablePin": "Закріпити",
   "popup.refreshFailed": "Не вдалося оновити. {error}",
   "popup.retry": "Повторити",
   "popup.captionSwitch": "Виберіть акаунт, щоб відкрити в ньому цю вкладку {service}.",

@@ -164,6 +164,8 @@
   "popup.pinTitle": "Przypnij konto domyślne",
   "popup.pinOnDesc": "Linki bez podanego konta otwierają się na koncie {name}.",
   "popup.pinOffDesc": "Google decyduje, na którym koncie otworzy się link.",
+  "popup.pinOffer": "Domyślnie otwierać linki Google na pierwszym zalogowanym koncie?",
+  "popup.enablePin": "Włącz przypinanie",
   "popup.refreshFailed": "Nie udało się odświeżyć. {error}",
   "popup.retry": "Ponów",
   "popup.captionSwitch": "Wybierz konto, aby ponownie otworzyć tę kartę {service}.",

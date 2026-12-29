@@ -13,10 +13,13 @@
   import AccountSheet from './AccountSheet.svelte';
   import { loadStats, pinLine } from '../../lib/stats';
   import {
+    canOfferPin,
     cleanLabel,
     lineup,
     move,
     readCache,
+    sameOrder,
+    samePinOrder,
     toneOf,
     toneStyle,
     writeCache,
@@ -46,6 +49,11 @@
   let sheetFor = $state<string | null>(null);
   let toast = $state('');
   let announce = $state('');
+  let offeringPin = $state(false);
+  let orderRevision = 0;
+  let accountsRead = false;
+  let pendingOrders = $state(0);
+  let orderUnknown = $state(false);
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   /** This popup's window. Chrome's side panel needs it, and must open before any await. */
   let windowId: number | undefined;
@@ -86,6 +94,8 @@
     }
     queued = null;
     app = s;
+    orderUnknown = false;
+    if (offeringPin && !canOfferPin(s)) offeringPin = false;
     pinVerified = true;
     fatal = null;
     writeCache(s);
@@ -117,14 +127,22 @@
       }
       await refresh();
     })();
-    return () => unsub();
+    return () => {
+      orderRevision++;
+      unsub();
+    };
   });
 
   async function refresh() {
     if (!api) return;
     busy = true;
+    accountsRead = false;
+    offeringPin = false;
+    orderRevision++;
     try {
-      accept(await api.send({ type: 'refresh' }));
+      const result = await api.send({ type: 'refresh' });
+      accept(result);
+      accountsRead = result.status.kind === 'ok' && (import.meta.env.BROWSER !== 'safari' || result.accountsRead === true);
     } catch (e) {
       if (!app) fatal = errorText(e);
       else say(errorText(e));
@@ -143,22 +161,76 @@
     if (!app || !api) return;
     if (optimistic) {
       app = { ...app, prefs: { ...app.prefs, ...patch } };
-      writeCache(app);
+      if (!patch.order) writeCache(app);
     }
     if (import.meta.env.BROWSER === 'safari') pinVerified = false;
     try {
-      await api.send({ type: 'savePrefs', patch });
+      const stored = await api.send({ type: 'savePrefs', patch });
       if (import.meta.env.BROWSER === 'safari') accept(await api.send({ type: 'getState' }));
-      return true;
+      return stored;
     } catch (e) {
-      if (import.meta.env.BROWSER === 'safari') pinVerified = false;
+      if (import.meta.env.BROWSER === 'safari') {
+        pinVerified = false;
+        offeringPin = false;
+      }
       say(errorText(e));
       return false;
     }
   }
 
-  function setOrder(order: string[]) {
-    void save({ order });
+  /** Reconcile a failed move or verify the visible order just before turning Pin on. */
+  async function readPinState(revision: number) {
+    if (!api || !app) return;
+    const shown = app;
+    try {
+      const stored = await api.send({ type: 'getState' });
+      if (!app || revision !== orderRevision) return;
+      // A storage notification may have delivered a newer state during this read.
+      if (app === shown) accept(stored);
+      return stored;
+    } catch (e) {
+      if (!app || revision !== orderRevision) return;
+      orderUnknown = true;
+      offeringPin = false;
+      if (import.meta.env.BROWSER === 'safari') pinVerified = false;
+      say(errorText(e));
+    }
+  }
+
+  async function setOrder(order: string[], moved: string) {
+    const revision = ++orderRevision;
+    const eligible = accountsRead && !savingPin && !app?.prefs.pinEnabled && !reorder;
+    pendingOrders++;
+    try {
+      const saved = await save({ order });
+      if (revision !== orderRevision || !app) return;
+      if (!saved || !sameOrder(order, saved.order) || !sameOrder(order, app.prefs.order)) {
+        orderUnknown = true;
+        if (!dragging) offeringPin = false;
+        await readPinState(revision);
+        return;
+      }
+      orderUnknown = false;
+      if (drag || pendingOrders > 1 || !listEl?.isConnected) return;
+      // The storage listener can lag behind the save, including service overrides.
+      if (!eligible || !canOfferPin(app) || !canOfferPin({ ...app, prefs: saved })) {
+        offeringPin = false;
+        return;
+      }
+      if (offeringPin || !rows.some((r) => r.email === moved && !r.inactive)) return;
+
+      // One flag per browser profile. If it cannot be saved, skip the offer.
+      try {
+        const key = 'uzero:pin-offered';
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
+        offeringPin = true;
+      } catch {
+        // A blocked store must not turn this into a repeated prompt.
+      }
+    } finally {
+      pendingOrders--;
+    }
   }
 
   /** Screen reader line after a move. A labeled account names its label and email. */
@@ -168,12 +240,13 @@
   }
 
   async function moveBy(email: string, delta: -1 | 1) {
+    if (savingPin) return;
     const order = rows.map((r) => r.email);
     const from = order.indexOf(email);
     const to = from + delta;
     if (from < 0 || to < 0 || to >= order.length) return;
     const hadFocus = !!listEl?.contains(document.activeElement);
-    setOrder(move(order, from, to));
+    void setOrder(move(order, from, to), email);
     await tick();
     if (hadFocus) {
       // Keyed rows can be re-inserted on reorder; keep focus on the moved one.
@@ -209,17 +282,42 @@
   }
 
   async function togglePin(on: boolean) {
+    if (pinBusy || drag || !app || !api) return;
+    const revision = ++orderRevision;
+    const shown = app;
+    const fromOffer = offeringPin;
     savingPin = true;
     announce = '';
     try {
+      if (on) {
+        const stored = await readPinState(revision);
+        if (!stored || !app || revision !== orderRevision) return;
+        if (stored.prefs.pinEnabled || app.prefs.pinEnabled ||
+            !samePinOrder(shown, stored) || !samePinOrder(shown, app) ||
+            (fromOffer && (!offeringPin || !canOfferPin(stored) || !canOfferPin(app)))) {
+          offeringPin = false;
+          return;
+        }
+      }
       const saved = await save({ pinEnabled: on }, false);
       if (import.meta.env.BROWSER === 'safari') {
-        announce = safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, saved === true && pinVerified);
+        announce = safariPinFeedback(app?.prefs.pinEnabled ?? on, app?.pinError, !!saved && pinVerified);
       } else if (saved) {
         announce = on ? t('popup.pinIsOn') : t('popup.pinIsOff');
       }
+      return saved;
     } finally {
       savingPin = false;
+    }
+  }
+
+  async function answerPinOffer(enable: boolean) {
+    if (savingPin) return;
+    const saved = enable && await togglePin(true);
+    if (!enable || saved) offeringPin = false;
+    await tick();
+    if (document.activeElement === document.body) {
+      document.querySelector<HTMLButtonElement>('.pin [role="switch"], .pin-offer .btn-filled')?.focus();
     }
   }
 
@@ -293,12 +391,14 @@
 
   // ---- Pointer drag --------------------------------------------------------
   let dragging = $state<string | null>(null);
+  const pinBusy = $derived(savingPin || !!dragging || pendingOrders > 0 || (orderUnknown && !app?.prefs.pinEnabled));
   let lift = $state(0);
   let suppressClick = false;
   let drag: {
     email: string;
     el: HTMLElement;
     pointerId: number;
+    order: string[];
     startY: number;
     startTop: number;
     startScroll: number;
@@ -307,12 +407,13 @@
   let scroller = $state<HTMLElement | null>(null);
 
   function onPointerDown(e: PointerEvent, r: Row) {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('.row-menu')) return;
+    if (savingPin || e.button !== 0 || (e.target as HTMLElement).closest('.row-menu')) return;
     const el = e.currentTarget as HTMLElement;
     drag = {
       email: r.email,
       el,
       pointerId: e.pointerId,
+      order: rows.map((row) => row.email),
       startY: e.clientY,
       startTop: el.offsetTop,
       startScroll: scroller?.scrollTop ?? 0,
@@ -357,13 +458,20 @@
 
   function onPointerUp(e: PointerEvent) {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    const email = drag.email;
+    const { email, order: before } = drag;
     const wasDragging = !!dragging;
     drag = null;
     dragging = null;
     lift = 0;
     if (wasDragging && app) {
-      const order = app.prefs.order;
+      const order = rows.map((row) => row.email);
+      // The click that follows this pointerup belongs to the drag.
+      setTimeout(() => (suppressClick = false), 0);
+      if (e.type === 'pointercancel' || order.every((email, i) => email === before[i])) {
+        if (queued) accept(queued);
+        else app = { ...app, prefs: { ...app.prefs, order: before } };
+        return;
+      }
       if (queued) {
         // Catch up on what changed during the drag, keeping the order the user just dropped.
         const q = queued;
@@ -371,11 +479,9 @@
         app = { ...q, prefs: { ...q.prefs, order } };
         fatal = null;
       }
-      setOrder(order);
+      void setOrder(order, email);
       const r = rows.find((x) => x.email === email);
       if (r) announce = movedText(r);
-      // The click that follows this pointerup belongs to the drag.
-      setTimeout(() => (suppressClick = false), 0);
     }
   }
 
@@ -387,7 +493,7 @@
 
 <svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} onpointercancel={onPointerUp} />
 
-<div class="popup" class:is-dragging={!!dragging} class:sheet-open={!!sheetRow}>
+<div class="popup" class:is-dragging={!!dragging} class:sheet-open={!!sheetRow} class:offering={offeringPin}>
   <header class="top">
     <div class="brand">
       <img src="/icon/32.png" alt="" width="20" height="20" />
@@ -450,28 +556,42 @@
       </a>
     </div>
   {:else}
-    <section class="card pin">
-      <div class="pin-text">
-        <span class="pin-title" id="pin-title">{t('popup.pinTitle')}</span>
-        <span class="pin-desc" id="pin-desc">
-          {#if pinAttention}
-            {pinAttention}
-          {:else if app.prefs.pinEnabled && first}
-            {t('popup.pinOnDesc', { name: first.meta.label ?? first.name })}
-            {#if pinCount}<span class="pin-count">{pinCount}</span>{/if}
-          {:else}
-            {t('popup.pinOffDesc')}
-          {/if}
-        </span>
-      </div>
-      <Toggle
-        checked={app.prefs.pinEnabled}
-        disabled={savingPin}
-        label={t('popup.pinTitle')}
-        describedby="pin-desc"
-        onchange={togglePin}
-      />
-    </section>
+    {#if offeringPin}
+      <section class="card pin-offer" aria-labelledby="pin-question">
+        <p id="pin-question">{t('popup.pinOffer')}</p>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-text" onclick={() => answerPinOffer(false)} disabled={savingPin}>
+            {t('ask.notNow')}
+          </button>
+          <button type="button" class="btn btn-filled" onclick={() => answerPinOffer(true)} disabled={pinBusy}>
+            {t('popup.enablePin')}
+          </button>
+        </div>
+      </section>
+    {:else}
+      <section class="card pin">
+        <div class="pin-text">
+          <span class="pin-title" id="pin-title">{t('popup.pinTitle')}</span>
+          <span class="pin-desc" id="pin-desc">
+            {#if pinAttention}
+              {pinAttention}
+            {:else if app.prefs.pinEnabled && first}
+              {t('popup.pinOnDesc', { name: first.meta.label ?? first.name })}
+              {#if pinCount}<span class="pin-count">{pinCount}</span>{/if}
+            {:else}
+              {t('popup.pinOffDesc')}
+            {/if}
+          </span>
+        </div>
+        <Toggle
+          checked={app.prefs.pinEnabled}
+          disabled={pinBusy}
+          label={t('popup.pinTitle')}
+          describedby="pin-desc"
+          onchange={togglePin}
+        />
+      </section>
+    {/if}
 
     {#if statusError}
       <div class="banner" role="status">
@@ -607,6 +727,7 @@
 
   <div class="toast" class:show={!!toast} role="status" aria-live="polite">{toast}</div>
   <div class="sr-only" aria-live="assertive">{announce}</div>
+  <div class="sr-only" aria-live="polite">{offeringPin ? t('popup.pinOffer') : ''}</div>
 </div>
 
 {#if sheetRow}
@@ -713,6 +834,29 @@
     gap: 16px;
     margin: 4px 8px 0;
     padding: 12px 16px;
+  }
+  .offering {
+    overflow-y: auto;
+  }
+  .offering .scroller {
+    min-height: 64px;
+  }
+  .pin-offer {
+    margin: 4px 8px 0;
+    padding: 12px 12px 8px;
+  }
+  .pin-offer p {
+    margin: 0 4px 8px;
+  }
+  .pin-offer + .caption {
+    margin-top: 8px;
+  }
+  .pin-offer .foot-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .pin-offer .btn {
+    padding: 0 12px;
   }
   .pin-text {
     flex: 1;

@@ -160,6 +160,8 @@
   "popup.pinTitle": "Standaardaccount vastzetten",
   "popup.pinOnDesc": "Links zonder account worden geopend als {name}.",
   "popup.pinOffDesc": "Google kiest in welk account elke link opent.",
+  "popup.pinOffer": "Google-links standaard openen met het eerste ingelogde account?",
+  "popup.enablePin": "Vastzetten",
   "popup.refreshFailed": "Vernieuwen mislukt. {error}",
   "popup.retry": "Opnieuw",
   "popup.captionSwitch": "Kies een account om dit {service}-tabblad opnieuw te openen.",

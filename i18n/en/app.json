@@ -160,6 +160,8 @@
   "popup.pinTitle": "Pin default account",
   "popup.pinOnDesc": "Links without an account open as {name}.",
   "popup.pinOffDesc": "Google chooses which account opens each link.",
+  "popup.pinOffer": "Use the first signed-in account on your list as the default for Google links?",
+  "popup.enablePin": "Turn on Pin",
   "popup.refreshFailed": "Couldn’t refresh. {error}",
   "popup.retry": "Retry",
   "popup.captionSwitch": "Choose an account to reopen this {service} tab.",

@@ -158,6 +158,8 @@
   "popup.pinTitle": "デフォルトアカウントをピン留め",
   "popup.pinOnDesc": "アカウントの指定がないリンクは{name}で開きます。",
   "popup.pinOffDesc": "どのアカウントでリンクを開くかはGoogleが決めます。",
+  "popup.pinOffer": "Google のリンクを、ログイン中のアカウントのうち一番上のもので開きますか？",
+  "popup.enablePin": "ピン留めする",
   "popup.refreshFailed": "更新できませんでした。{error}",
   "popup.retry": "再試行",
   "popup.captionSwitch": "この{service}タブを開き直すアカウントを選んでください。",

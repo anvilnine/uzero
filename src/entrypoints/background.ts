@@ -384,17 +384,17 @@ function updateLoopPauses(fn: (p: Record<string, number>) => Record<string, numb
 
 // ---- refresh -------------------------------------------------------------------
 
-let inflight: Promise<void> | null = null;
+let inflight: Promise<boolean> | null = null;
 
-/** Fetch accounts. Concurrent callers share one request. */
-function refresh(): Promise<void> {
+/** Did this request read the accounts? Concurrent callers share one result. */
+function refresh(): Promise<boolean> {
   inflight ??= doRefresh().finally(() => {
     inflight = null;
   });
   return inflight;
 }
 
-async function doRefresh(): Promise<void> {
+async function doRefresh(): Promise<boolean> {
   if (IS_SAFARI) await syncRules();
   const status = await statusItem.getValue();
   if (status.kind !== 'ok') await statusItem.setValue({ kind: 'loading' });
@@ -411,10 +411,10 @@ async function doRefresh(): Promise<void> {
     // Safari with no Google tab open: keep showing the last list we read instead of an error.
     if (IS_SAFARI && e instanceof NoGoogleTabError && (await accountsItem.getValue()).length) {
       if (status.kind !== 'ok') await statusItem.setValue({ kind: 'ok', at: Date.now() });
-      return;
+      return false;
     }
     await statusItem.setValue({ kind: 'error', ...storedError(e), at: Date.now() });
-    return;
+    return false;
   }
 
   const prevAccounts = await accountsItem.getValue();
@@ -429,6 +429,7 @@ async function doRefresh(): Promise<void> {
 
   await wizardStep({ type: 'accounts', accounts });
   if (accountsChanged || !sameJson(prev.order, next.order)) await syncRules();
+  return true;
 }
 
 let debounce: ReturnType<typeof setTimeout> | undefined;
@@ -828,9 +829,10 @@ async function handle(req: Request, sender: Browser.runtime.MessageSender): Prom
       return claimReorderReview(req.startedAt);
     case 'getState':
       return getState();
-    case 'refresh':
-      await refresh();
-      return getState();
+    case 'refresh': {
+      const accountsRead = await refresh();
+      return { ...await getState(), accountsRead };
+    }
     case 'savePrefs': {
       const { prev, next } = await updatePrefs((p) => applyPrefsPatch(p, req.patch));
       if (IS_SAFARI || !sameJson(prev, next)) await syncRules();

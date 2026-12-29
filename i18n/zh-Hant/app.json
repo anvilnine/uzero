@@ -158,6 +158,8 @@
   "popup.pinTitle": "釘選預設帳戶",
   "popup.pinOnDesc": "未指定帳戶的連結會以 {name} 開啟。",
   "popup.pinOffDesc": "由 Google 決定每個連結要使用哪個帳戶開啟。",
+  "popup.pinOffer": "要預設使用已登入帳戶中排在第一位的帳戶開啟 Google 連結嗎？",
+  "popup.enablePin": "開啟釘選",
   "popup.refreshFailed": "無法重新整理。{error}",
   "popup.retry": "重試",
   "popup.captionSwitch": "選擇帳戶來重新開啟此 {service} 分頁。",

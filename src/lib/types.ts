@@ -205,7 +205,8 @@ export type Request =
 
 export interface ResponseMap {
   getState: AppState;
-  refresh: AppState;
+  /** A cached Safari list may still have an ok status when no Google tab could be read. */
+  refresh: AppState & { accountsRead: boolean };
   savePrefs: Prefs;
   /** `reason` is a MessageKey (render with messageText in ui/nav.ts). */
   switchActiveTab: { ok: boolean; reason?: string };

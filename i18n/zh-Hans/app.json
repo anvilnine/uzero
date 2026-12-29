@@ -158,6 +158,8 @@
   "popup.pinTitle": "固定默认账号",
   "popup.pinOnDesc": "未指定账号的链接将使用 {name} 打开。",
   "popup.pinOffDesc": "由 Google 决定每个链接用哪个账号打开。",
+  "popup.pinOffer": "默认使用已登录账号中排在首位的账号打开 Google 链接吗？",
+  "popup.enablePin": "开启固定",
   "popup.refreshFailed": "无法刷新。{error}",
   "popup.retry": "重试",
   "popup.captionSwitch": "选择一个账号，重新打开此 {service} 标签页。",

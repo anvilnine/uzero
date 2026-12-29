@@ -126,6 +126,8 @@
   "popup.pinTitle": "Toolbar popup, title of the Pin card and label of its on/off switch. Pin is the feature name: it makes links that name no account open in the first account of the user's order. Short.",
   "popup.pinOnDesc": "Toolbar popup, Pin card description while Pin is on. {name} is the account's name or the user's own label for it.",
   "popup.pinOffDesc": "Toolbar popup, Pin card description while Pin is off.",
+  "popup.pinOffer": "Toolbar popup, one-time question after a successful move. The first account is the top signed-in one in the new order. Google app choices still apply.",
+  "popup.enablePin": "Button to enable Pin in the toolbar popup. Keep short.",
   "popup.refreshFailed": "Toolbar popup, banner when refreshing the account list failed. {error} is an error message that follows.",
   "popup.retry": "Toolbar popup, button in the refresh error banner. Short.",
   "popup.captionSwitch": "Toolbar popup, caption above the account list. {service} is a Google product name such as Gmail or Drive (not translated), or 'Google'.",

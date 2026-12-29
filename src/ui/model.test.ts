@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SERVICES } from '../lib/services';
 import { DEFAULT_PREFS, type Account, type AccountMeta, type AppState } from '../lib/types';
-import { autoTone, toneOf, toneStyle, cleanLabel, lineup, readCache, writeCache, COLOR_NAMES, LABEL_COLORS } from './model';
+import { canOfferPin, samePinOrder, autoTone, toneOf, toneStyle, cleanLabel, lineup, readCache, writeCache, COLOR_NAMES, LABEL_COLORS } from './model';
 
 const acct = (email: string, index: number, o: Partial<Account> = {}): Account => ({
   email, name: '', photo: '', index, signedOut: index < 0, ...o,
@@ -22,6 +23,51 @@ describe('lineup', () => {
     expect(rows[0]).toMatchObject({ meta: { label: 'Work' }, name: 'b' });
     expect(rows[1]?.account).toBeNull();
     expect(rows[2]?.name).toBe('Ana');
+  });
+});
+
+describe('offering Pin after a move', () => {
+  const a = acct('leaf.demo@uzero.app', 0);
+  const b = acct('fern.demo@critalarm.app', 1);
+  const out = acct('seed.demo@mobrev.app', -1);
+  const state: AppState = {
+    accounts: [a, b, out],
+    prefs: { ...DEFAULT_PREFS, order: [out.email, b.email, a.email] },
+    status: { kind: 'ok', at: 1 },
+    wizard: null,
+  };
+
+  it('skips signed-out rows and only offers a change to where links open', () => {
+    expect(canOfferPin(state)).toBe(true);
+    expect(canOfferPin({ ...state, accounts: [a, out] })).toBe(false);
+    expect(canOfferPin({ ...state, accounts: [b, out] })).toBe(false);
+    expect(canOfferPin({ ...state, prefs: { ...state.prefs, pinEnabled: true } })).toBe(false);
+    expect(canOfferPin({ ...state, prefs: { ...state.prefs, order: [a.email, b.email] } })).toBe(false);
+  });
+
+  it('rejects a different saved order or first signed-in account before enabling Pin', () => {
+    expect(samePinOrder(state, structuredClone(state))).toBe(true);
+    expect(samePinOrder(state, { ...state, prefs: { ...state.prefs, order: [out.email, a.email, b.email] } })).toBe(false);
+    expect(samePinOrder(state, { ...state, accounts: [a, out] })).toBe(false);
+  });
+
+  it('respects disabled services and signed-in overrides', () => {
+    expect(canOfferPin({ ...state, prefs: { ...state.prefs, disabledServices: SERVICES.map((s) => s.id) } })).toBe(false);
+    const disabledServices = SERVICES.filter((s) => s.id !== 'gmail').map((s) => s.id);
+    const prefs = { ...state.prefs, disabledServices, serviceDefaults: { gmail: a.email } };
+    expect(canOfferPin({ ...state, prefs })).toBe(false);
+    expect(canOfferPin({ ...state, prefs: { ...prefs, serviceDefaults: { gmail: out.email } } })).toBe(true);
+  });
+
+  it('waits for verified account access and a finished guide', () => {
+    expect(canOfferPin({ ...state, status: { kind: 'error', message: 'offline', at: 2 } })).toBe(false);
+    expect(canOfferPin(state, true)).toBe(false);
+    expect(canOfferPin({ ...state, pinError: 'safari.pinPausedPrivate' }, true)).toBe(false);
+    expect(canOfferPin({ ...state, pinError: null }, true)).toBe(true);
+    const wizard = { startedAt: 1, completed: [], current: 0, queue: state.prefs.order };
+    for (const phase of ['confirm', 'signing-out', 'signing-in', 'error'] as const) {
+      expect(canOfferPin({ ...state, wizard: { ...wizard, phase } })).toBe(false);
+    }
   });
 });
 

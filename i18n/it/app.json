@@ -162,6 +162,8 @@
   "popup.pinTitle": "Pin: account predefinito",
   "popup.pinOnDesc": "I link senza account si aprono con {name}.",
   "popup.pinOffDesc": "Google sceglie con quale account aprire ogni link.",
+  "popup.pinOffer": "Aprire i link di Google con il primo account connesso per impostazione predefinita?",
+  "popup.enablePin": "Attiva Pin",
   "popup.refreshFailed": "Impossibile aggiornare. {error}",
   "popup.retry": "Riprova",
   "popup.captionSwitch": "Scegli un account per riaprire questa scheda di {service}.",

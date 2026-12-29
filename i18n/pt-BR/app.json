@@ -162,6 +162,8 @@
   "popup.pinTitle": "Fixar conta padrão",
   "popup.pinOnDesc": "Links sem conta definida abrem como {name}.",
   "popup.pinOffDesc": "O Google escolhe qual conta abre cada link.",
+  "popup.pinOffer": "Abrir links do Google por padrão com a primeira conta conectada?",
+  "popup.enablePin": "Fixar conta",
   "popup.refreshFailed": "Não foi possível atualizar. {error}",
   "popup.retry": "Tentar de novo",
   "popup.captionSwitch": "Escolha uma conta para reabrir esta aba do {service}.",

@@ -162,6 +162,8 @@
   "popup.pinTitle": "Épingler le compte par défaut",
   "popup.pinOnDesc": "Les liens sans compte indiqué s'ouvrent avec {name}.",
   "popup.pinOffDesc": "Google choisit avec quel compte ouvrir chaque lien.",
+  "popup.pinOffer": "Ouvrir par défaut les liens Google avec le premier compte connecté ?",
+  "popup.enablePin": "Épingler",
   "popup.refreshFailed": "Impossible d'actualiser. {error}",
   "popup.retry": "Réessayer",
   "popup.captionSwitch": "Choisissez un compte pour rouvrir cet onglet {service}.",

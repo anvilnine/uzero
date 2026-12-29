@@ -160,6 +160,8 @@
   "popup.pinTitle": "Standardkonto anpinnen",
   "popup.pinOnDesc": "Links ohne Kontoangabe werden mit {name} geöffnet.",
   "popup.pinOffDesc": "Google entscheidet, mit welchem Konto Links geöffnet werden.",
+  "popup.pinOffer": "Google-Links standardmäßig mit dem ersten angemeldeten Konto öffnen?",
+  "popup.enablePin": "Anpinnen",
   "popup.refreshFailed": "Aktualisieren fehlgeschlagen. {error}",
   "popup.retry": "Wiederholen",
   "popup.captionSwitch": "Wähle ein Konto, um diesen {service}-Tab neu zu öffnen.",
