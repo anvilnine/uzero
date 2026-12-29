@@ -153,6 +153,7 @@
   "popup.safariNote": "Beperking van Safari",
   "popup.loadFailed": "Kan je accounts niet laden",
   "popup.tryAgain": "Opnieuw proberen",
+  "popup.reportProblem": "Probleem melden",
   "popup.loading": "Accounts worden geladen",
   "popup.noAccounts": "Geen Google-accounts gevonden",
   "popup.noAccountsHint": "Log in bij Google en open Uzero daarna opnieuw.",

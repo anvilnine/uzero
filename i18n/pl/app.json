@@ -157,6 +157,7 @@
   "popup.safariNote": "Ograniczenie Safari",
   "popup.loadFailed": "Nie udało się wczytać twoich kont",
   "popup.tryAgain": "Spróbuj ponownie",
+  "popup.reportProblem": "Zgłoś problem",
   "popup.loading": "Wczytywanie kont",
   "popup.noAccounts": "Nie znaleziono kont Google",
   "popup.noAccountsHint": "Zaloguj się w Google, a potem otwórz Uzero ponownie.",

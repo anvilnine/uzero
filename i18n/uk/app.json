@@ -157,6 +157,7 @@
   "popup.safariNote": "Обмеження Safari",
   "popup.loadFailed": "Не вдалося завантажити акаунти",
   "popup.tryAgain": "Спробувати ще раз",
+  "popup.reportProblem": "Повідомити про проблему",
   "popup.loading": "Завантаження акаунтів",
   "popup.noAccounts": "Акаунтів Google не знайдено",
   "popup.noAccountsHint": "Увійдіть у Google, а потім знову відкрийте Uzero.",

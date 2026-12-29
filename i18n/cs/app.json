@@ -157,6 +157,7 @@
   "popup.safariNote": "Omezení Safari",
   "popup.loadFailed": "Nepodařilo se načíst vaše účty",
   "popup.tryAgain": "Zkusit znovu",
+  "popup.reportProblem": "Nahlásit problém",
   "popup.loading": "Načítání účtů",
   "popup.noAccounts": "Nenašly se žádné účty Google",
   "popup.noAccountsHint": "Přihlaste se k účtu Google a pak znovu otevřete Uzero.",

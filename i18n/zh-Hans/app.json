@@ -151,6 +151,7 @@
   "popup.safariNote": "Safari 限制",
   "popup.loadFailed": "无法加载账号",
   "popup.tryAgain": "重试",
+  "popup.reportProblem": "报告问题",
   "popup.loading": "正在加载账号",
   "popup.noAccounts": "未找到 Google 账号",
   "popup.noAccountsHint": "登录 Google 后重新打开 Uzero。",

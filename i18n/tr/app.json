@@ -153,6 +153,7 @@
   "popup.safariNote": "Safari kısıtlaması",
   "popup.loadFailed": "Hesaplarınız yüklenemedi",
   "popup.tryAgain": "Yeniden dene",
+  "popup.reportProblem": "Sorun bildir",
   "popup.loading": "Hesaplar yükleniyor",
   "popup.noAccounts": "Google hesabı bulunamadı",
   "popup.noAccountsHint": "Google'da oturum açın, sonra Uzero'yu yeniden açın.",

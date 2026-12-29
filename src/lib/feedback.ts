@@ -2,6 +2,8 @@
 // docs/feedback-forms.md at the Anvil Nine root. Opening a link is the only thing that leaves the
 // browser, and only when the user clicks it. Uzero has no accounts, so no user fields are sent.
 
+import { detectStore, FEEDBACK_URL } from './ask';
+
 export const ISSUES_URL = 'https://github.com/anvilnine/uzero/issues';
 export const SUPPORT_EMAIL_URL = 'mailto:hello@anvilnine.com';
 
@@ -37,6 +39,33 @@ export function pageContext(source: string): FormContext {
     version: manifest?.version,
     locale: typeof navigator === 'undefined' ? undefined : navigator.language,
   };
+}
+
+// The form accepts one source slug. Never put an exception, status params or the user agent in it.
+const lookupReasons = new Map([
+  ['errors.googleAnswered', 'http'],
+  ['errors.googleNoAnswer', 'no-reply'],
+  ['errors.noGoogleTab', 'no-tab'],
+  ['errors.noResponse', 'no-response'],
+  ['errors.googleAccessDenied', 'access'],
+  ['errors.invalidAccountList', 'invalid-list'],
+]);
+
+export function lookupReportLink(reason: string, browserName: string): string {
+  if (!reason || reason === 'errors.privateWindow' || reason === 'errors.openNormalWindow' ||
+      reason === 'errors.openFromToolbar' || reason === 'status.safariGuideFailed') return '';
+  const family = browserName === 'safari' ? 'safari' : detectStore(browserName, globalThis.navigator?.userAgent ?? '');
+  if (!family) return '';
+  const category = lookupReasons.get(reason) ?? 'lookup';
+  try {
+    if (typeof browser !== 'undefined' && browser.extension?.inIncognitoContext) return '';
+    const { source, env, version } = pageContext(`popup-${family}-${category}`);
+    if (!version || !/^\d+(?:\.\d+){0,3}$/.test(version)) return '';
+    return formLink(FEEDBACK_URL, { source, env, version });
+  } catch {
+    // The extension can disconnect during an update. Leave Retry available.
+    return '';
+  }
 }
 
 /** New issue on the public repo, using .github/ISSUE_TEMPLATE/mistranslation.yml. */

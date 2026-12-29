@@ -119,6 +119,7 @@
   "popup.safariNote": "Toolbar popup in Safari, screen reader label for the box that explains Private Browsing is unsupported.",
   "popup.loadFailed": "Toolbar popup, heading shown when the account list failed to load.",
   "popup.tryAgain": "Toolbar popup, button under the load error. Short.",
+  "popup.reportProblem": "Toolbar popup, link beside Retry after an account lookup fails. Opens Uzero’s feedback form.",
   "popup.loading": "Toolbar popup, screen reader label for the placeholder list while accounts load.",
   "popup.noAccounts": "Toolbar popup, heading when the browser is signed in to no Google account.",
   "popup.noAccountsHint": "Toolbar popup, text under 'No Google accounts found'. Uzero is the product name.",

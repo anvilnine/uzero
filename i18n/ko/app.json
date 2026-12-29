@@ -151,6 +151,7 @@
   "popup.safariNote": "Safari 제한 사항",
   "popup.loadFailed": "계정을 불러오지 못했어요",
   "popup.tryAgain": "다시 시도",
+  "popup.reportProblem": "문제 신고",
   "popup.loading": "계정 불러오는 중",
   "popup.noAccounts": "Google 계정을 찾을 수 없어요",
   "popup.noAccountsHint": "Google에 로그인한 뒤 Uzero를 다시 열어 주세요.",

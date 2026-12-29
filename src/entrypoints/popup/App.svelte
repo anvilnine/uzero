@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { flip } from 'svelte/animate';
   import { getApi, type Api } from '../../lib/api';
+  import { lookupReportLink } from '../../lib/feedback';
   import { safariPinFeedback, safariPrivateLimitation } from '../../lib/safariPin';
   import { pinEmail } from '../../lib/accounts';
   import { inProgress, reorderQueue } from '../../lib/wizard';
@@ -30,14 +31,14 @@
     openSidePanel,
     pinErrorText,
     reducedMotion,
-    statusText,
   } from '../../ui/nav';
   import { formatNumber, t } from '../../lib/i18n';
 
   // ---- State ---------------------------------------------------------------
   let api: Api | null = null;
   let app = $state<AppState | null>(readCache());
-  let fatal = $state<string | null>(null);
+  let fatal = $state<'errors.noResponse' | 'errors.privateWindow' | 'errors.openFromToolbar' | null>(null);
+  let reportWindow = $state(false);
   let pinVerified = $state(true);
   let savingPin = $state(false);
   let busy = $state(true);
@@ -67,7 +68,29 @@
     tab?.serviceId ? (services.find((s) => s.id === tab!.serviceId)?.name ?? 'Google') : null,
   );
   const canSwitch = $derived(!!tab?.serviceId);
-  const statusError = $derived(statusText(app?.status));
+  const lookupError = $derived(app?.status.kind === 'error' ? app.status : null);
+  const failure = $derived(fatal ?? (lookupError ? lookupError.message || 'errors.generic' : null));
+  const reportUrl = $derived(!busy && reportWindow && failure ? lookupReportLink(failure, import.meta.env.BROWSER) : '');
+  const statusError = $derived.by(() => {
+    if (busy) return null;
+    if (fatal) return t(fatal);
+    if (!lookupError) return null;
+    // A browser error can contain an account or a URL. Show only known messages.
+    switch (lookupError.message) {
+      case 'errors.googleAnswered': {
+        const code = String(lookupError.params?.status);
+        if (/^[45]\d{2}$/.test(code)) return t('errors.googleAnswered', { status: code });
+        break;
+      }
+      case 'errors.noGoogleTab':
+      case 'errors.privateWindow':
+      case 'errors.openNormalWindow':
+        return t(lookupError.message);
+      case 'status.safariGuideFailed':
+        return t('status.safariGuideFailed', { detail: t('errors.generic').replace(/[.。]$/, '') });
+    }
+    return t('errors.googleNoAnswer');
+  });
   const pinAttention = $derived(import.meta.env.BROWSER === 'safari' && (!pinVerified || app?.pinError !== null)
     ? safariPinFeedback(app?.prefs.pinEnabled ?? false, app?.pinError, pinVerified) : null);
   const activeCount = $derived(rows.filter((r) => !r.inactive).length);
@@ -96,8 +119,13 @@
   onMount(() => {
     let unsub = () => {};
     void loadStats().then((s) => (pinCount = pinLine(s)));
-    if (typeof browser !== 'undefined' && browser.windows) {
-      browser.windows.getCurrent().then((w) => (windowId = w.id), () => {});
+    if (typeof browser !== 'undefined' && browser.windows?.getCurrent) {
+      browser.windows.getCurrent().then((w) => {
+        windowId = w.id;
+        reportWindow = w.incognito === false || (w.incognito === undefined && browser.extension?.inIncognitoContext === false);
+      }, () => {});
+    } else if (typeof browser !== 'undefined') {
+      reportWindow = browser.extension?.inIncognitoContext === false;
     }
     (async () => {
       api = await getApi();
@@ -113,12 +141,22 @@
       try {
         accept(await api.send({ type: 'getState' }));
       } catch (e) {
-        if (!app) fatal = errorText(e);
+        if (requestFailure(e) === 'errors.privateWindow') {
+          fatal = 'errors.privateWindow';
+          busy = false;
+          return;
+        }
       }
       await refresh();
     })();
     return () => unsub();
   });
+
+  function requestFailure(e: unknown) {
+    if (e instanceof Error && e.message === 'errors.openNormalWindow') return 'errors.privateWindow';
+    if (e instanceof Error && (e.message === 'errors.privateWindow' || e.message === 'errors.openFromToolbar')) return e.message;
+    return 'errors.noResponse';
+  }
 
   async function refresh() {
     if (!api) return;
@@ -126,8 +164,7 @@
     try {
       accept(await api.send({ type: 'refresh' }));
     } catch (e) {
-      if (!app) fatal = errorText(e);
-      else say(errorText(e));
+      fatal = requestFailure(e);
     } finally {
       busy = false;
     }
@@ -385,6 +422,12 @@
 </script>
 
 
+{#snippet reportProblem()}
+  {#if reportUrl}
+    <a class="btn btn-text" href={reportUrl} target="_blank" rel="noopener noreferrer">{t('popup.reportProblem')}</a>
+  {/if}
+{/snippet}
+
 <svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} onpointercancel={onPointerUp} />
 
 <div class="popup" class:is-dragging={!!dragging} class:sheet-open={!!sheetRow}>
@@ -424,13 +467,14 @@
     </aside>
   {/if}
 
-  {#if fatal && !app}
-    <div class="state">
+  {#if statusError && (rows.length === 0 || failure === 'errors.privateWindow' || failure === 'errors.openNormalWindow')}
+    <div class="state" role="status">
       <h2>{t('popup.loadFailed')}</h2>
-      <p>{fatal}</p>
+      <p>{statusError}</p>
       <button type="button" class="btn btn-filled" onclick={refresh} disabled={busy}>
         {t('popup.tryAgain')}
       </button>
+      {@render reportProblem()}
     </div>
   {:else if !app || (rows.length === 0 && busy)}
     <div class="card list skeleton-list" aria-busy="true" aria-label={t('popup.loading')}>
@@ -477,6 +521,7 @@
       <div class="banner" role="status">
         <span>{t('popup.refreshFailed', { error: statusError })}</span>
         <button type="button" class="btn btn-text" onclick={refresh} disabled={busy}>{t('popup.retry')}</button>
+        {@render reportProblem()}
       </div>
     {/if}
 
@@ -734,9 +779,10 @@
 
   .banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px 8px;
     margin: 8px 8px 0;
     padding: 4px 4px 4px 16px;
     border-radius: var(--r-lg);
@@ -744,6 +790,10 @@
     color: var(--on-surface-variant);
     font-size: var(--t-sm);
     line-height: 16px;
+  }
+
+  .banner span {
+    flex-basis: 100%;
   }
 
   .caption {

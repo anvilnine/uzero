@@ -155,6 +155,7 @@
   "popup.safariNote": "Limitación de Safari",
   "popup.loadFailed": "No se pudieron cargar tus cuentas",
   "popup.tryAgain": "Intentar de nuevo",
+  "popup.reportProblem": "Reportar un problema",
   "popup.loading": "Cargando cuentas",
   "popup.noAccounts": "No se encontraron cuentas de Google",
   "popup.noAccountsHint": "Inicia sesión en Google y vuelve a abrir Uzero.",

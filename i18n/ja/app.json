@@ -151,6 +151,7 @@
   "popup.safariNote": "Safariの制限事項",
   "popup.loadFailed": "アカウントを読み込めませんでした",
   "popup.tryAgain": "もう一度試す",
+  "popup.reportProblem": "問題を報告",
   "popup.loading": "アカウントを読み込み中",
   "popup.noAccounts": "Google アカウントが見つかりません",
   "popup.noAccountsHint": "Googleにログインしてから、Uzeroをもう一度開いてください。",

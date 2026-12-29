@@ -153,6 +153,7 @@
   "popup.safariNote": "Safari limitation",
   "popup.loadFailed": "Couldn’t load your accounts",
   "popup.tryAgain": "Try again",
+  "popup.reportProblem": "Report a problem",
   "popup.loading": "Loading accounts",
   "popup.noAccounts": "No Google accounts found",
   "popup.noAccountsHint": "Sign in to Google, then open Uzero again.",
